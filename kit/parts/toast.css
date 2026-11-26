@@ -1,0 +1,40 @@
+/* toast: a short note that something happened, with at most one action.
+   toast.js builds them in one polite live region at the bottom of the page.
+   A filled box pads every side equally; an end that holds a button drops to
+   the top pad, so the button sits as far from the edge as from the top.
+   Knobs: --toast-bg --toast-fg --toast-radius --toast-max-w */
+
+@layer designrail.parts {
+  .toasts {
+    position: fixed;
+    z-index: 100;
+    inset: auto var(--space-16) var(--space-16) var(--space-16);
+    display: grid;
+    justify-items: center;
+    gap: var(--space-8);
+    pointer-events: none;
+  }
+  .toast {
+    --toast-bg: var(--text);
+    --toast-fg: var(--surface);
+    --toast-radius: var(--radius-card);
+    --toast-max-w: 420px;
+    display: flex;
+    align-items: center;
+    gap: var(--space-12);
+    max-width: var(--toast-max-w);
+    padding: var(--space-12) var(--space-16);
+    border-radius: var(--toast-radius);
+    background: var(--toast-bg);
+    color: var(--toast-fg);
+    box-shadow: var(--shadow-overlay);
+    font-size: var(--font-size-body);
+    pointer-events: auto;
+    animation: dr-toast-in var(--duration-base) var(--ease-out);
+  }
+  .toast:has(> .btn:last-child) { padding-right: var(--space-8); }
+  .toast > .btn { --btn-h: 32px; --btn-line: 16px; --btn-bg: color-mix(in srgb, var(--toast-fg) 14%, transparent); --btn-bg-hover: color-mix(in srgb, var(--toast-fg) 22%, transparent); --btn-fg: var(--toast-fg); }
+  .toast.leaving { opacity: 0; transform: translateY(8px); transition: opacity var(--duration-base) var(--ease-out), transform var(--duration-base) var(--ease-out); }
+
+  @keyframes dr-toast-in { from { opacity: 0; transform: translateY(12px); } }
+}

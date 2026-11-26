@@ -1,0 +1,110 @@
+/* Designrail kit tokens: a complete default theme for the contract every part
+   reads. A project that ran `designrail extract` already has these names
+   pointed at its own values; this file is the foundation's default theme.
+   It sits in the designrail.tokens layer, so any value a project sets on
+   :root (unlayered) wins, whatever the specificity.
+   Primitives are what a value IS; semantic tokens say what it is FOR. Parts
+   read semantic tokens and the --space-* steps only. */
+
+@layer designrail.tokens {
+  :root {
+    /* --- primitives: colour ----------------------------------------------- */
+    --white: #ffffff;
+    --gray-50: #f7f7f8;
+    --gray-100: #efeff1;
+    --gray-200: #e2e2e6;
+    --gray-300: #c9c9d0;
+    --gray-500: #7a7a85;
+    --gray-700: #46464f;
+    --gray-800: #2a2a31;
+    --gray-900: #1b1b20;
+    --gray-950: #111114;
+    --blue-500: #2f6bff;
+    --blue-600: #1f57e6;
+    --blue-400: #5b8bff;
+    --red-500: #e5484d;
+    --green-500: #2fa86a;
+    --amber-500: #e09b1a;
+
+    /* --- primitives: space, shape, type ----------------------------------- */
+    --space-2: 2px;
+    --space-4: 4px;
+    --space-6: 6px;
+    --space-8: 8px;
+    --space-12: 12px;
+    --space-16: 16px;
+    --space-24: 24px;
+    --space-32: 32px;
+    --space-48: 48px;
+    --radius-8: 8px;
+    --radius-14: 14px;
+    --radius-full: 999px;
+    --font-size-13: 13px;
+    --font-size-15: 15px;
+    --font-size-20: 20px;
+
+    /* --- semantic: colour -------------------------------------------------- */
+    /* Core: the values that make a project look like itself. A theme sets
+       these; everything below them is derived, so it follows any theme. */
+    --surface: var(--white);
+    --text: var(--gray-950);
+    --accent: var(--blue-500);
+    --text-on-accent: var(--white);
+    /* A raised box steps lighter by how dark the page is: nothing on a white
+       page (a card lifts with its shadow), a visible step on a dark one. */
+    --surface-raised: oklch(from var(--surface) calc(l + (1 - l) * (1 - l) * 0.12) c h);
+    --surface-sunken: color-mix(in oklab, var(--surface), var(--text) 4%);
+    --surface-scrim: color-mix(in srgb, #000 45%, transparent);
+    --fill: color-mix(in srgb, var(--text) 6%, transparent);
+    --fill-hover: color-mix(in srgb, var(--text) 10%, transparent);
+    --fill-press: color-mix(in srgb, var(--text) 14%, transparent);
+    --text-muted: color-mix(in oklab, var(--text) 70%, var(--surface));
+    --text-faint: color-mix(in oklab, var(--text) 45%, var(--surface));
+    --border: color-mix(in oklab, var(--text) 13%, var(--surface));
+    --border-strong: color-mix(in oklab, var(--text) 25%, var(--surface));
+    --accent-hover: color-mix(in oklab, var(--accent), var(--text) 14%);
+    --danger: var(--red-500);
+    --success: var(--green-500);
+    --warning: var(--amber-500);
+    --focus: var(--accent);
+
+    /* --- semantic: type ---------------------------------------------------- */
+    --font-ui: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --font-display: var(--font-ui);
+    --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+    --font-size-small: var(--font-size-13);
+    --font-size-body: var(--font-size-15);
+    --font-size-title: var(--font-size-20);
+    --weight-strong: 600;
+
+    /* --- semantic: shape and motion --------------------------------------- */
+    --radius-control: var(--radius-8);
+    --radius-card: var(--radius-14);
+    --control-h: 44px;
+    --shadow-raised: 0 1px 2px rgb(0 0 0 / 0.06), 0 2px 8px rgb(0 0 0 / 0.05);
+    --shadow-overlay: 0 12px 40px rgb(0 0 0 / 0.18), 0 2px 6px rgb(0 0 0 / 0.08);
+    --duration-fast: 120ms;
+    --duration-base: 220ms;
+    --ease-out: cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  /* Dark: re-point the core; everything derived follows, parts never change.
+     A project that sets its own core on :root keeps its own look here too. */
+  :root[data-theme='dark'] {
+    --surface: var(--gray-950);
+    --text: var(--gray-50);
+    --accent: var(--blue-400);
+    --shadow-raised: 0 1px 2px rgb(0 0 0 / 0.4);
+    --shadow-overlay: 0 12px 40px rgb(0 0 0 / 0.5);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme='light']) {
+      --surface: var(--gray-950);
+      --text: var(--gray-50);
+      --accent: var(--blue-400);
+      --shadow-raised: 0 1px 2px rgb(0 0 0 / 0.4);
+      --shadow-overlay: 0 12px 40px rgb(0 0 0 / 0.5);
+    }
+  }
+}

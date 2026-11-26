@@ -1,0 +1,35 @@
+/* card: a raised box that stacks what it holds with one gap.
+   .card           padded surface; .card.flat drops the shadow for a rim
+   .card > .inset  a box inside: its corner is concentric (outer radius − padding)
+   .card-head      a title and its line, tighter than the gap to the body
+   A box is only as big as what it holds: it never stretches to a column.
+   Knobs: --card-pad --card-gap --card-radius --card-bg --card-shadow --card-rim */
+
+@layer designrail.parts {
+  .card {
+    --card-pad: var(--space-16);
+    --card-gap: var(--space-16);
+    --card-radius: var(--radius-card);
+    --card-bg: var(--surface-raised);
+    --card-shadow: var(--shadow-raised);
+    --card-rim: transparent;
+    display: flex;
+    flex-direction: column;
+    gap: var(--card-gap);
+    padding: var(--card-pad);
+    border: 1px solid var(--card-rim);
+    border-radius: var(--card-radius);
+    background: var(--card-bg);
+    box-shadow: var(--card-shadow);
+    align-self: start;
+  }
+  .card.flat { --card-shadow: none; --card-rim: var(--border); }
+  .card > .inset {
+    padding: var(--space-12);
+    border-radius: max(var(--space-4), calc(var(--card-radius) - var(--card-pad)));
+    background: var(--surface-sunken);
+  }
+  .card-head { display: grid; gap: var(--space-4); }
+  .card-head > h3, .card-title { margin: 0; font: var(--weight-strong) var(--font-size-title) / 1.25 var(--font-display); }
+  .card-head > p { margin: 0; color: var(--text-muted); font-size: var(--font-size-small); }
+}

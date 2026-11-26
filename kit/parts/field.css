@@ -1,0 +1,67 @@
+/* field: a label, the control, and its hint, in one column.
+   <label class="field">
+     <span class="label">Email</span>
+     <input class="input" type="email">
+     <span class="hint">We never share it.</span>
+   </label>
+   .input covers input, textarea and select. A field pads its top pad on
+   every side (unlike a button). Focus turns the rim to the accent; the ring
+   is for the keyboard only. .check is a checkbox or radio with its label.
+   Knobs: --input-h --input-line --input-rim-w --input-radius --input-bg
+   --input-fg --input-rim --input-rim-hover --input-rim-focus --field-gap */
+
+@layer designrail.parts {
+  .field { --field-gap: var(--space-6); display: grid; gap: var(--field-gap); align-content: start; }
+  .field > .label { font-size: var(--font-size-small); font-weight: var(--weight-strong); color: var(--text); }
+  .field > .hint { font-size: var(--font-size-small); color: var(--text-muted); }
+  .field.invalid > .hint { color: var(--danger); }
+
+  .input {
+    --input-h: var(--control-h);
+    --input-line: 20px;
+    --input-rim-w: 1px;
+    --input-radius: var(--radius-control);
+    --input-bg: var(--surface);
+    --input-fg: var(--text);
+    --input-rim: var(--border-strong);
+    --input-rim-hover: var(--text-faint);
+    --input-rim-focus: var(--accent);
+    box-sizing: border-box;
+    width: 100%;
+    min-height: var(--input-h);
+    padding: calc((var(--input-h) - var(--input-line)) / 2 - var(--input-rim-w)) var(--space-12);
+    border: var(--input-rim-w) solid var(--input-rim);
+    border-radius: var(--input-radius);
+    background: var(--input-bg);
+    color: var(--input-fg);
+    font: var(--font-size-body) / var(--input-line) var(--font-ui);
+    transition: border-color var(--duration-fast) var(--ease-out), background-color var(--duration-fast) var(--ease-out);
+  }
+  .input::placeholder { color: var(--text-faint); }
+  .input:hover { border-color: var(--input-rim-hover); }
+  .input:focus { border-color: var(--input-rim-focus); outline: none; }
+  .input:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+  .field.invalid .input { --input-rim: var(--danger); --input-rim-hover: var(--danger); }
+  .input:disabled { --input-bg: var(--surface-sunken); --input-fg: var(--text-faint); }
+  textarea.input { min-height: calc(var(--input-h) * 2); resize: vertical; }
+  select.input {
+    appearance: none;
+    padding-right: calc(var(--space-24) + var(--space-8));
+    background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
+    background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%;
+    background-size: 5px 5px;
+    background-repeat: no-repeat;
+  }
+  .input[type='search']::-webkit-search-cancel-button { display: none; }
+
+  /* A tick leads its label's first line: top-aligned, centred on that line. */
+  .check { display: flex; align-items: flex-start; gap: var(--space-8); cursor: pointer; line-height: 1.5; }
+  .check > input {
+    --tick: 18px;
+    flex: none;
+    width: var(--tick);
+    height: var(--tick);
+    margin: calc((1.5em - var(--tick)) / 2) 0 0;
+    accent-color: var(--accent);
+  }
+}

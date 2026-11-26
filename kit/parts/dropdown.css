@@ -1,0 +1,55 @@
+/* dropdown: a choice from a list. Never a native <select> drawn by hand per page.
+   <div class="dropdown">
+     <button class="btn" aria-haspopup="menu" aria-expanded="false">Sort</button>
+     <div class="menu" role="menu" hidden>
+       <button class="menu-item" role="menuitem">Newest</button>
+     </div>
+   </div>
+   dropdown.js wires opening, arrow keys, Escape and outside clicks.
+   The menu's corner is concentric with its rows: radius − padding.
+   Knobs: --menu-pad --menu-radius --menu-bg --menu-shadow --menu-min-w --menu-item-h */
+
+@layer designrail.parts {
+  .dropdown { position: relative; display: inline-block; }
+  .menu {
+    --menu-pad: var(--space-6);
+    --menu-radius: var(--radius-card);
+    --menu-bg: var(--surface-raised);
+    --menu-shadow: var(--shadow-overlay);
+    --menu-min-w: 220px;
+    --menu-item-h: 40px;
+    position: absolute;
+    z-index: 50;
+    top: calc(100% + var(--space-6));
+    left: 0;
+    display: grid;
+    min-width: var(--menu-min-w);
+    padding: var(--menu-pad);
+    border-radius: var(--menu-radius);
+    background: var(--menu-bg);
+    box-shadow: var(--menu-shadow);
+    transform-origin: top left;
+    animation: dr-menu-in var(--duration-fast) var(--ease-out);
+  }
+  .menu[hidden] { display: none; }
+  .menu.end { left: auto; right: 0; transform-origin: top right; }
+  .menu-item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-8);
+    min-height: var(--menu-item-h);
+    padding: 0 var(--space-12);
+    border: 0;
+    border-radius: max(var(--space-4), calc(var(--menu-radius) - var(--menu-pad)));
+    background: transparent;
+    color: var(--text);
+    font: var(--font-size-body) / 20px var(--font-ui);
+    text-align: start;
+    cursor: pointer;
+  }
+  .menu-item:hover, .menu-item:focus-visible { background: var(--fill); outline: none; }
+  .menu-item[aria-checked='true'] { color: var(--accent); }
+  .menu-sep { height: 1px; margin: var(--space-4) 0; background: var(--border); }
+
+  @keyframes dr-menu-in { from { opacity: 0; transform: scale(0.97) translateY(-4px); } }
+}

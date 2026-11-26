@@ -1,0 +1,100 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "designrail.config.json",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "include": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Folders to scan, relative to the project root."
+    },
+    "exclude": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Globs left out (on top of .gitignore, .git, node_modules and .designrail)."
+    },
+    "tokens": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "The files that define the design tokens."
+    },
+    "parts": {
+      "type": "string",
+      "description": "Where `designrail add` copies kit parts."
+    },
+    "grid": {
+      "type": "number",
+      "description": "The spacing grid in px."
+    },
+    "colorTolerance": {
+      "type": "number",
+      "description": "\u0394E OK under which two colours count as one."
+    },
+    "snap": {
+      "type": "number",
+      "description": "px within which `fix --snap` maps a length to a step."
+    },
+    "semanticOnly": {
+      "type": "boolean",
+      "description": "Outside token files, read semantic tokens only."
+    },
+    "allowPrimitives": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Primitive prefixes that may be read anywhere."
+    },
+    "runtimeTokens": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Custom properties set from JS (names or prefixes)."
+    },
+    "rules": {
+      "type": "object",
+      "additionalProperties": {
+        "enum": [
+          "error",
+          "warn",
+          "off"
+        ]
+      },
+      "properties": {
+        "hardcoded": {},
+        "unresolved": {},
+        "primitive-direct": {},
+        "duplicate-block": {},
+        "unused": {},
+        "tracked-caps": {},
+        "contract": {},
+        "part-restyle": {}
+      }
+    },
+    "maxFileBytes": {
+      "type": "number"
+    },
+    "foundation": {
+      "type": "string",
+      "description": "The foundation version the project is on (init writes it, upgrade --write moves it)."
+    },
+    "ejected": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Foundation parts the project owns a copy of."
+    }
+  },
+  "additionalProperties": false
+}

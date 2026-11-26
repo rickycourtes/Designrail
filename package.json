@@ -1,0 +1,54 @@
+{
+  "name": "@rickycourtes/designrail",
+  "version": "0.2.0",
+  "description": "The design foundation for any web project: a token contract, layered parts every project builds on, and tooling to audit duplication, extract tokens, fix hardcoded values, gate drift and upgrade.",
+  "type": "module",
+  "bin": {
+    "designrail": "bin/designrail.js"
+  },
+  "exports": {
+    ".": "./src/index.js",
+    "./foundation.css": "./kit/foundation.css",
+    "./foundation.js": "./kit/foundation.js",
+    "./tokens.css": "./kit/tokens.css",
+    "./parts/*": "./kit/parts/*",
+    "./kit/*": "./kit/*",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "bin",
+    "src",
+    "kit",
+    "rules",
+    "schema.json",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "test": "mdtest",
+    "audit:fixture": "node bin/designrail.js audit fixtures/messy"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "design-system",
+    "design-tokens",
+    "css",
+    "lint",
+    "audit",
+    "components",
+    "refactor"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+ssh://git@github.com/rickycourtes/Designrail.git"
+  },
+  "license": "UNLICENSED",
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com",
+    "access": "restricted"
+  },
+  "devDependencies": {
+    "@rickycourtes/mdtest": "^0.1.0"
+  }
+}

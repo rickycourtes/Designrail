@@ -1,0 +1,85 @@
+/* button: a choice, not a word on a surface. Every one has a shape and a
+   label that names its result.
+   .btn                 default: a fill one shade off its surface
+   .btn.primary         the one accent action per view
+   .btn.danger          loses something
+   .btn.outline         a rim instead of a fill
+   .btn.quiet           the third choice, beside a default or primary, never alone
+   .btn.small           a denser row (still a full touch target via its hit area)
+   .icon-btn            a 1:1 circle, clear at rest; needs aria-label
+   .actions             a row of buttons, --space-8 apart
+   Knobs (set them on a variant of your own, never restyle .btn where it is used):
+   --btn-h --btn-line --btn-radius --btn-bg --btn-bg-hover --btn-bg-press
+   --btn-fg --btn-fg-hover --btn-rim --btn-rim-w --btn-font-size --btn-gap
+   The side pad is twice the top pad, derived from the height, so a label
+   never sits closer to a side than to the top. */
+
+@layer designrail.parts {
+  .btn {
+    --btn-h: var(--control-h);
+    --btn-line: 20px;
+    --btn-radius: var(--radius-control);
+    --btn-bg: var(--fill);
+    --btn-bg-hover: var(--fill-hover);
+    --btn-bg-press: var(--fill-press);
+    --btn-fg: var(--text);
+    --btn-fg-hover: var(--btn-fg);
+    --btn-rim: transparent;
+    --btn-rim-w: 1px;
+    --btn-font-size: var(--font-size-body);
+    --btn-gap: var(--space-6);
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--btn-gap);
+    box-sizing: border-box;
+    height: var(--btn-h);
+    padding: 0 calc(var(--btn-h) - var(--btn-line) - var(--btn-rim-w));
+    border: var(--btn-rim-w) solid var(--btn-rim);
+    border-radius: var(--btn-radius);
+    background: var(--btn-bg);
+    color: var(--btn-fg);
+    font: var(--weight-strong) var(--btn-font-size) / var(--btn-line) var(--font-ui);
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    transition: background-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-out);
+  }
+  .btn:hover { background: var(--btn-bg-hover); color: var(--btn-fg-hover); }
+  .btn:active { background: var(--btn-bg-press); transform: scale(0.98); }
+  .btn:disabled, .btn[aria-disabled='true'] { opacity: 0.45; pointer-events: none; }
+
+  .btn.primary { --btn-bg: var(--accent); --btn-bg-hover: var(--accent-hover); --btn-bg-press: var(--accent-hover); --btn-fg: var(--text-on-accent); }
+  .btn.danger { --btn-bg: var(--danger); --btn-bg-hover: color-mix(in oklab, var(--danger), var(--text) 12%); --btn-bg-press: var(--btn-bg-hover); --btn-fg: var(--text-on-accent); }
+  .btn.outline { --btn-bg: transparent; --btn-rim: var(--border-strong); }
+  .btn.quiet { --btn-bg: transparent; --btn-bg-hover: var(--fill); --btn-bg-press: var(--fill-hover); --btn-fg: var(--text-muted); --btn-fg-hover: var(--text); }
+  .btn.small { --btn-h: 32px; --btn-line: 16px; --btn-font-size: var(--font-size-small); }
+  /* A small button keeps a 44px hit area. */
+  .btn.small::after { content: ''; position: absolute; inset: calc((var(--btn-h) - var(--control-h)) / 2) 0; }
+
+  .btn > svg, .icon-btn > svg { width: var(--icon-size, 18px); height: var(--icon-size, 18px); flex: none; }
+
+  .actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-8); }
+
+  .icon-btn {
+    --icon-btn-size: var(--control-h);
+    --icon-btn-fg: var(--text-muted);
+    --icon-btn-bg-hover: var(--fill);
+    --icon-btn-bg-press: var(--fill-hover);
+    display: inline-grid;
+    place-items: center;
+    width: var(--icon-btn-size);
+    height: var(--icon-btn-size);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-full);
+    background: transparent;
+    color: var(--icon-btn-fg);
+    cursor: pointer;
+    transition: background-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
+  }
+  .icon-btn:hover { background: var(--icon-btn-bg-hover); color: var(--text); }
+  .icon-btn:active, .icon-btn[aria-pressed='true'] { background: var(--icon-btn-bg-press); color: var(--text); }
+}
