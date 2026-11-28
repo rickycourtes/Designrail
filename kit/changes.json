@@ -1,0 +1,23 @@
+[
+  {
+    "version": "0.1.0",
+    "notes": "First kit: tokens, base, button, field, card, pill, dropdown, toast, sheet.",
+    "renamed": {},
+    "added": { "tokens": [], "parts": ["base", "button", "field", "card", "pill", "dropdown", "toast", "sheet"] },
+    "removed": { "tokens": [], "parts": [] }
+  },
+  {
+    "version": "0.2.0",
+    "notes": "The kit becomes the foundation: one import (@rickycourtes/designrail/foundation.css), cascade layers so a project's own CSS always wins, and knobs on every part (--btn-bg, --card-pad, --input-rim…) to restyle it without editing it. .btn.outline is new. `add` is now `eject`.",
+    "renamed": {},
+    "added": { "tokens": [], "parts": [], "classes": [".btn.outline"] },
+    "removed": { "tokens": [], "parts": [] }
+  },
+  {
+    "version": "0.2.1",
+    "notes": "No foundation changes. Releases now publish through npm trusted publishing with provenance.",
+    "renamed": {},
+    "added": { "tokens": [], "parts": [], "classes": [] },
+    "removed": { "tokens": [], "parts": [] }
+  }
+]

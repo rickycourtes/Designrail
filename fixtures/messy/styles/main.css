@@ -1,0 +1,20 @@
+body { margin: 0; background: #ffffff; color: #1a1a1a; font-family: Inter, system-ui, sans-serif; font-size: 15px; }
+h1, h2 { font-family: "Playfair Display", Georgia, serif; font-size: 28px; }
+.header { display: flex; padding: 16px 24px; background: #fafafa; border-bottom: 1px solid #e5e5e5; }
+.btn { padding: 10px 18px; background: #3b82f6; color: #fff; border-radius: 6px; font-weight: 600; border: none; }
+.btn:hover { background: #2563eb; }
+.btn-secondary { padding: 10px 18px; background: #f3f4f6; color: #1a1a1a; border-radius: 6px; font-weight: 600; border: none; }
+.submit-button { padding: 11px 20px; background: #3b83f6; color: white; border-radius: 7px; font-weight: 600; }
+.cta { padding: 14px 28px; background: #3a82f7; color: #ffffff; border-radius: 8px; font-size: 17px; }
+.card { padding: 20px; background: #fff; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); border: 1px solid #e5e5e5; }
+.panel { padding: 20px; background: #fff; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); border: 1px solid #e5e5e5; }
+.product-tile { padding: 20px; background: #fff; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); border: 1px solid #e6e6e6; margin-bottom: 13px; }
+.muted { color: #6b7280; font-size: 13px; }
+.subtle { color: #6b7281; font-size: 13px; }
+.error { color: #dc2626; }
+.badge { padding: 3px 9px; border-radius: 999px; background: #eff6ff; color: #3b82f6; font-size: 12px; }
+.tag { padding: 3px 9px; border-radius: 999px; background: #f3f4f6; color: #374151; font-size: 12px; }
+.modal { padding: 28px; background: white; border-radius: 14px; box-shadow: 0 10px 40px rgba(0,0,0,.2); }
+.label { text-transform: uppercase; letter-spacing: 0.1em; font-size: 11px; color: #6b7280; }
+.grid { display: grid; gap: 18px; margin-top: 30px; }
+.footer { padding: 30px 24px; color: #9ca3af; transition: color 150ms ease; }

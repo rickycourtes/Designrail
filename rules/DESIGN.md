@@ -1,0 +1,70 @@
+# Design rules
+
+How this project builds its UI. Every bullet ends with a tag
+`{id · checks}`: `check` means `designrail check` fails a change that breaks
+it, `audit` means `designrail audit` reports it, `eye` means a person or an
+agent has to look. Turn a rule off in `designrail.config.json` → `rules`.
+
+## Tokens
+
+- **Read semantic tokens, never a literal.** Outside the token files no
+  colour, spacing, radius, font size, family or shadow is typed by hand: use
+  `var(--surface)`, `var(--space-12)`, `var(--radius-control)`. A value with
+  no token yet goes into the token files first. `designrail fix` rewrites the
+  ones that already have a token. {tokens.no-hardcoded · check: hardcoded}
+- **Primitives are for token files.** `--gray-100` is what a colour is;
+  `--surface-raised` is what it is for. Parts read the second kind, so a theme
+  only re-points the semantic layer. The `--space-*`, `--radius-*` and
+  `--font-size-*` steps are the exception: a step says all a gap needs.
+  {tokens.semantic-only · check: primitive-direct}
+- **Every var() resolves.** A token read anywhere is defined in a token file,
+  or listed in `runtimeTokens` when JS sets it. {tokens.resolves · check: unresolved}
+- **A token nobody reads goes.** {tokens.used · check: unused}
+- **One accent.** `--accent` is go, selected and primary; nothing else is
+  coloured except a state (`--danger`, `--success`, `--warning`). {tokens.one-accent · eye}
+- **Spacing sits on the grid.** Every gap and pad is a step of the scale
+  (4px grid by default). {tokens.grid · audit}
+
+## Parts
+
+- **Use the part we have; never draw it again.** Before anything new, find
+  the part in `ui/` (or `designrail specimens`) and use it as it is, variant
+  and all. A new look is a variant in the part's own file, never a restyle
+  where it is used. When no part fits, add the part, never a one-off.
+  {parts.reuse · audit: parts, markup}
+- **Build on the foundation; restyle with knobs.** Parts come from
+  `@rickycourtes/designrail/foundation.css`. A project look for one is a variant class that
+  sets its knobs (`.btn.ink { --btn-bg: … }`), never `.btn { background: … }`
+  where it is used: that freezes the part against foundation updates. Placing
+  it (margin, grid, width) is fine. Eject a part only to own it for good.
+  {parts.knobs · check: part-restyle}
+- **The theme sets the core.** `--surface`, `--text`, `--accent`,
+  `--text-on-accent` and `--font-ui` are the project's own; the rest derive.
+  {tokens.core · check: contract}
+- **No copy-pasted rule blocks.** Two selectors with the same declarations
+  are one class. {parts.no-duplicates · check: duplicate-block}
+- **A button is a choice, not a word on a surface.** It has a shape (fill,
+  rim or tint) and a label that names its result. `.btn.quiet` is the third
+  choice, beside a default or primary, never alone. {parts.buttons · eye}
+- **An icon button is a 1:1 circle**, clear at rest, with an `aria-label`. {parts.icon-button · eye}
+
+## Layout
+
+- **Siblings get a gap from their container**, never a margin of their own
+  (`.stack`, `.row`, `.actions`). {layout.gap · eye}
+- **Space is proximity.** Inside a group is tighter than between groups,
+  which is tighter than the box's padding. {layout.proximity · eye}
+- **A filled box pads every side, ends equal.** Text never sits closer to a
+  side than to the top. A label control's side pad is twice its top pad.
+  {layout.padding · eye}
+- **Concentric corners.** A box inside a box: inner radius = outer radius −
+  padding. {layout.concentric · eye}
+- **Touch targets are 44px** (`--control-h`), small buttons included (their
+  hit area). {layout.targets · eye}
+
+## Type and motion
+
+- **Sentence case labels, no tracked-out capitals.** {type.case · check: tracked-caps}
+- **Focus glow is for the keyboard only** (`:focus-visible`). {motion.focus · eye}
+- **Motion uses the duration and easing tokens**, and stops under
+  `prefers-reduced-motion`. {motion.tokens · eye}

@@ -1,0 +1,24 @@
+/* Designrail foundation: the default theme, the base and every part.
+   Import it first; then the project's theme (its own token values) and its
+   own parts. Everything here sits in cascade layers, so anything a project
+   writes outside a layer wins over it, whatever the specificity:
+
+     @import '@rickycourtes/designrail/foundation.css';
+     @import './tokens/primitives.css';
+     @import './tokens/semantic.css';   (re-points the contract: your look)
+     @import './ui/index.css';          (your parts and variants)
+
+   Restyle a part with its knobs (--btn-bg, --card-pad…) on a variant class
+   of your own, never by editing it: then a foundation update reaches you. */
+
+@layer designrail.tokens, designrail.base, designrail.parts;
+
+@import './tokens.css';
+@import './parts/base.css';
+@import './parts/button.css';
+@import './parts/field.css';
+@import './parts/card.css';
+@import './parts/pill.css';
+@import './parts/dropdown.css';
+@import './parts/toast.css';
+@import './parts/sheet.css';

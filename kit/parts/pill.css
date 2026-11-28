@@ -1,0 +1,40 @@
+/* pill: a short status or tag. .pill.accent / .danger / .success / .warning
+   tint it by what it says. .pill .dot leads with a mark --space-6 from the words.
+   .count is a number beside its label, never run into the text.
+   Knobs: --pill-tone (the colour it says) --pill-bg --pill-fg */
+
+@layer designrail.parts {
+  .pill {
+    --pill-tone: var(--text-muted);
+    --pill-bg: var(--fill);
+    --pill-fg: var(--pill-tone);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-6);
+    padding: var(--space-4) var(--space-8);
+    border-radius: var(--radius-full);
+    background: var(--pill-bg);
+    color: var(--pill-fg);
+    font: var(--weight-strong) var(--font-size-small) / 16px var(--font-ui);
+    white-space: nowrap;
+  }
+  .pill > .dot { width: 6px; height: 6px; border-radius: var(--radius-full); background: currentColor; }
+  .pill:is(.accent, .danger, .success, .warning) { --pill-bg: color-mix(in srgb, var(--pill-tone) 14%, transparent); }
+  .pill.accent { --pill-tone: var(--accent); }
+  .pill.danger { --pill-tone: var(--danger); }
+  .pill.success { --pill-tone: var(--success); }
+  .pill.warning { --pill-tone: var(--warning); }
+
+  .count {
+    display: inline-grid;
+    place-items: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 var(--space-6);
+    border-radius: var(--radius-full);
+    background: var(--fill-hover);
+    color: var(--text);
+    font: var(--weight-strong) var(--font-size-small) / 1 var(--font-ui);
+    font-variant-numeric: tabular-nums;
+  }
+}

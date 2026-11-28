@@ -1,0 +1,891 @@
+# designrail
+
+The design foundation for any web project. Every project installs it and
+builds on top of it, and one update to designrail reaches all of them.
+
+designrail has two halves:
+
+- **The foundation**: a set of token names (the contract), a default theme,
+  and a kit of parts (button, field, card, pill, dropdown, toast, sheet) that
+  every project imports. Each project brings only its theme (its own values for
+  those token names) and the parts no other project has. Each part has knobs
+  (custom properties) for restyling it without editing it, and sits in a CSS
+  cascade layer, so a project's own CSS always wins.
+- **The tooling**: reads a codebase's CSS, SCSS, Less, HTML, JSX/TSX, Vue,
+  Svelte and Astro, then
+  - finds the colours, spacing and parts the code repeats
+  - turns them into a theme for the foundation
+  - rewrites hardcoded values to tokens
+  - keeps drift out with a git-aware check
+  - moves a project to a new foundation version with `upgrade`
+
+It needs only Node 20 and has no dependencies. It scans a 300-file app in about
+100 ms, or about 10 ms from its cache.
+
+- [Quick start](#quick-start)
+- [Building on the foundation](#building-on-the-foundation)
+- [Concepts](#concepts)
+- [Commands](#commands)
+- [The token contract](#the-token-contract)
+- [The kit](#the-kit)
+- [Design rules](#design-rules)
+- [Configuration](#configuration)
+- [What it reads](#what-it-reads)
+- [CI and git hooks](#ci-and-git-hooks)
+- [Coding agents](#coding-agents)
+- [Library API](#library-api)
+- [Performance](#performance)
+- [Limits](#limits)
+- [Developing designrail](#developing-designrail)
+
+## Quick start
+
+```bash
+npm i -D @rickycourtes/designrail   # the foundation and the tools
+npx designrail init               # config (records the foundation version) + DESIGN.md
+npx designrail audit              # health score and what to fix first
+npx designrail extract            # your theme, from the values already in use
+npx designrail fix --write        # hardcoded values → tokens
+npx designrail check --install-hook   # no new drift from here on
+npx designrail specimens          # a page with every token and part
+```
+
+On a project that already has token files, skip `extract`. `fix` and `check`
+use the tokens that are already there, plus the foundation's.
+
+### Installing
+
+designrail is published publicly on npm as `@rickycourtes/designrail`, so it
+installs like any other package: no `.npmrc` or token needed.
+
+`npm i -D @rickycourtes/designrail` saves a `^0.2.0` range. While the version
+is 0.x, a caret range takes patch releases (0.2.x) automatically through
+`npm update`. A minor release (0.3.0) may rename things, so you move to it on
+purpose and run `designrail upgrade`.
+
+## Building on the foundation
+
+Load the foundation first, then your theme, then your own parts:
+
+```css
+/* app.css */
+@import '@rickycourtes/designrail/foundation.css';   /* default theme, base, every part (layered) */
+@import './tokens/primitives.css';     /* your raw values */
+@import './tokens/semantic.css';       /* the contract pointed at them: your look */
+@import './ui/index.css';              /* your own parts and variants */
+```
+
+```js
+import { dropdowns, toast } from '@rickycourtes/designrail/foundation.js';
+dropdowns();
+```
+
+How the layers work:
+
+- **Layers**: the foundation lives in three cascade layers,
+  `designrail.tokens`, `designrail.base` and `designrail.parts`. Anything a
+  project writes outside a layer wins over them, whatever its specificity, so
+  `:root { --accent: … }` in your theme always beats the default.
+- **Themes**: setting the core tokens (`--surface`, `--text`, `--accent`,
+  `--text-on-accent`, `--font-ui`) is enough to take over the look. Every other
+  colour (fills, borders, muted text, hover, raised and sunken surfaces) is
+  derived from those core tokens, so it follows any theme. Set any of them
+  yourself to go further.
+- **Variants, not edits**: restyle a part through its knobs, on a class of
+  your own:
+
+  ```css
+  .btn.ink { --btn-bg: var(--text); --btn-fg: var(--surface); }
+  ```
+
+  Never `.btn { background: … }` where it is used: that freezes the part
+  against foundation updates. `check` reports it as `part-restyle`. Layout
+  where a part is used (margin, grid placement, width) is fine.
+- **Ejecting**: when a project truly needs its own version of a part,
+  `designrail eject <part>` copies it in. That part then stops following the
+  foundation, and `upgrade` names it whenever the foundation's copy has moved
+  on.
+- **Updating**: `npm outdated` shows when a project is behind. Bump with
+  `npm i -D @rickycourtes/designrail@^0.3.0` (Dependabot can open that PR in
+  each repo), then run `designrail upgrade`. It
+  lists what changed in each version between the one you were on and the one
+  installed (from `kit/changes.json`). With `--write` it rewrites renamed tokens
+  and classes across the project and records the new version in
+  `designrail.config.json`. Run `designrail check` after.
+
+## Concepts
+
+**Primitives** are raw values, named for what they *are*: `--blue-500: #3b82f6`
+or `--space-12: 12px`. Only token files read them. The exception is the
+`--space-*`, `--radius-*` and `--font-size-*` steps, because a step on a scale
+says all a gap needs.
+
+**Semantic tokens** say what a value is *for*: `--surface: var(--white)` or
+`--accent: var(--blue-500)`. Parts and pages read these. A theme (for example
+dark mode) re-points the semantic layer and leaves every part alone.
+
+**The contract** is the set of semantic names that `extract` produces and that
+every kit part reads. A project that defines them can take any kit part as is.
+See [The token contract](#the-token-contract).
+
+**Parts** are reusable components: a button, a field, a card. The core rule is
+*use the part we have; never draw it again*. `audit` finds the places a part was
+drawn twice, and the foundation gives you one version to replace them with.
+
+**The foundation** is the default theme plus the kit's parts, installed as a
+package and layered underneath the project. **Knobs** are the custom properties
+a part exposes (`--btn-bg`, `--card-pad`), so a project restyles it without
+editing it.
+
+**Drift** is anything that moves away from the system: a hardcoded colour, a
+`var()` that resolves nowhere, a copy-pasted rule block. `check` reports it.
+With git it reports only the drift a change *adds*.
+
+## Commands
+
+```
+designrail <command> [dir] [flags]
+```
+
+`dir` defaults to the current folder. For `trace` and `eject`, which take other
+arguments, pass the folder with `-C dir`.
+
+Every command takes these flags:
+
+| Flag | Effect |
+| --- | --- |
+| `--json` | One line of JSON instead of text. |
+| `--no-cache` | Reparse every file; read and write no cache. |
+| `--all` | Every hit or item, not the first few. |
+| `--help` | Usage. |
+
+An unknown flag exits with code 2 and an error, rather than being guessed at.
+
+### `init [dir] [--agents] [--force]`
+
+Writes `designrail.config.json` and `DESIGN.md`, the project's design rules
+(see [Design rules](#design-rules)). If the project already has token files
+(stylesheets that are mostly custom properties on `:root`), `init` finds them
+and points `tokens` at them. `parts` is set to `src/ui` when there is a `src/`
+folder, else `ui`. When the foundation is installed (or `package.json`
+depends on `designrail`), `init` records its version as `foundation` and
+prints the import lines.
+
+- `--agents` adds a short "Design system (designrail)" section to `CLAUDE.md`
+  or `AGENTS.md` (whichever exists, else a new `CLAUDE.md`). See
+  [Coding agents](#coding-agents).
+- `--force` rewrites files that already exist.
+
+### `audit [dir] [--html file] [--limit n]`
+
+A 0–100 health score in five parts:
+
+| Part | Points | Measures |
+| --- | --- | --- |
+| tokens | 40 | Design declarations (colour, spacing, radius, font size, family, shadow) that read a token instead of a literal. |
+| colors | 15 | Distinct colours, and how many are near-identical (closer than `colorTolerance`). |
+| scale | 15 | Spacing and radius values off the `grid`, per use. |
+| duplication | 15 | Rules in identical groups, plus near-duplicate pairs. |
+| reuse | 15 | Parts drawn as several class families, plus markup copied across files. |
+
+Then the details:
+
+- **Colours**: groups of near-identical colours (for example `#3b82f6`, `#3b83f6`
+  and `#3a82f7`), each of which could be one token.
+- **Scales**: every spacing, radius and font-size value with its count, and
+  the spacing and radius values that sit off the grid, with file:line.
+- **Families, weights, shadows, durations, z-index**: every distinct value.
+- **Duplicate rule blocks**: selectors whose declarations are identical (`.card
+  ≡ .panel`), and pairs that share most of them (60%+), with what differs.
+  Near-identical colours count as equal here. Show/hide state rules
+  (`display`, `opacity`, `pointer-events`…) are left out.
+- **Parts drawn more than one way**: class names grouped by role (button,
+  field, card, pill, dialog, toast, dropdown) and by family. For example,
+  `.btn`/`.btn-secondary` are one family while `.submit-button` and `.cta`
+  are others, so the report suggests one part with variants.
+- **Repeated markup**: the same element structure (tags and classes) copied
+  in more than one place, and the same structure repeated with different
+  classes. Sibling repeats in a list are left out (render those from data).
+
+`--html file` writes a self-contained report page to share. `--limit n` sets
+how many items each section shows (default 6).
+
+### `scan [dir]`
+
+What was read and how fast: file count by type, how many came from cache,
+the token files found, how many design values read a token, and how many
+literals sit outside token files.
+
+### `extract [dir] [--dry] [--force] [--out dir]`
+
+Builds a token system from the values the project already uses. It writes
+three files to the folder of the first `tokens` entry (`tokens/` by default):
+
+- `primitives.css`
+  - **Colours**: near-identical ones merge (the most used one is kept), then
+    each is named by hue family and lightness step: `--gray-200`, `--blue-500`,
+    `--red-100`, `--white`, `--black-a20` for a colour with alpha. A pale tint
+    is named for its hue, never as a grey.
+  - **Spacing and radius**: values within `snap` px merge onto the grid
+    (`--space-12` merges 11px and 13px). An off-grid value used only once is
+    left as a value to snap, not made a step. `--radius-full` covers anything
+    at 500px and up.
+  - **Font sizes, families, weights, shadows, durations**: named for their
+    value (`--font-size-15`, `--font-inter`, `--weight-600`, `--shadow-1`,
+    `--duration-150`).
+  - Every token carries a comment with its use count and what it merged.
+- `semantic.css`: the [contract](#the-token-contract), inferred from where
+  each value is used:
+  - `--surface` is the `body`/`html` background, else the most used neutral
+    background.
+  - `--text` is the `body` text colour, else the most used one that reads
+    on the page.
+  - `--text-on-accent` is what the project sets on accent backgrounds.
+  - `--accent` is the most used colour that is not grey, red or green;
+    `--danger`, `--success` and `--warning` are the most used red, green and
+    amber.
+  - `--radius-control` and `--radius-card` are the most used radius on
+    button/field and card/dialog rules.
+  - `--font-size-body` is the `body` size; `--font-display` is the family
+    the headings use.
+  - What the project never says is derived from the contract and marked
+    `/* derived */`.
+- `tokens.json`: the same tokens as W3C Design Tokens (DTCG) JSON, for Figma
+  plugins and Style Dictionary. Semantic tokens are written as references
+  (`{primitive.blue-500}`).
+
+If the project already has token files, `extract` stops and says so.
+`--out dir` writes a fresh set elsewhere, and `--force` overwrites. `--dry`
+prints the files instead of writing them.
+
+Import `primitives.css`, then `semantic.css`, before your own styles. The
+files are yours: edit names and values freely. `fix` and `check` read
+whatever is there.
+
+### `fix [dir] [--write] [--snap] [--limit n]`
+
+Rewrites hardcoded values as the tokens that hold them. It shows a diff
+(`file`, line, `old → new`) unless you pass `--write`.
+
+- **Colours** match within `colorTolerance`. When several tokens match, the
+  pick goes:
+  1. an exact match before a near one
+  2. a semantic token whose job matches the property (a `background` gets
+     `--surface`, a `color` gets `--text`, a `border` gets `--border`)
+  3. a semantic token with no particular job (`--accent`)
+  4. a primitive
+
+  A semantic token whose job is a different property is never used, so
+  `#1a1a1a` as a background never becomes `--text`.
+- **Spacing, radius, font size**: an exact pixel match within the same scale
+  (rem converts at 16px; em is skipped). With `--snap`, anything within
+  `snap` px of a step also matches, and the diff marks it `snapped`. A
+  negative margin becomes `calc(var(--space-8) * -1)`.
+- **Families, shadows, durations**: an exact match.
+- **Where it writes**: CSS/SCSS/Less, `<style>` blocks, `style=""`
+  attributes, styled-components and `css`` ` templates, JSX style objects (a
+  number like `padding: 12` becomes `padding: 'var(--space-12)'`), and
+  Tailwind arbitrary values (`p-[12px]` becomes `p-[var(--space-12)]`).
+
+At the end it lists, by kind, the values no token holds. Add those to your
+token files, or regenerate with `extract --out`.
+
+### `check [dir] [--staged | --base REF] [--install-hook]`
+
+The drift gate. It exits 1 if any rule set to `error` has a hit.
+
+| Rule | Hit | Default |
+| --- | --- | --- |
+| `hardcoded` | A colour, spacing, radius, font size, family or shadow typed by hand outside token files. Shows the token that holds it, if one does. | error |
+| `unresolved` | A `var(--x)` with `--x` defined nowhere and not set from JS. | error |
+| `primitive-direct` | A primitive read outside token files when a semantic layer exists (except `allowPrimitives` and contract names). | warn |
+| `duplicate-block` | A rule block identical to another one. | error |
+| `unused` | A token nobody reads (contract names are exempt: they are the parts' API). | warn |
+| `tracked-caps` | `text-transform: uppercase` with letter-spacing. | warn |
+| `contract` | With the foundation installed: a core token (`--surface`, `--text`, `--accent`, `--text-on-accent`, `--font-ui`) the project never sets, so it shows the foundation's default. | warn |
+| `part-restyle` | With the foundation installed: a rule that restyles a foundation part where it is used (`.card { background: … }`) instead of setting its knobs on a variant. Layout properties (margin, grid placement, width, position, display…) are allowed. Ejected parts are exempt. | warn |
+
+With the foundation installed, its tokens count as defined (a project's
+`var(--fill)` resolves), its parts' reads count as reads, and nothing inside
+it is ever reported. `var(--x, fallback)` never counts as unresolved.
+
+- **No flag**: every hit in the project.
+- **`--staged`**: compares the git index with `HEAD` and reports only the hits
+  the staged change adds. This is what the pre-commit hook runs.
+- **`--base REF`**: compares the working tree (untracked files included)
+  with `REF`. Use it in CI against the target branch.
+
+Hits are counted per key, so one more use of a value that already drifted
+still counts as new. Unchanged files are shared between both sides, so
+diff mode costs little more than a plain check. `--install-hook` appends
+`npx --no-install designrail check --staged || exit 1` to
+`.git/hooks/pre-commit`.
+
+### `trace <selector | --token> [-C dir]`
+
+- **`trace .btn.primary`**: every rule whose selector ends with that query
+  (`:hover` and other states included), and each `var()` followed down its
+  chain with file:line at each step:
+
+  ```
+  .btn.primary  src/ui/button.css:86
+    --btn-bg: var(--accent)
+      --accent src/tokens/semantic.css:130 → --marigold-400 = #ffb23e src/tokens/primitives.css:39
+  ```
+
+- **`trace --accent`**: what the token is built on (down to the literal), the
+  tokens built on it, and every place it is read, directly or through them.
+  Use it before changing a token, to see everything the change reaches.
+
+### `specimens [dir] [--out file]`
+
+Writes one static page (default `.designrail/specimens.html`) showing:
+
+- **Tokens**: semantic and primitive colours as swatches, spacing as bars,
+  radii, type sizes, families and shadows.
+- **Parts**: every foundation part, rendered in the project's own tokens on top
+  of the foundation's (layered, as in the app). Parts are marked
+  *foundation*, *ejected* (the project's own copy) or, with no foundation
+  installed, *kit*.
+
+A light/dark toggle appears when the token files define a dark theme. With
+no token files of its own, the project is shown in the foundation's default
+theme.
+
+### `upgrade [dir] [--write]`
+
+Moves the project from the foundation version it is on (`foundation` in
+`designrail.config.json`, written by `init`) to the one installed in
+`node_modules/@rickycourtes/designrail`. It prints:
+
+- each version in between, with its notes
+- **Renamed** tokens and classes: chained across versions, so `--a → --b`
+  then `--b → --c` becomes `--a → --c`. `--write` rewrites them across the
+  project: `var()`s, selectors, and `class`/`className` values.
+- **New** parts, tokens and classes.
+- **Removed but still read**: tokens the foundation dropped that the project
+  still uses. Fix these by hand.
+- **Ejected parts that no longer match** the foundation's copy, to diff by
+  hand.
+
+`--write` also records the new version. Run `designrail check` afterwards.
+Every foundation release adds an entry to `kit/changes.json`:
+
+```json
+{ "version": "0.3.0", "notes": "…", "renamed": { "--fill": "--fill-rest" },
+  "added": { "tokens": [], "parts": [], "classes": [] }, "removed": { "tokens": [], "parts": [] } }
+```
+
+### `eject <part…> [-C dir] [--force] [--dry]`
+
+Copies a foundation part (from the installed version) into the project's
+`parts` folder, for the project to own. The part is recorded under `ejected`
+in the config. From then on it no longer follows foundation updates, and
+`part-restyle` stops checking it. Import the copy after
+`@rickycourtes/designrail/foundation.css`; it stays in the `designrail.parts` layer, so it
+replaces the foundation's version and your own CSS still wins over it.
+
+An existing file is kept unless you pass `--force`. `--dry` shows what would
+happen without writing anything.
+
+Without a foundation installed, `eject` works as a plain copy: every token
+the part reads that the project lacks is added to its semantic token file.
+Each one is derived from tokens the project already has where the contract
+allows (`--fill` is a mix of `--text`), along with anything those derivations
+need. (`add` was the old name for this command.)
+
+### `kit`
+
+Lists the foundation's parts and what each is for.
+
+## The token contract
+
+The semantic names `extract` writes and every kit part reads. A project that
+defines them can adopt any part. The *Derived as* column is the default when
+the project has no value of its own.
+
+| Token | Group | For | Derived as |
+| --- | --- | --- | --- |
+| `--surface` | colour | The page and the plainest box. | from the project |
+| `--surface-raised` | colour | A card, menu or sheet over the page. | `var(--surface)` |
+| `--surface-sunken` | colour | A well: code, a tray, an inset field. | `color-mix(in oklab, var(--surface), var(--text) 4%)` |
+| `--surface-scrim` | colour | Dims the page behind a dialog. | `color-mix(in srgb, #000 45%, transparent)` |
+| `--fill` | colour | A control at rest: one shade off what it sits on. | `color-mix(in srgb, var(--text) 6%, transparent)` |
+| `--fill-hover` | colour | The next shade, under the pointer. | `color-mix(in srgb, var(--text) 10%, transparent)` |
+| `--fill-press` | colour | Pressed or selected. | `color-mix(in srgb, var(--text) 14%, transparent)` |
+| `--text` | colour | Body text. | from the project |
+| `--text-muted` | colour | Secondary text: hints, meta. | `color-mix(in oklab, var(--text) 70%, var(--surface))` |
+| `--text-faint` | colour | Placeholders and disabled. | `color-mix(in oklab, var(--text) 45%, var(--surface))` |
+| `--text-on-accent` | colour | Text on an accent fill. | from the project |
+| `--border` | colour | A quiet rim or divider. | `color-mix(in oklab, var(--text) 13%, var(--surface))` |
+| `--border-strong` | colour | A field rim, a rim that must read. | `color-mix(in oklab, var(--text) 25%, var(--surface))` |
+| `--accent` | colour | The one accent: go, selected, primary. | from the project |
+| `--accent-hover` | colour | The accent under the pointer. | `color-mix(in oklab, var(--accent), var(--text) 14%)` |
+| `--danger` | colour | Something went wrong or will be lost. | `#dc2626` |
+| `--success` | colour | Something worked. | `#16a34a` |
+| `--warning` | colour | Careful. | `#d97706` |
+| `--focus` | colour | The keyboard focus ring. | `var(--accent)` |
+| `--font-ui` | type | Every label and paragraph. | `system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif` |
+| `--font-display` | type | Headings. | `var(--font-ui)` |
+| `--font-mono` | type | Code. | `ui-monospace, 'SF Mono', Menlo, Consolas, monospace` |
+| `--font-size-small` | type | Hints, captions, pills. | `13px` |
+| `--font-size-body` | type | Body and controls. | `15px` |
+| `--font-size-title` | type | A card or sheet title. | `20px` |
+| `--weight-strong` | type | Labels on buttons, titles. | `600` |
+| `--radius-control` | shape | Buttons and fields. | `8px` |
+| `--radius-card` | shape | Cards, menus, sheets. Inner radius = this − padding. | `12px` |
+| `--radius-full` | shape | Pills and round buttons. | `999px` |
+| `--control-h` | shape | Every control's height; 44px is a whole fingertip. | `44px` |
+| `--shadow-raised` | shape | A card off the page. | `0 1px 2px rgb(0 0 0 / 0.08), 0 2px 8px rgb(0 0 0 / 0.06)` |
+| `--shadow-overlay` | shape | A menu, toast or dialog over everything. | `0 8px 32px rgb(0 0 0 / 0.18)` |
+| `--duration-fast` | motion | Hover and press. | `120ms` |
+| `--duration-base` | motion | Open and close. | `220ms` |
+| `--ease-out` | motion | Things arriving. | `cubic-bezier(0.2, 0, 0, 1)` |
+
+Parts also read the spacing steps `--space-4`, `-6`, `-8`, `-12`, `-16` and
+`-24` directly. `extract` always emits them.
+
+`kit/tokens.css` is the foundation's default theme. It sets the core tokens
+and derives everything else from them, exactly as in the table, except
+`--surface-raised`, which steps lighter by how dark `--surface` is
+(`oklch(from var(--surface) …)`): nothing on a white page, a visible step on a
+dark one. Dark mode (`:root[data-theme='dark']`, or `prefers-color-scheme:
+dark` unless `data-theme='light'`) changes only the core tokens and shadows,
+so a project that sets its own core keeps its own look in both.
+
+## The kit
+
+The foundation's parts: plain CSS, plus a little vanilla JS where behaviour
+needs it, with no framework. Each part reads only the contract and the
+spacing steps, so it takes on the project's look. All of them come in with
+`@rickycourtes/designrail/foundation.css`; one at a time works too:
+
+```css
+@layer designrail.tokens, designrail.base, designrail.parts;
+@import '@rickycourtes/designrail/tokens.css';
+@import '@rickycourtes/designrail/parts/base.css';
+@import '@rickycourtes/designrail/parts/button.css';
+```
+
+Each part's **knobs** are listed below. Set them on a variant class of your
+own; the part reads them, so you never edit it.
+
+### base
+
+The page (`body` background, text, font), heading resets, and layout helpers:
+
+- `.stack`: a column with one gap (`--gap`, default `--space-12`)
+- `.row`: a wrapping line (default `--space-8`)
+- `.tight` / `.loose` change the gap; `.muted` and `.small` adjust text
+- a keyboard-only focus ring (`:focus-visible`)
+- motion stops under `prefers-reduced-motion`
+
+Knob: `--gap` on `.stack` and `.row`.
+
+### button
+
+```html
+<div class="actions">
+  <button class="btn quiet">Not now</button>
+  <button class="btn">Duplicate</button>
+  <button class="btn primary">Save changes</button>
+</div>
+<button class="icon-btn" aria-label="More">…</button>
+```
+
+| Class | Use |
+| --- | --- |
+| `.btn` | Default: a fill one shade off its surface. |
+| `.btn.primary` | The one accent action in a view. |
+| `.btn.danger` | Loses something. |
+| `.btn.quiet` | The third choice, beside a default or primary, never alone. |
+| `.btn.small` | A denser row; it keeps a 44px hit area. |
+| `.icon-btn` | A 1:1 circle, clear at rest. Needs `aria-label`. |
+| `.actions` | A row of buttons, `--space-8` apart, end-aligned. |
+
+| `.btn.outline` | A rim instead of a fill. |
+
+The height is `--control-h`. The side padding is derived from the height so
+it is twice the top padding (measured from the outer edge, rim included).
+
+Knobs: `--btn-h`, `--btn-line`, `--btn-radius`, `--btn-bg`, `--btn-bg-hover`,
+`--btn-bg-press`, `--btn-fg`, `--btn-fg-hover`, `--btn-rim`, `--btn-rim-w`,
+`--btn-font-size`, `--btn-gap`; on `.icon-btn`: `--icon-btn-size`,
+`--icon-btn-fg`, `--icon-btn-bg-hover`, `--icon-btn-bg-press`; `--icon-size` for
+an svg inside either.
+
+```css
+.btn.ink { --btn-bg: var(--text); --btn-bg-hover: color-mix(in oklab, var(--text), var(--surface) 20%); --btn-fg: var(--surface); }
+```
+
+### field
+
+```html
+<label class="field">
+  <span class="label">Email</span>
+  <input class="input" type="email">
+  <span class="hint">We never share it.</span>
+</label>
+<label class="check"><input type="checkbox"><span>Email me</span></label>
+```
+
+- `.input` styles `input`, `textarea` and `select` (`appearance: none` with
+  a drawn caret).
+- `.field.invalid` turns the rim and hint `--danger`.
+- Focus turns the rim to the accent; the ring is for the keyboard only.
+- `.check` puts the tick at the top of a label, centred on its first line,
+  so a long label wraps under itself.
+
+Knobs: `--input-h`, `--input-line`, `--input-rim-w`, `--input-radius`,
+`--input-bg`, `--input-fg`, `--input-rim`, `--input-rim-hover`,
+`--input-rim-focus`; `--field-gap` on `.field`; `--tick` on a `.check` input.
+
+### card
+
+```html
+<div class="card">
+  <div class="card-head"><h3>Weekly digest</h3><p>Every Monday at 9:00</p></div>
+  <div class="inset">Inner boxes keep a concentric corner.</div>
+  <div class="actions"><button class="btn primary">Turn on</button></div>
+</div>
+```
+
+- `.card` is a padded raised surface that stacks its children with one gap.
+- `.card.flat` swaps the shadow for a rim.
+- `.inset` is a box inside a card. Its radius is the card's radius minus
+  its padding.
+- The card is only as big as what it holds; it never stretches to fill a
+  column.
+
+Knobs: `--card-pad`, `--card-gap`, `--card-radius`, `--card-bg`,
+`--card-shadow`, `--card-rim`.
+
+### pill
+
+```html
+<span class="pill accent"><span class="dot"></span>Live</span>
+<span class="pill danger">Failed</span>
+Comments <span class="count">12</span>
+```
+
+- `.pill` takes `.accent`, `.danger`, `.success` or `.warning` to tint it by
+  what it says.
+- `.dot` is a leading mark.
+- `.count` is a number beside its label, with tabular figures.
+
+Knobs: `--pill-tone` (the colour it says; the tinted variants mix their
+background from it), `--pill-bg`, `--pill-fg`.
+
+### dropdown
+
+```html
+<div class="dropdown">
+  <button class="btn" aria-haspopup="menu" aria-expanded="false">Sort</button>
+  <div class="menu" role="menu" hidden>
+    <button class="menu-item" role="menuitem">Newest</button>
+    <div class="menu-sep"></div>
+    <button class="menu-item" role="menuitem">Reset</button>
+  </div>
+</div>
+```
+
+```js
+import { dropdowns } from './ui/dropdown.js';
+dropdowns(); // once; it delegates, so dropdowns added later work too
+```
+
+- Click opens and closes the menu.
+- Arrow keys, Home and End move between items; Escape closes the menu and
+  returns focus; Tab and an outside click close it.
+- `.menu.end` aligns the menu to the right edge.
+- `[aria-checked='true']` marks the current item.
+
+Knobs: `--menu-pad`, `--menu-radius`, `--menu-bg`, `--menu-shadow`,
+`--menu-min-w`, `--menu-item-h`.
+
+### toast
+
+```js
+import { toast } from './ui/toast.js';
+const dismiss = toast('Link copied', { action: { label: 'Undo', onClick: undo }, timeout: 4000 });
+```
+
+- Toasts stack in one polite live region at the bottom of the page.
+- Each has at most one action, and closes after `timeout` ms (`0` keeps it
+  open).
+- The text is set with `textContent`, so a message is never parsed as HTML.
+
+Knobs: `--toast-bg`, `--toast-fg`, `--toast-radius`, `--toast-max-w`.
+
+### sheet
+
+```html
+<dialog class="sheet" id="rename">
+  <header class="sheet-head"><h2>Rename project</h2>
+    <button class="icon-btn sheet-close" aria-label="Close" onclick="this.closest('dialog').close()">×</button></header>
+  …
+  <footer class="actions"><button class="btn quiet">Cancel</button><button class="btn primary">Rename</button></footer>
+</dialog>
+```
+
+- Built on the native `<dialog>`: `el.showModal()` gives a focus trap,
+  Escape and an inert background.
+- At most 420px wide; on screens under 520px it becomes a bottom sheet that
+  respects the safe area.
+
+Knobs: `--sheet-pad`, `--sheet-gap`, `--sheet-width`, `--sheet-radius`,
+`--sheet-bg`.
+
+## Design rules
+
+`init` writes these to `DESIGN.md` for people and agents to follow. Each
+bullet is tagged `{id · how it is checked}`:
+
+- `check`: `designrail check` fails a change that breaks it.
+- `audit`: `designrail audit` reports it.
+- `eye`: a person or agent has to look.
+
+The rules came out of Popup's design system.
+
+**Tokens**
+- Read semantic tokens, never a literal. `{tokens.no-hardcoded · check: hardcoded}`
+- Primitives are for token files; the space, radius and font-size steps are
+  the exception. `{tokens.semantic-only · check: primitive-direct}`
+- Every `var()` resolves. `{tokens.resolves · check: unresolved}`
+- A token nobody reads goes. `{tokens.used · check: unused}`
+- The theme sets the core tokens; the rest derive. `{tokens.core · check: contract}`
+- One accent; other colours only say a state. `{tokens.one-accent · eye}`
+- Spacing sits on the grid. `{tokens.grid · audit}`
+
+**Parts**
+- Use the part we have; never draw it again. A new look is a variant in the
+  part's own file. `{parts.reuse · audit}`
+- Build on the foundation; restyle a part with its knobs on a variant, never
+  where it is used. `{parts.knobs · check: part-restyle}`
+- No copy-pasted rule blocks. `{parts.no-duplicates · check: duplicate-block}`
+- A button is a choice with a shape and a label naming its result; quiet is
+  the third choice. `{parts.buttons · eye}`
+- An icon button is a 1:1 circle with an `aria-label`. `{parts.icon-button · eye}`
+
+**Layout**
+- Siblings get their gap from the container. `{layout.gap · eye}`
+- Space is proximity: inside a group < between groups < padding. `{layout.proximity · eye}`
+- A filled box pads every side, ends equal; a labelled control's side pad is
+  twice its top pad. `{layout.padding · eye}`
+- Concentric corners: inner radius = outer radius − padding. `{layout.concentric · eye}`
+- 44px touch targets. `{layout.targets · eye}`
+
+**Type and motion**
+- Sentence case, no tracked-out capitals. `{type.case · check: tracked-caps}`
+- Focus glow for the keyboard only. `{motion.focus · eye}`
+- Motion uses the duration and easing tokens and stops under reduced motion. `{motion.tokens · eye}`
+
+Turn a checked rule off or down in the config's `rules`.
+
+## Configuration
+
+`designrail.config.json` at the project root. `init` writes it, every key is
+optional, and `schema.json` validates it.
+
+```json
+{
+  "foundation": "0.2.0",
+  "ejected": [],
+  "include": ["."],
+  "exclude": ["dist", "build", "out", "coverage", "vendor", "**/*.min.*", "**/*.map"],
+  "tokens": ["tokens/primitives.css", "tokens/semantic.css"],
+  "parts": "ui",
+  "grid": 4,
+  "colorTolerance": 0.01,
+  "snap": 1,
+  "semanticOnly": true,
+  "allowPrimitives": ["--space-", "--radius-", "--font-size-"],
+  "runtimeTokens": [],
+  "rules": {
+    "hardcoded": "error",
+    "unresolved": "error",
+    "primitive-direct": "warn",
+    "duplicate-block": "error",
+    "unused": "warn",
+    "tracked-caps": "warn",
+    "contract": "warn",
+    "part-restyle": "warn"
+  },
+  "maxFileBytes": 1500000
+}
+```
+
+| Key | Meaning |
+| --- | --- |
+| `foundation` | The foundation version the project is on. `init` writes it; `upgrade --write` moves it. |
+| `ejected` | Parts the project owns a copy of (`eject` writes it). |
+| `include` | Folders to scan. |
+| `exclude` | Globs left out. `.gitignore` entries, `.git`, `node_modules` and `.designrail` are always left out too. |
+| `tokens` | The token files. Stylesheets that are mostly custom properties on `:root` (or `html`, `:host`, `[data-theme]`) count as token files even if unlisted. |
+| `parts` | Where the project's own parts live, and where `eject` copies one. |
+| `grid` | The spacing grid in px. |
+| `colorTolerance` | ΔE (OKLab) below which two colours are the same colour. 0.01 merges `#3b82f6` and `#3b83f6` but keeps `#ffffff` and `#fafafa` apart. |
+| `snap` | px within which `extract` merges lengths and `fix --snap` maps one to a step. |
+| `semanticOnly` | Report primitives read outside token files. |
+| `allowPrimitives` | Primitive prefixes allowed anywhere. |
+| `runtimeTokens` | Custom properties set from JS, as names or prefixes, so they count as defined. Calls like `setProperty('--x', …)` are found on their own. |
+| `rules` | `error`, `warn` or `off` per check rule. |
+| `maxFileBytes` | Larger files are skipped. |
+
+To exempt a single declaration, put `/* designrail-ignore */` (or
+`/* measured */`) inside its value, for example
+`margin-top: -3px /* measured */;`.
+
+## What it reads
+
+| Source | Read as |
+| --- | --- |
+| `.css`, `.scss`, `.less`, `.pcss` | Rules, native/SCSS/Less nesting with `&`, `@media`/`@container`/`@supports`/`@layer`. `@keyframes` and `@font-face` contents are not counted as usage. |
+| `.html`, `.vue`, `.svelte`, `.astro` | `<style>` blocks (`lang="scss"` too), `style=""` attributes, `<script>` contents, and the markup. |
+| `.js`, `.jsx`, `.ts`, `.tsx`, `.mjs`, `.cjs` | `css`` `, `styled.x`` `, `styled(X)`` `, `createGlobalStyle`, `keyframes`; `style={{…}}`, `sx={{…}}`, `Object.assign(el.style, {…})` and `el.style.prop = '…'` (known CSS properties only, so config objects stay out); JSX markup; `var(--x)` reads and `setProperty('--x')` writes. |
+| Class strings anywhere | Tailwind arbitrary values: `p-[13px]`, `bg-[#fafafa]`, `rounded-[10px]`, `text-[15px]`/`text-[#333]`, `shadow-[…]`, `z-[…]` and the rest. |
+
+Values are recognised in every notation:
+
+- **Colours**: hex (3, 4, 6 or 8 digits), `rgb()`/`rgba()`, `hsl()`/`hsla()`,
+  `oklch()`, `oklab()` and all 148 named colours.
+- **Lengths**: px and rem.
+- **Times**: ms and s.
+- **Other**: `cubic-bezier()`, font stacks, weights, shadows and z-index.
+
+`0` and hairlines (2px or less) in spacing and radius are measurements, not
+scale steps, so they are ignored.
+
+## CI and git hooks
+
+```bash
+npx designrail check --install-hook
+```
+
+This adds `designrail check --staged` to `.git/hooks/pre-commit`.
+
+In GitHub Actions:
+
+```yaml
+- uses: actions/checkout@v4
+  with: { fetch-depth: 0 }
+- run: npx designrail check --base origin/${{ github.base_ref }}
+```
+
+Both fail only on what the change adds. The project's existing drift is the
+baseline in git; there is no baseline file to maintain.
+
+## Coding agents
+
+`designrail init --agents` adds this to `CLAUDE.md` or `AGENTS.md`:
+
+> Before touching UI, read `DESIGN.md`. Build from the parts in `ui/` and the
+> tokens in the token files, on top of the designrail foundation
+> (`@rickycourtes/designrail/foundation.css`). Restyle a foundation part with its knobs on a
+> variant, never by editing it; never type a colour, spacing, radius or font
+> size by hand. Run `npx designrail check` before committing; `npx designrail
+> trace <selector>` shows where a value comes from. A part the foundation
+> lacks: write it in `ui/` from tokens; `npx designrail eject <part>` only to
+> own a copy.
+
+Every command's `--json` output is one line, small enough for an agent to
+read whole.
+
+## Library API
+
+```js
+import { loadProject, buildModel, audit, extract, planFix, hits } from 'designrail';
+
+const model = buildModel(await loadProject('.', { cache: true }));
+const report = audit(model);          // { score, breakdown, colors, scales, blocks, parts, markup, … }
+const tokens = extract(model);        // { primitives, semantic, dark }
+const plan = planFix(model, { snap: false }); // { edits: Map<file, [{ start, end, text, from, line }]>, missed }
+const problems = hits(model);         // [{ rule, level, file, line, msg, key }]
+```
+
+The package also exports:
+
+- `toCss`, `toDtcg`, `applyFix`
+- `baselines` and `added` (the git diff mode)
+- `traceSelector`, `traceToken`, `specimens`
+- `findFoundation`, `planUpgrade`, `applyUpgrade`, `ejectParts`
+- `PARTS`, `CONTRACT`
+- the low-level readers `analyze`, `parseCss`, `parseColor` and `literals`
+
+They give the same answers as the CLI.
+
+## Performance
+
+- **Single-pass readers**: a forgiving CSS reader and tag scanner instead of
+  PostCSS or Babel, with value offsets kept so `fix` edits text in place.
+- **Worker threads**: when more than 150 files need parsing, they are split
+  across up to 8 workers.
+- **A cache in `.designrail/cache.json`**: keyed by each file's size and
+  mtime, so a rerun reads only what changed. The folder ignores itself in
+  git, and `--no-cache` skips the cache entirely.
+
+On Popup (290 files), a cold scan takes 93 ms, a cached one 11 ms, and the
+whole process about 0.05 s.
+
+## Limits
+
+- **Detection is heuristic.** Role detection uses class names, so a button
+  called `.go` is not seen as a button. Semantic inference picks the most
+  used value for each job. Read `extract`'s comments and rename what it got
+  wrong; `fix` and `check` follow your names.
+- **Indented `.sass`** syntax is not read.
+- **Dynamic values are not read.** Values built at runtime (template strings
+  with interpolations, computed class names) are skipped.
+- **A var() in a plain JS file never fails `unresolved` or
+  `primitive-direct`**, because it may be a string in a test or a tool. It
+  still counts as a read for `unused`.
+
+## Releasing
+
+A release is a version tag. `.github/workflows/publish.yml` publishes it to
+npm with provenance through npm trusted publishing, so there is no token or
+secret. The package's trusted publisher on npmjs.com names this repo and
+`publish.yml`.
+
+1. Add the version's entry to `kit/changes.json` (`renamed`, `added`,
+   `removed`, `notes`) and to `CHANGELOG.md`. `upgrade` reads the first; a
+   test fails if the current version has no entry.
+2. Bump `"version"` in `package.json`.
+3. Tag and push: `git tag -a vX.Y.Z -m vX.Y.Z && git push origin vX.Y.Z`.
+
+The workflow checks that the tag matches `package.json` before it publishes. Patch releases (bug fixes, new knobs, new parts) are
+safe for every project to take automatically. Anything that renames or
+removes a token or class is a minor release in 0.x (a major release from
+1.0 on), and must carry its renames in `changes.json`.
+
+## Developing designrail
+
+```bash
+npm test                                  # mdtest: Markdown specs in test/*.md, checked by Claude
+npx mdtest --list                         # list the Markdown tests (free, no Claude calls)
+node bin/designrail.js audit fixtures/messy
+```
+
+| Path | What |
+| --- | --- |
+| `bin/designrail.js` | Entry point. |
+| `src/cli.js` | Commands and flag checking. |
+| `src/project.js` | Config, file walk, cache, workers. |
+| `src/sources.js`, `src/css.js`, `src/markup.js`, `src/values.js` | Readers: files → rules, declarations with offsets, literals, markup fingerprints. |
+| `src/model.js` | Token files, definitions, uses, hardcoded occurrences. |
+| `src/audit.js`, `src/extract.js`, `src/fix.js`, `src/check.js`, `src/trace.js`, `src/specimens.js`, `src/kit.js`, `src/upgrade.js`, `src/init.js` | One per command. |
+| `src/contract.js` | The semantic contract. |
+| `src/tokens.js` | Token index: each token resolved and classified. |
+| `src/report.js` | Terminal and HTML output. |
+| `kit/` | The foundation: `foundation.css`/`.js`, `tokens.css`, `parts/`, and `changes.json` (one entry per release, read by `upgrade`). |
+| `rules/DESIGN.md` | The rules `init` installs. |
+| `fixtures/messy` | A small project with planted problems, used by the tests. |
+
+`fixtures/messy` plants:
+
+- three blues that look the same
+- `.card`, `.panel` and `.product-tile` with near-identical styles
+- three button families
+- card markup copied across pages
+- off-grid spacing
+- a Tailwind arbitrary value, a JSX style object and a styled-component

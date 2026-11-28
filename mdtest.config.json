@@ -1,0 +1,9 @@
+{
+  "$schema": "./node_modules/@rickycourtes/mdtest/schema.json",
+  "testDir": "test",
+  "setupFiles": [
+    "test/setup.md"
+  ],
+  "concurrency": 4,
+  "timeout": 300000
+}

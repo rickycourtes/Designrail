@@ -1,0 +1,141 @@
+// Check: the drift gate. Every rule's hits on the project; with --staged or
+// --base REF, only the hits the change adds (git is the baseline, there is no
+// baseline file), so a messy codebase can adopt it today and only get cleaner.
+import { spawnSync } from 'node:child_process';
+import { buildModel, slotOf } from './model.js';
+import { analyze, ALL_EXT } from './sources.js';
+import { duplicateBlocks } from './audit.js';
+import { tokenIndex, primitivesOf } from './tokens.js';
+import { matcher } from './fix.js';
+import { CONTRACT } from './contract.js';
+import { PARTS } from './kit.js';
+import { splitTop } from './css.js';
+
+// The tokens that make a project look like itself; the rest derive from them.
+const CORE = ['--surface', '--text', '--accent', '--text-on-accent', '--font-ui'];
+// Where a part is used may place it, never restyle it.
+const LAYOUT = /^(margin(-[\w-]+)?|grid(-[\w-]+)?|flex(-[\w-]+)?|order|align-self|justify-self|place-self|(min-|max-)?(width|height|inline-size|block-size)|position|inset(-[\w-]+)?|top|right|bottom|left|z-index|display|visibility|opacity|pointer-events|transition(-[\w-]+)?|transform|animation(-[\w-]+)?|view-transition-name|contain)$/;
+const HELPERS = new Set(['stack', 'row', 'tight', 'loose', 'muted', 'small', 'dot', 'inset', 'end', 'actions']);
+
+// Classes the foundation's parts own: the first class each selector names
+// (.btn in `.btn.primary`, .field in `.field > .label`).
+export function foundationClasses(foundation) {
+  const out = new Set();
+  for (const f of foundation.files) {
+    if (!/parts\/(?!base)/.test(f.path)) continue;
+    for (const r of f.rules) for (const part of splitTop(r.sel ?? '')) {
+      const c = /\.([\w-]+)/.exec(part.split(/[\s>+~]+/)[0] ?? '')?.[1];
+      if (c && !HELPERS.has(c)) out.add(c);
+    }
+  }
+  return out;
+}
+
+const SLOTS = new Set(['color', 'space', 'radius', 'font-size', 'font', 'shadow']);
+
+export function hits(model) {
+  const rules = model.cfg.rules;
+  const out = [];
+  const on = (r) => rules[r] && rules[r] !== 'off';
+  const hit = (rule, file, line, msg, key) => out.push({ rule, level: rules[rule], file, line, msg, key: `${rule}|${file}|${key}` });
+
+  if (on('hardcoded')) {
+    const { pick } = matcher(model);
+    for (const o of model.occ) {
+      const slot = slotOf(o.lit);
+      if (!SLOTS.has(slot) || (o.prop.startsWith('--') && slot !== 'color')) continue;
+      const m = pick(o);
+      hit('hardcoded', o.file, o.line, `${o.prop}: ${o.lit.raw}${m ? ` → var(${m.token.name})` : ' (no token holds it)'}`, `${o.sel}|${o.prop}|${o.lit.raw}`);
+    }
+  }
+  if (on('unresolved')) {
+    for (const [name, list] of model.uses) {
+      if (model.defs.has(name) || model.runtime.has(name) || model.cfg.runtimeTokens.some((p) => name.startsWith(p))) continue;
+      for (const u of list) if (!u.js && !u.external && !u.fallback) hit('unresolved', u.file, u.line, `var(${name}) is defined nowhere`, name);
+    }
+  }
+  const tokens = tokenIndex(model);
+  if (on('primitive-direct') && model.cfg.semanticOnly) {
+    const prims = primitivesOf(tokens);
+    for (const [name, list] of model.uses) {
+      if (!prims.has(name) || model.cfg.allowPrimitives.some((p) => name.startsWith(p))) continue;
+      for (const u of list) if (!u.inTokens && !u.js && !u.external) hit('primitive-direct', u.file, u.line, `${name} is a primitive; read the semantic token built on it`, name);
+    }
+  }
+  if (on('unused')) {
+    const api = new Set(CONTRACT.map((c) => c.name));
+    for (const t of tokens) if (!t.external && !api.has(t.name) && !model.uses.has(t.name) && !model.runtime.has(t.name)) hit('unused', t.file, t.line, `${t.name} is never read`, t.name);
+  }
+  if (on('duplicate-block')) {
+    for (const g of duplicateBlocks(model).groups) {
+      const [first, ...rest] = g.rules;
+      for (const r of rest) hit('duplicate-block', r.file, r.line, `${r.sel} repeats ${first.sel} (${first.file}:${first.line}), ${g.decls.length} declarations`, `${r.sel}|${g.decls.join(';')}`);
+    }
+  }
+  if (on('contract') && model.foundation) {
+    // The values that make a project look like itself. Left unset, it shows the foundation's.
+    for (const name of CORE) {
+      const own = (model.defs.get(name) ?? []).some((d) => !d.external);
+      if (!own) hit('contract', model.cfg.tokens[model.cfg.tokens.length - 1], 1, `${name} is the foundation's default; set it in your theme`, name);
+    }
+  }
+  if (on('part-restyle') && model.foundation) {
+    const parts = foundationClasses(model.foundation);
+    const own = new Set((model.cfg.ejected ?? []).flatMap((p) => PARTS[p] ?? []).map((f) => `${model.cfg.parts}/${f}`));
+    for (const f of model.files) {
+      if (model.tokenFiles.has(f.path) || own.has(f.path)) continue;
+      for (const r of f.rules) {
+        if (!['css', 'style', 'css-in-js'].includes(r.origin) || !r.sel) continue;
+        const looks = r.decls.filter((d) => !d.prop.startsWith('--') && !LAYOUT.test(d.prop));
+        if (!looks.length) continue;
+        for (const part of splitTop(r.sel)) {
+          const last = part.trim().split(/[\s>+~]+/).pop() ?? '';
+          const classes = [...last.matchAll(/\.([\w-]+)/g)].map((m) => m[1]);
+          const hitPart = classes.find((c) => parts.has(c));
+          if (!hitPart) continue;
+          hit('part-restyle', f.path, r.line, `${part.trim()} restyles .${hitPart} (${looks.map((d) => d.prop).slice(0, 3).join(', ')}); set its knobs (--${hitPart.split('-')[0]}-…) on a variant instead, so foundation updates still reach it`, `${part.trim()}|${looks.map((d) => d.prop).join(',')}`);
+          break;
+        }
+      }
+    }
+  }
+  if (on('tracked-caps')) {
+    for (const f of model.files) for (const r of f.rules) {
+      const up = r.decls.some((d) => d.prop === 'text-transform' && /uppercase/.test(d.value));
+      const ls = r.decls.find((d) => d.prop === 'letter-spacing' && (parseFloat(d.value) > 0.04 || /[1-9][\d.]*px/.test(d.value)));
+      if (up && ls) hit('tracked-caps', f.path, r.line, `${r.sel}: tracked-out capitals; use sentence case`, r.sel);
+    }
+  }
+  return out;
+}
+
+function git(root, args) {
+  const r = spawnSync('git', args, { cwd: root, maxBuffer: 1 << 28, encoding: 'utf8' });
+  if (r.status) throw new Error(`git ${args.join(' ')}: ${r.stderr.trim()}`);
+  return r.stdout;
+}
+
+// The project as it was at `base` ('HEAD' or a ref), and as it is now (the
+// index with `staged`, else the working tree). Unchanged files are shared.
+export function baselines(project, { base = 'HEAD', staged = false }) {
+  const { root } = project;
+  const changed = new Set(git(root, staged ? ['diff', '--cached', '--name-only', base] : ['diff', '--name-only', base]).split('\n').filter((f) => ALL_EXT.test(f)));
+  if (!staged) for (const f of git(root, ['ls-files', '--others', '--exclude-standard']).split('\n')) if (ALL_EXT.test(f)) changed.add(f);
+  const show = (spec) => { const r = spawnSync('git', ['show', spec], { cwd: root, maxBuffer: 1 << 28, encoding: 'utf8' }); return r.status ? null : r.stdout; };
+  const keep = project.files.filter((f) => !changed.has(f.path));
+  const then = [...keep], now = staged ? [...keep] : [...project.files];
+  for (const rel of changed) {
+    const was = show(`${base}:${rel}`);
+    if (was != null) then.push({ path: rel, ...analyze(rel, was) });
+    if (staged) { const is = show(`:${rel}`); if (is != null) now.push({ path: rel, ...analyze(rel, is) }); }
+  }
+  return { then: buildModel({ ...project, files: then }), now: buildModel({ ...project, files: now }), changed: [...changed] };
+}
+
+// Hits in `now` beyond what `then` had: a count per key, so one more use of a
+// hardcoded value is new even where the same value already drifted.
+export function added(thenHits, nowHits) {
+  const seen = new Map();
+  for (const h of thenHits) seen.set(h.key, (seen.get(h.key) ?? 0) + 1);
+  return nowHits.filter((h) => { const n = seen.get(h.key) ?? 0; if (n > 0) { seen.set(h.key, n - 1); return false; } return true; });
+}
