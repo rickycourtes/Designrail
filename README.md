@@ -843,8 +843,9 @@ whole process about 0.05 s.
 ## Releasing
 
 A release is a version tag. `.github/workflows/publish.yml` publishes it to
-npm with provenance. It needs an npm automation token in the repo secret
-`NPM_TOKEN` (GitHub → Settings → Secrets and variables → Actions).
+npm with provenance through npm trusted publishing, so there is no token or
+secret. The package's trusted publisher on npmjs.com names this repo and
+`publish.yml`.
 
 1. Add the version's entry to `kit/changes.json` (`renamed`, `added`,
    `removed`, `notes`) and to `CHANGELOG.md`. `upgrade` reads the first; a

@@ -2,7 +2,8 @@
 #   1. add the version's entry to kit/changes.json (and CHANGELOG.md)
 #   2. bump "version" in package.json
 #   3. git tag vX.Y.Z && git push origin vX.Y.Z
-# Needs an npm automation token in the repo secret NPM_TOKEN.
+# Uses npm trusted publishing (OIDC): no token or secret. The package's
+# trusted publisher on npmjs.com must name this repo and publish.yml.
 name: Publish
 
 on:
@@ -11,7 +12,7 @@ on:
 
 permissions:
   contents: read
-  id-token: write   # npm provenance
+  id-token: write   # trusted publishing and provenance
 
 jobs:
   publish:
@@ -20,10 +21,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24   # npm 11.5+, needed for trusted publishing
           registry-url: https://registry.npmjs.org
       - name: Tag matches package.json
         run: test "v$(node -p 'require("./package.json").version')" = "$GITHUB_REF_NAME"
-      - run: npm publish --provenance
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      - run: npm publish
