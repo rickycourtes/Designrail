@@ -25,8 +25,8 @@ The kit becomes the foundation every project builds on.
 - `add` is now `eject`: it copies a part in for the project to own, and
   records it under `ejected`.
 - `var(--x, fallback)` no longer counts as unresolved.
-- Published as `@rickycourtes/designrail` on GitHub Packages; a version tag
-  publishes it (`.github/workflows/publish.yml`).
+- Published publicly on npm as `@rickycourtes/designrail` under the MIT
+  license; a version tag publishes it (`.github/workflows/publish.yml`).
 
 ## 0.1.0
 

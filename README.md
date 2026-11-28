@@ -53,34 +53,10 @@ npx designrail specimens          # a page with every token and part
 On a project that already has token files, skip `extract`. `fix` and `check`
 use the tokens that are already there, plus the foundation's.
 
-### Installing from GitHub Packages
+### Installing
 
-Designrail is published privately as `@rickycourtes/designrail` on GitHub
-Packages. Installing it needs two lines of npm config.
-
-1. In the project, commit an `.npmrc` that says where the scope lives:
-
-   ```ini
-   @rickycourtes:registry=https://npm.pkg.github.com
-   ```
-
-2. Once per machine, put a GitHub token with the `read:packages` scope in your
-   own `~/.npmrc`. Create it at GitHub → Settings → Developer settings →
-   Personal access tokens. Never commit this file.
-
-   ```ini
-   //npm.pkg.github.com/:_authToken=YOUR_TOKEN
-   ```
-
-In GitHub Actions in your own repos, `actions/setup-node` with
-`registry-url: https://npm.pkg.github.com` and `NODE_AUTH_TOKEN` set to a
-token with `read:packages` does the same. A cloud build such as Cloudflare
-needs that token as an environment variable, with this line in the committed
-`.npmrc`:
-
-```ini
-//npm.pkg.github.com/:_authToken=${NPM_TOKEN}
-```
+Designrail is published publicly on npm as `@rickycourtes/designrail`, so it
+installs like any other package: no `.npmrc` or token needed.
 
 `npm i -D @rickycourtes/designrail` saves a `^0.2.0` range. While the version
 is 0.x, a caret range takes patch releases (0.2.x) automatically through
@@ -867,7 +843,8 @@ whole process about 0.05 s.
 ## Releasing
 
 A release is a version tag. `.github/workflows/publish.yml` publishes it to
-GitHub Packages with the repo's own token, so there is no secret to set up.
+npm with provenance. It needs an npm automation token in the repo secret
+`NPM_TOKEN` (GitHub → Settings → Secrets and variables → Actions).
 
 1. Add the version's entry to `kit/changes.json` (`renamed`, `added`,
    `removed`, `notes`) and to `CHANGELOG.md`. `upgrade` reads the first; a

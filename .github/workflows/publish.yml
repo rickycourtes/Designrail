@@ -1,8 +1,8 @@
-# Publish @rickycourtes/designrail to GitHub Packages when a version tag is pushed.
+# Publish @rickycourtes/designrail to npm when a version tag is pushed.
 #   1. add the version's entry to kit/changes.json (and CHANGELOG.md)
 #   2. bump "version" in package.json
 #   3. git tag vX.Y.Z && git push origin vX.Y.Z
-# The repo's own GITHUB_TOKEN publishes; no secret to add.
+# Needs an npm automation token in the repo secret NPM_TOKEN.
 name: Publish
 
 on:
@@ -11,7 +11,7 @@ on:
 
 permissions:
   contents: read
-  packages: write
+  id-token: write   # npm provenance
 
 jobs:
   publish:
@@ -21,10 +21,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          registry-url: https://npm.pkg.github.com
-          scope: '@rickycourtes'
+          registry-url: https://registry.npmjs.org
       - name: Tag matches package.json
         run: test "v$(node -p 'require("./package.json").version')" = "$GITHUB_REF_NAME"
-      - run: npm publish
+      - run: npm publish --provenance
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

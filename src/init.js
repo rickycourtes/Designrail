@@ -28,7 +28,7 @@ export function init(root, { agents = false, force = false } = {}) {
   const tokens = found.length ? found : cfg.tokens;
   if (!fs.existsSync(cfgPath) || force) {
     const foundation = findFoundation(root, cfg);
-    const out = { ...(foundation ? { foundation: foundation.version } : {}), $schema: 'https://raw.githubusercontent.com/rickycourtes/Designrail/main/schema.json', include: cfg.include, exclude: cfg.exclude.filter((e) => !['.git', '.designrail', 'node_modules'].includes(e)), tokens, parts: fs.existsSync(path.join(root, 'src')) ? 'src/ui' : 'ui', grid: cfg.grid, semanticOnly: cfg.semanticOnly, allowPrimitives: cfg.allowPrimitives, runtimeTokens: [], rules: cfg.rules };
+    const out = { ...(foundation ? { foundation: foundation.version } : {}), $schema: 'https://raw.githubusercontent.com/rickycourtes/designrail/main/schema.json', include: cfg.include, exclude: cfg.exclude.filter((e) => !['.git', '.designrail', 'node_modules'].includes(e)), tokens, parts: fs.existsSync(path.join(root, 'src')) ? 'src/ui' : 'ui', grid: cfg.grid, semanticOnly: cfg.semanticOnly, allowPrimitives: cfg.allowPrimitives, runtimeTokens: [], rules: cfg.rules };
     fs.writeFileSync(cfgPath, JSON.stringify(out, null, 2) + '\n');
     done.push(`designrail.config.json${found.length ? ` (tokens found in ${found.join(', ')})` : ''}`);
   }

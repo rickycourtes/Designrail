@@ -21,7 +21,8 @@
     "kit",
     "rules",
     "schema.json",
-    "CHANGELOG.md"
+    "CHANGELOG.md",
+    "LICENSE"
   ],
   "scripts": {
     "test": "mdtest",
@@ -41,12 +42,11 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+ssh://git@github.com/rickycourtes/Designrail.git"
+    "url": "git+https://github.com/rickycourtes/designrail.git"
   },
-  "license": "UNLICENSED",
+  "license": "MIT",
   "publishConfig": {
-    "registry": "https://npm.pkg.github.com",
-    "access": "restricted"
+    "access": "public"
   },
   "devDependencies": {
     "@rickycourtes/mdtest": "^0.1.0"
