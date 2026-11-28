@@ -1,9 +1,9 @@
-# Designrail
+# designrail
 
 The design foundation for any web project. Every project installs it and
-builds on top of it, and one update to Designrail reaches all of them.
+builds on top of it, and one update to designrail reaches all of them.
 
-Designrail has two halves:
+designrail has two halves:
 
 - **The foundation**: a set of token names (the contract), a default theme,
   and a kit of parts (button, field, card, pill, dropdown, toast, sheet) that
@@ -36,7 +36,7 @@ It needs only Node 20 and has no dependencies. It scans a 300-file app in about
 - [Library API](#library-api)
 - [Performance](#performance)
 - [Limits](#limits)
-- [Developing Designrail](#developing-designrail)
+- [Developing designrail](#developing-designrail)
 
 ## Quick start
 
@@ -55,7 +55,7 @@ use the tokens that are already there, plus the foundation's.
 
 ### Installing
 
-Designrail is published publicly on npm as `@rickycourtes/designrail`, so it
+designrail is published publicly on npm as `@rickycourtes/designrail`, so it
 installs like any other package: no `.npmrc` or token needed.
 
 `npm i -D @rickycourtes/designrail` saves a `^0.2.0` range. While the version
@@ -171,7 +171,7 @@ folder, else `ui`. When the foundation is installed (or `package.json`
 depends on `designrail`), `init` records its version as `foundation` and
 prints the import lines.
 
-- `--agents` adds a short "Design system (Designrail)" section to `CLAUDE.md`
+- `--agents` adds a short "Design system (designrail)" section to `CLAUDE.md`
   or `AGENTS.md` (whichever exists, else a new `CLAUDE.md`). See
   [Coding agents](#coding-agents).
 - `--force` rewrites files that already exist.
@@ -780,7 +780,7 @@ baseline in git; there is no baseline file to maintain.
 `designrail init --agents` adds this to `CLAUDE.md` or `AGENTS.md`:
 
 > Before touching UI, read `DESIGN.md`. Build from the parts in `ui/` and the
-> tokens in the token files, on top of the Designrail foundation
+> tokens in the token files, on top of the designrail foundation
 > (`@rickycourtes/designrail/foundation.css`). Restyle a foundation part with its knobs on a
 > variant, never by editing it; never type a colour, spacing, radius or font
 > size by hand. Run `npx designrail check` before committing; `npx designrail
@@ -857,7 +857,7 @@ safe for every project to take automatically. Anything that renames or
 removes a token or class is a minor release in 0.x (a major release from
 1.0 on), and must carry its renames in `changes.json`.
 
-## Developing Designrail
+## Developing designrail
 
 ```bash
 npm test                                  # mdtest: Markdown specs in test/*.md, checked by Claude

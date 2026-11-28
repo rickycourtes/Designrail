@@ -10,10 +10,10 @@ import { analyze } from './sources.js';
 const RULES = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'rules', 'DESIGN.md');
 
 const AGENT_BLOCK = `
-## Design system (Designrail)
+## Design system (designrail)
 
 Before touching UI, read \`DESIGN.md\`. Build from the parts in \`{parts}/\` and
-the tokens in {tokens}, on top of the Designrail foundation (\`@rickycourtes/designrail/foundation.css\`). Restyle a foundation part with its knobs on a variant, never by editing it; never type a colour, spacing, radius or font size by
+the tokens in {tokens}, on top of the designrail foundation (\`@rickycourtes/designrail/foundation.css\`). Restyle a foundation part with its knobs on a variant, never by editing it; never type a colour, spacing, radius or font size by
 hand. Run \`npx designrail check\` before committing; \`npx designrail trace <selector>\`
 shows where a value comes from. A part the foundation lacks: write it in \`{parts}/\` from tokens; \`npx designrail eject <part>\` only to own a copy.
 `;
@@ -37,7 +37,7 @@ export function init(root, { agents = false, force = false } = {}) {
   if (agents) {
     const target = ['CLAUDE.md', 'AGENTS.md'].map((f) => path.join(root, f)).find((f) => fs.existsSync(f)) ?? path.join(root, 'CLAUDE.md');
     const now = fs.existsSync(target) ? fs.readFileSync(target, 'utf8') : '';
-    if (!now.includes('Design system (Designrail)')) {
+    if (!now.includes('Design system (designrail)')) {
       const parts = JSON.parse(fs.readFileSync(cfgPath, 'utf8')).parts;
       fs.appendFileSync(target, AGENT_BLOCK.replaceAll('{parts}', parts).replace('{tokens}', tokens.map((t) => `\`${t}\``).join(' and ')));
       done.push(path.basename(target));
