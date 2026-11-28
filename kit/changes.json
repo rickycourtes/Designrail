@@ -12,5 +12,12 @@
     "renamed": {},
     "added": { "tokens": [], "parts": [], "classes": [".btn.outline"] },
     "removed": { "tokens": [], "parts": [] }
+  },
+  {
+    "version": "0.2.1",
+    "notes": "No foundation changes. Releases now publish through npm trusted publishing with provenance.",
+    "renamed": {},
+    "added": { "tokens": [], "parts": [], "classes": [] },
+    "removed": { "tokens": [], "parts": [] }
   }
 ]

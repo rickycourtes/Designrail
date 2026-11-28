@@ -3,6 +3,13 @@
 Every foundation release also has an entry in `kit/changes.json`, which
 `designrail upgrade` reads to move a project forward.
 
+## 0.2.1
+
+No foundation changes.
+
+- Releases publish through npm trusted publishing (GitHub's OIDC identity)
+  with provenance, so the repo stores no npm token.
+
 ## 0.2.0
 
 The kit becomes the foundation every project builds on.
