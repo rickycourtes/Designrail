@@ -14,9 +14,15 @@ export function auditText(a, model, { limit = 6 } = {}) {
   p('');
   p('  ', bold('Design system health '), grade(bold(`${a.score}/100`)));
   for (const [k, v] of Object.entries(a.breakdown)) p('  ', k.padEnd(12), bar(v.score, v.of), ' ', `${v.score}/${v.of}`.padStart(5), '  ', dim(v.note));
+  if (a.counted.total || a.counted.neutral) {
+    const by = Object.entries(a.counted.by).sort((x, y) => y[1] - x[1]).map(([k, n]) => `${n} ${k}`).join(' + ');
+    p('  ', dim(`${plural(a.counted.total, 'design value')}${by ? ` = ${by}` : ''}`));
+    if (a.counted.neutral) p('  ', dim(`not counted: ${a.counted.neutral} with no design value (0, auto, inherit, none…)`));
+  }
   p('');
 
-  p(bold('Colours'), dim(` · ${a.colors.items.length} distinct, ${a.colors.groups.length} after merging near-identical`));
+  if (!a.colors.items.length) p(bold('Colours'), dim(' · none hard-coded'));
+  else p(bold('Colours'), dim(` · ${a.colors.items.length} distinct hard-coded, ${a.colors.groups.length} after merging near-identical`));
   for (const g of a.colors.near.slice(0, limit)) p('  ', g.members.map((m) => `${swatch(m.value)} ${m.value}`).join('  '), dim(`  ${g.count} uses: look the same, pick one`));
   if (a.colors.near.length > limit) p(dim(`  … ${a.colors.near.length - limit} more groups`));
 
@@ -30,20 +36,22 @@ export function auditText(a, model, { limit = 6 } = {}) {
   for (const [label, list] of other) if (list.length) p(bold(label), dim(` · ${list.length} distinct: `), list.slice(0, 6).map((i) => `${String(i.value).slice(0, 40)}${dim('×' + i.count)}`).join(', '));
   p('');
 
-  p(bold('Duplicate rule blocks'), dim(` · ${plural(a.blocks.groups.length, 'group')} identical, ${plural(a.blocks.near.length, 'pair')} nearly`));
+  if (!a.blocks.groups.length && !a.blocks.near.length) p(bold('Duplicate rule blocks'), dim(' · none'));
+  else p(bold('Duplicate rule blocks'), dim(` · ${plural(a.blocks.groups.length, 'group')} identical, ${plural(a.blocks.near.length, 'pair')} nearly`));
   for (const g of a.blocks.groups.slice(0, limit)) p('  ', cyan(g.rules.map((r) => r.sel).slice(0, 4).join('  ≡  ')), dim(`  ${g.decls.length} declarations · ${g.rules.map((r) => `${r.file}:${r.line}`).slice(0, 3).join(', ')}`));
   for (const n of a.blocks.near.slice(0, limit)) p('  ', cyan(`${n.a.sel}  ≈  ${n.b.sel}`), dim(`  ${Math.round(n.similarity * 100)}% · ${n.a.file}:${n.a.line}, ${n.b.file}:${n.b.line}`), n.diff.length ? dim(`  differs: ${n.diff.slice(0, 3).join(', ')}`) : '');
   p('');
 
-  p(bold('Parts drawn more than one way'), dim(' · the same part under different class families'));
-  if (!a.parts.length) p(dim('  none found'));
+  if (!a.parts.length) p(bold('Parts drawn more than one way'), dim(' · none'));
+  else p(bold('Parts drawn more than one way'), dim(' · the same part under different class families'));
   for (const r of a.parts.slice(0, limit)) {
     p('  ', bold(r.role), dim(` · ${`${r.families.length} families`} → one part with variants: the foundation's ${{ button: '.btn', field: '.input', card: '.card', pill: '.pill', dialog: '.sheet', toast: '.toast', dropdown: '.menu' }[r.role]}`));
     for (const f of r.families.slice(0, 5)) p('    ', cyan(f.family.padEnd(17) + ' '), dim(`${[...f.classes].slice(0, 4).map((x) => (x[0] === '<' ? x : '.' + x)).join(' ')}  ${f.at[0]}`));
   }
   p('');
 
-  p(bold('Repeated markup'), dim(` · ${plural(a.markup.exact.length, 'block')} copied as is, ${plural(a.markup.shape.length, 'structure')} repeated with different classes`));
+  if (!a.markup.exact.length && !a.markup.shape.length) p(bold('Repeated markup'), dim(' · none'));
+  else p(bold('Repeated markup'), dim(` · ${plural(a.markup.exact.length, 'block')} copied as is, ${plural(a.markup.shape.length, 'structure')} repeated with different classes`));
   for (const m of a.markup.exact.slice(0, limit)) p('  ', cyan(m.label), dim(` (${m.size} elements: ${m.kids}) × ${m.count} in ${plural(m.files, 'file')} · ${m.at.slice(0, 3).join(', ')}`));
   for (const m of a.markup.shape.slice(0, Math.max(2, limit / 2))) p('  ', yellow(m.label), dim(` same shape, ${m.size} elements × ${m.count} · ${m.at.slice(0, 3).join(', ')}`));
   p('');

@@ -226,6 +226,8 @@ export function markupDupes(model) {
   };
 }
 
+const pl = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
+
 export function audit(model) {
   const colors = colorsOf(model);
   const scales = Object.fromEntries(['space', 'radius', 'font-size'].map((c) => [c, scaleOf(model, c)]));
@@ -245,11 +247,11 @@ export function audit(model) {
   const extraFamilies = parts.reduce((a, r) => a + r.families.length - 1, 0);
   const reuseScore = 1 - Math.min(1, extraFamilies / 24 + markup.exact.length / 80);
   const breakdown = {
-    tokens: { score: Math.round(tokenRatio * 40), of: 40, note: `${model.tokenized}/${model.slots} design values come from tokens` },
-    colors: { score: Math.round(colorScore * 15), of: 15, note: `${colors.items.length} colours, ${colors.near.length} near-identical groups` },
+    tokens: { score: Math.round(tokenRatio * 40), of: 40, note: `${model.slots - model.tokenized} of ${model.slots} design values hard-coded` },
+    colors: { score: Math.round(colorScore * 15), of: 15, note: `${colors.items.length} distinct hard-coded colours, ${pl(colors.near.length, 'near-identical group')}` },
     scale: { score: Math.round(gridScore * 15), of: 15, note: `${offUses} of ${spaceSlots} spacing/radius values off the ${model.cfg.grid}px grid` },
-    duplication: { score: Math.round(dupScore * 15), of: 15, note: `${blocks.duplicated} rules in duplicate groups, ${blocks.near.length} near-duplicate pairs` },
-    reuse: { score: Math.round(reuseScore * 15), of: 15, note: `${extraFamilies} extra part families, ${markup.exact.length} repeated markup blocks` },
+    duplication: { score: Math.round(dupScore * 15), of: 15, note: `${blocks.duplicated} of ${blocks.rules} rules duplicated, ${pl(blocks.near.length, 'near-duplicate pair')}` },
+    reuse: { score: Math.round(reuseScore * 15), of: 15, note: `${pl(markup.exact.length, 'repeated markup block')}, ${pl(extraFamilies, 'extra part family', 'extra part families')}` },
   };
   const score = Object.values(breakdown).reduce((a, b) => a + b.score, 0);
   return {
@@ -257,6 +259,7 @@ export function audit(model) {
     weights: kinds('weight'), shadows: kinds('shadow'), durations: kinds('time'), z: kinds('z'),
     blocks, parts, markup,
     hardcoded: model.slots - model.tokenized,
+    counted: { total: model.slots, by: { ...model.slotsBy }, neutral: model.neutral ?? 0 },
     tokenFiles: [...model.tokenFiles],
   };
 }

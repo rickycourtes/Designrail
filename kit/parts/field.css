@@ -65,7 +65,7 @@
   .input::placeholder { color: var(--text-faint); }
   .input:hover, .input.is-hover { border-color: var(--input-rim-hover); background: var(--input-bg-hover); }
   .input:focus, .input:focus-within, .input.is-focus { border-color: var(--input-rim-focus); background: var(--input-bg-focus); outline: none; }
-  .input:focus-visible { outline: var(--focus-ring); outline-offset: 1px; }
+  .input:focus-visible, .input.is-focus { outline: var(--focus-ring); outline-offset: 1px; }
   .field.invalid .input { --input-rim: var(--danger); --input-rim-hover: var(--danger); }
   .input:disabled { --input-bg: var(--surface-sunken); --input-fg: var(--text-faint); }
   textarea.input { min-height: calc(var(--input-h) * 2); resize: vertical; }

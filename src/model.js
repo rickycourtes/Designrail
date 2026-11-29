@@ -35,7 +35,7 @@ export function buildModel(project) {
   const runtime = new Set(cfg.runtimeTokens);
   const occ = [];
   const decls = [];
-  let slots = 0, tokenized = 0;
+  let slots = 0, tokenized = 0, neutral = 0;
   const slotsBy = {};
 
   for (const f of files) {
@@ -71,7 +71,7 @@ export function buildModel(project) {
           slots++;
           slotsBy[slot] = (slotsBy[slot] ?? 0) + 1;
           if (!own.length && reads) tokenized++;
-        }
+        } else if (slot) neutral++;
         for (const lit of lits) occ.push({ file: f.path, line: d.line, sel: r.sel, media: r.media, origin: r.origin, prop: d.prop, value: d.value, vstart: d.vstart, lit });
       }
     }
@@ -106,7 +106,7 @@ export function buildModel(project) {
     return { value, chain: [...seen], def: d };
   };
 
-  return { ...project, tokenFiles, defs, uses, runtime, occ, decls, slots, slotsBy, tokenized, resolve };
+  return { ...project, tokenFiles, defs, uses, runtime, occ, decls, slots, slotsBy, tokenized, neutral, resolve };
 }
 
 // The definition that wins on :root: the project's own over the foundation's
