@@ -1,4 +1,4 @@
-# <img src="assets/icon.svg" width="48" height="48" alt="" align="absmiddle"> designrail
+# <sup><img src="assets/icon.svg" width="48" height="48" alt="" align="texttop"></sup>&nbsp; designrail
 
 The design foundation for any web project. Every project installs it and
 builds on top of it, and one update to designrail reaches all of them.
