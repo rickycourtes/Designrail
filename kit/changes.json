@@ -169,5 +169,18 @@
       "tokens": [],
       "parts": []
     }
+  },
+  {
+    "version": "0.3.1",
+    "notes": "README screenshot only; the foundation is unchanged.",
+    "renamed": {},
+    "added": {
+      "tokens": [],
+      "parts": []
+    },
+    "removed": {
+      "tokens": [],
+      "parts": []
+    }
   }
 ]

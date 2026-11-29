@@ -3,6 +3,10 @@
 Every foundation release also has an entry in `kit/changes.json`, which
 `designrail upgrade` reads to move a project forward.
 
+## 0.3.1
+
+- README: a screenshot of the kit in the default theme and a five-token theme. No changes to the foundation.
+
 ## 0.3.0
 
 A minor release: a config that turns a rule down now stops `check` and
