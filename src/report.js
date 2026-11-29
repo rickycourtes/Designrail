@@ -13,7 +13,10 @@ export function auditText(a, model, { limit = 6 } = {}) {
   p(bold('designrail audit'), dim(` · ${model.files.length} files · ${a.tokenFiles.length ? `tokens in ${a.tokenFiles.join(', ')}` : 'no token files yet'}`));
   p('');
   p('  ', bold('Design system health '), grade(bold(`${a.score}/100`)));
-  for (const [k, v] of Object.entries(a.breakdown)) p('  ', k.padEnd(12), bar(v.score, v.of), ' ', `${v.score}/${v.of}`.padStart(5), '  ', dim(v.note));
+  for (const [k, v] of Object.entries(a.breakdown)) {
+    p('  ', k.padEnd(12), bar(v.score, v.of), ' ', `${v.score}/${v.of}`.padStart(5), '  ', dim(v.note));
+    for (const t of v.top ?? []) p(' '.repeat(41), yellow('→ '), t.what, dim(` ×${t.count}${t.at ? '  ' + t.at : ''}`));
+  }
   if (a.counted.total || a.counted.neutral) {
     const by = Object.entries(a.counted.by).sort((x, y) => y[1] - x[1]).map(([k, n]) => `${n} ${k}`).join(' + ');
     p('  ', dim(`${plural(a.counted.total, 'design value')}${by ? ` = ${by}` : ''}`));
@@ -94,10 +97,11 @@ h1{margin:0;font-size:24px}h2{margin:0 0 12px;font-size:17px}.mute{color:var(--m
 .sw{display:flex;flex-wrap:wrap;gap:8px}.chip{display:flex;align-items:center;gap:8px;padding:4px 10px 4px 4px;border:1px solid var(--rim);border-radius:999px;font-size:12.5px}.chip span{width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 1px rgb(0 0 0/.1)}
 .group{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--rim)}
 table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{text-align:left;padding:8px 6px;border-bottom:1px solid var(--rim);vertical-align:top}th{color:var(--mute);font-weight:500}
+.top{margin:-2px 0 8px 122px;padding:0;list-style:none;display:grid;gap:2px;font-size:12.5px}.top li::before{content:'→ ';color:#c98a00}
 .vals{display:flex;flex-wrap:wrap;gap:6px}.val{padding:2px 8px;border-radius:6px;background:var(--rim);font-size:12.5px}.val.off{background:#c98a0033}
 </style></head><body><main>
 <div class="card head"><div class="ring"><b>${a.score}</b></div><div><h1>${name}</h1><p class="mute">${model.files.length} files scanned · ${a.hardcoded} hardcoded design values · ${a.tokenFiles.length ? 'tokens: ' + esc(a.tokenFiles.join(', ')) : 'no token files yet'}</p></div></div>
-<div class="card"><h2>Health</h2><div class="bars">${rows(Object.entries(a.breakdown), ([k, v]) => `<div class="bar"><span>${k}</span><div class="track"><i style="width:${(v.score / v.of) * 100}%"></i></div><span>${v.score}/${v.of}</span></div><div class="mute" style="font-size:12.5px;margin:-4px 0 4px 122px">${esc(v.note)}</div>`)}</div></div>
+<div class="card"><h2>Health</h2><div class="bars">${rows(Object.entries(a.breakdown), ([k, v]) => `<div class="bar"><span>${k}</span><div class="track"><i style="width:${(v.score / v.of) * 100}%"></i></div><span>${v.score}/${v.of}</span></div><div class="mute" style="font-size:12.5px;margin:-4px 0 4px 122px">${esc(v.note)}</div>${(v.top ?? []).length ? `<ul class="top">${rows(v.top, (t) => `<li><code>${esc(t.what)}</code> <span class="mute">×${t.count}${t.at ? ' · ' + esc(t.at) : ''}</span></li>`)}</ul>` : ''}`)}</div></div>
 <div class="card"><h2>Colours <span class="mute">· ${a.colors.items.length} distinct</span></h2>
 ${a.colors.near.length ? `<p class="mute">Near-identical groups: each could be one token.</p>${rows(a.colors.near, (g) => `<div class="group">${g.members.map((m) => `<span class="chip"><span style="background:${m.value}"></span>${m.value} <span class="mute">×${m.count}</span></span>`).join('')}</div>`)}` : ''}
 <p class="mute">All colours by use</p><div class="sw">${rows(a.colors.items.slice(0, 80), (i) => `<span class="chip"><span style="background:${i.value}"></span>${i.value} <span class="mute">×${i.count}</span></span>`)}</div></div>

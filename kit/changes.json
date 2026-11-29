@@ -234,5 +234,18 @@
       "tokens": [],
       "parts": []
     }
+  },
+  {
+    "version": "0.3.6",
+    "notes": "audit lists the worst offenders under each health line below full score. No changes to the foundation.",
+    "renamed": {},
+    "added": {
+      "tokens": [],
+      "parts": []
+    },
+    "removed": {
+      "tokens": [],
+      "parts": []
+    }
   }
 ]

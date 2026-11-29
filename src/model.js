@@ -67,12 +67,13 @@ export function buildModel(project) {
         const reads = /var\(/.test(d.value);
         // A size may be one the parser leaves out (22.5%, a 1px hairline): any non-zero number counts.
         const sized = slot && slot !== 'color' && slot !== 'font' && /(^|[^\w.-])(?!0*\.?0+(?![\d.]))\d*\.?\d+/.test(d.value.replace(/var\([^)]*\)/g, ''));
-        if (slot && !KEYWORD.test(d.value.trim()) && (own.length || reads || sized)) {
+        const counts = slot && !KEYWORD.test(d.value.trim()) && (own.length || reads || sized);
+        if (counts) {
           slots++;
           slotsBy[slot] = (slotsBy[slot] ?? 0) + 1;
           if (!own.length && reads) tokenized++;
         } else if (slot) neutral++;
-        for (const lit of lits) occ.push({ file: f.path, line: d.line, sel: r.sel, media: r.media, origin: r.origin, prop: d.prop, value: d.value, vstart: d.vstart, lit });
+        for (const lit of lits) occ.push({ counted: Boolean(counts) && own.includes(lit), file: f.path, line: d.line, sel: r.sel, media: r.media, origin: r.origin, prop: d.prop, value: d.value, vstart: d.vstart, lit });
       }
     }
   }

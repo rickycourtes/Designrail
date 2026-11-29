@@ -246,6 +246,18 @@ export function audit(model) {
   const dupScore = blocks.rules ? 1 - Math.min(1, (blocks.duplicated + blocks.near.length) / blocks.rules * 2) : 1;
   const extraFamilies = parts.reduce((a, r) => a + r.families.length - 1, 0);
   const reuseScore = 1 - Math.min(1, extraFamilies / 24 + markup.exact.length / 80);
+  // The worst offenders behind each line, most uses first: what to fix first.
+  const hardLits = tally(model.occ.filter((o) => o.counted), (o) => o.lit.hex ?? o.lit.raw);
+  const offs = [...scales.space.offGrid, ...scales.radius.offGrid].sort((a, b) => b.count - a.count);
+  const top = {
+    tokens: hardLits.slice(0, 3).map((i) => ({ what: i.value, count: i.count, at: i.at[0] })),
+    colors: colors.near.slice(0, 3).map((g) => ({ what: g.members.map((m) => m.value).join(' ≈ '), count: g.count, at: null })),
+    scale: offs.slice(0, 3).map((i) => ({ what: `${+i.value.toFixed(2)}px`, count: i.count, at: i.at[0] })),
+    duplication: [...blocks.groups.slice(0, 3).map((g) => ({ what: g.rules.map((r) => r.sel).slice(0, 2).join(' ≡ '), count: g.rules.length, at: `${g.rules[0].file}:${g.rules[0].line}` })),
+      ...blocks.near.slice(0, 3).map((n) => ({ what: `${n.a.sel} ≈ ${n.b.sel}`, count: 2, at: `${n.a.file}:${n.a.line}` }))].slice(0, 3),
+    reuse: [...parts.slice(0, 3).map((r) => ({ what: `${r.role}: ${r.families.map((f) => f.family).slice(0, 3).join(', ')}`, count: r.families.length, at: r.families[0].at[0] })),
+      ...markup.exact.slice(0, 3).map((m) => ({ what: m.label, count: m.count, at: m.at[0] }))].slice(0, 3),
+  };
   const breakdown = {
     tokens: { score: Math.round(tokenRatio * 40), of: 40, note: `${model.slots - model.tokenized} of ${model.slots} design values hard-coded` },
     colors: { score: Math.round(colorScore * 15), of: 15, note: `${colors.items.length} distinct hard-coded colours, ${pl(colors.near.length, 'near-identical group')}` },
@@ -253,6 +265,7 @@ export function audit(model) {
     duplication: { score: Math.round(dupScore * 15), of: 15, note: `${blocks.duplicated} of ${blocks.rules} rules duplicated, ${pl(blocks.near.length, 'near-duplicate pair')}` },
     reuse: { score: Math.round(reuseScore * 15), of: 15, note: `${pl(markup.exact.length, 'repeated markup block')}, ${pl(extraFamilies, 'extra part family', 'extra part families')}` },
   };
+  for (const [k, v] of Object.entries(breakdown)) v.top = v.score < v.of ? top[k] : [];
   const score = Object.values(breakdown).reduce((a, b) => a + b.score, 0);
   return {
     score, breakdown, colors, scales, fonts,

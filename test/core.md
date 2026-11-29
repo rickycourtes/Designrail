@@ -92,6 +92,13 @@ directory, where `css` is:
 `1px solid` carry no spacing or colour and are not counted; `22.5%` and
 `12px` count as hardcoded, `var(--text)` as from a token.
 
+### offenders behind a health line are values it counts
+
+`audit(model)` on the same project gives `breakdown.tokens.top` as one
+entry: `what` `12px`, `count` 1, `at` `a.css:2`. `1px solid` is not counted,
+so it is not an offender; `22.5%` counts but has no parsed literal to list. A
+line at full score has an empty `top`: `breakdown.duplication.top` is `[]`.
+
 ## markup
 
 ### the same structure in two files is one fingerprint

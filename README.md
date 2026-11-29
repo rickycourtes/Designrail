@@ -195,6 +195,11 @@ A 0–100 health score in five parts:
 | duplication | 15 | Rules in identical groups, plus near-duplicate pairs. |
 | reuse | 15 | Parts drawn as several class families, plus markup copied across files. |
 
+Each line under full score lists up to three worst offenders, most uses
+first, with where the first one is: `→ #3b82f6 ×6  styles/main.css:12`.
+Below the bars, a line says what the design values are made of and how
+many declarations were not counted because they carry no design value.
+
 Then the details:
 
 - **Colours**: groups of near-identical colours (for example `#3b82f6`, `#3b83f6`

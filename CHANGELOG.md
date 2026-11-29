@@ -3,6 +3,14 @@
 Every foundation release also has an entry in `kit/changes.json`, which
 `designrail upgrade` reads to move a project forward.
 
+## 0.3.6
+
+- `audit` lists up to three worst offenders under each health line that is
+  below full score, most uses first, with where the first one is:
+  `→ #3b82f6 ×6  styles/main.css:12`. The tokens line lists only values its
+  score counts. The `--html` report shows them in the Health card. No changes
+  to the foundation.
+
 ## 0.3.5
 
 - `audit`'s health lines all read as problems out of a total, so 0 always
