@@ -3,6 +3,8 @@
 The design foundation for any web project. Every project installs it and
 builds on top of it, and one update to designrail reaches all of them.
 
+<img src="assets/screenshot.jpg" alt="Screenshot of designrail" width="720">
+
 designrail has two halves:
 
 - **The foundation**: a set of token names (the contract), a default theme,
