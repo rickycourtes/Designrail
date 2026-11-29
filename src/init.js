@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { listFiles, DEFAULT_CONFIG, findFoundation } from './project.js';
 import { isTokenFile } from './model.js';
 import { analyze } from './sources.js';
+import { isSpecimenPage } from './specimens.js';
 
 const RULES = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'rules', 'DESIGN.md');
 
@@ -26,11 +27,14 @@ export function init(root, { agents = false, force = false } = {}) {
   const found = listFiles(root, cfg).filter((f) => /\.(css|scss|less)$/.test(f))
     .filter((f) => { try { return isTokenFile({ path: f, ...analyze(f, fs.readFileSync(path.join(root, f), 'utf8')) }, { ...cfg, tokens: [] }); } catch { return false; } });
   const tokens = found.length ? found : cfg.tokens;
+  // Pages `designrail specimens` wrote (wherever --out put them).
+  const pages = listFiles(root, cfg).filter((f) => /\.html?$/.test(f))
+    .filter((f) => { try { return isSpecimenPage(fs.readFileSync(path.join(root, f), 'utf8')); } catch { return false; } });
   if (!fs.existsSync(cfgPath) || force) {
     const foundation = findFoundation(root, cfg);
-    const out = { ...(foundation ? { foundation: foundation.version } : {}), $schema: 'https://raw.githubusercontent.com/rickycourtes/designrail/main/schema.json', include: cfg.include, exclude: cfg.exclude.filter((e) => !['.git', '.designrail', 'node_modules'].includes(e)), tokens, parts: fs.existsSync(path.join(root, 'src')) ? 'src/ui' : 'ui', grid: cfg.grid, semanticOnly: cfg.semanticOnly, allowPrimitives: cfg.allowPrimitives, runtimeTokens: [], rules: cfg.rules };
+    const out = { ...(foundation ? { foundation: foundation.version } : {}), $schema: 'https://raw.githubusercontent.com/rickycourtes/designrail/main/schema.json', include: cfg.include, exclude: cfg.exclude.filter((e) => !['.git', '.designrail', 'node_modules'].includes(e)), tokens, parts: fs.existsSync(path.join(root, 'src')) ? 'src/ui' : 'ui', ...(pages.length ? { specimens: pages } : {}), grid: cfg.grid, semanticOnly: cfg.semanticOnly, allowPrimitives: cfg.allowPrimitives, runtimeTokens: [], rules: cfg.rules };
     fs.writeFileSync(cfgPath, JSON.stringify(out, null, 2) + '\n');
-    done.push(`designrail.config.json${found.length ? ` (tokens found in ${found.join(', ')})` : ''}`);
+    done.push(`designrail.config.json${found.length ? ` (tokens found in ${found.join(', ')})` : ''}${pages.length ? ` (specimens: ${pages.join(', ')})` : ''}`);
   }
   const rulesPath = path.join(root, 'DESIGN.md');
   if (!fs.existsSync(rulesPath) || force) { fs.copyFileSync(RULES, rulesPath); done.push('DESIGN.md'); }

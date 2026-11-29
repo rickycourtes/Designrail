@@ -2,6 +2,7 @@
 // blocks and markup repeat, and which parts are drawn more than one way.
 import { colorFacts, colorDistance } from './values.js';
 import { declSet } from './model.js';
+import { inParts, isSpecimen } from './project.js';
 
 const STYLE_ORIGINS = new Set(['css', 'style', 'css-in-js']);
 
@@ -50,7 +51,16 @@ export function scaleOf(model, cat) {
 const STATE = /^(display|visibility|opacity|pointer-events|transition(-[\w-]+)?|transform|z-index|cursor)$/;
 const IGNORE_SEL = /^(@font-face|style@|css@|styled@|keyframes@|createGlobalStyle@|injectGlobal@)/;
 
+// Selectors that differ only by vendor pseudo-elements (::-webkit-slider-thumb,
+// ::-moz-range-thumb, ::placeholder) cannot share one selector list: a browser
+// drops the whole list over the one it does not know.
+const VENDOR = /::?-(webkit|moz|ms|o)-[\w-]+/;
+const pseudoless = (sel) => sel.replace(/::?-(webkit|moz|ms|o)-[\w-]+|::[\w-]+/g, '::*').replace(/\s+/g, ' ');
+export const unmergeable = (a, b) => a.sel !== b.sel && (VENDOR.test(a.sel) || VENDOR.test(b.sel)) && pseudoless(a.sel) === pseudoless(b.sel);
+
 export function duplicateBlocks(model, colors = colorsOf(model)) {
+  // The copy-paste floor: rules must share this many declarations to count.
+  const min = Math.max(2, model.cfg.duplicates?.minDeclarations ?? 3);
   const colorMap = new Map();
   for (const g of colors.groups) for (const m of g.members) colorMap.set(m.value, g.centre.value);
   const rules = [];
@@ -60,8 +70,10 @@ export function duplicateBlocks(model, colors = colorsOf(model)) {
       if (!STYLE_ORIGINS.has(r.origin) || !r.sel || IGNORE_SEL.test(r.sel)) continue;
       if (r.decls.every((d) => STATE.test(d.prop) || d.prop.startsWith('--'))) continue;
       const set = declSet(r, colorMap);
-      // Two declarations make a duplicate only outside state rules (:hover, :focus…).
-      if (set.length >= 3 || (set.length === 2 && !/:(?!:)/.test(r.sel.replace(/:(is|where|not|has)\(/g, '')))) rules.push({ file: f.path, sel: r.sel, line: r.line, media: r.media, set });
+      // Below `min` declarations two rules agreeing is a coincidence (two token
+      // reads make a type role), not a copied block; a 2 floor still leaves state
+      // rules (:hover, :focus…) out at two.
+      if (set.length >= Math.max(3, min) || (min <= 2 && set.length === 2 && !/:(?!:)/.test(r.sel.replace(/:(is|where|not|has)\(/g, '')))) rules.push({ file: f.path, sel: r.sel, line: r.line, media: r.media, set });
     }
   }
   const exact = new Map();
@@ -70,7 +82,9 @@ export function duplicateBlocks(model, colors = colorsOf(model)) {
     if (!exact.has(k)) exact.set(k, []);
     exact.get(k).push(r);
   }
-  const groups = [...exact.values()].filter((g) => g.length > 1 && new Set(g.map((r) => r.file + r.sel)).size > 1)
+  // A group counts when two of its rules could be one: another selector or file, and not vendor twins.
+  const mergeable = (g) => g.some((a, i) => g.some((b, j) => j > i && (a.file !== b.file || a.sel !== b.sel) && !unmergeable(a, b)));
+  const groups = [...exact.values()].filter((g) => g.length > 1 && mergeable(g))
     .map((g) => ({ rules: g, decls: g[0].set })).sort((a, b) => b.rules.length * b.decls.length - a.rules.length * a.decls.length);
   const inExact = new Set(groups.flatMap((g) => g.rules));
 
@@ -91,13 +105,13 @@ export function duplicateBlocks(model, colors = colorsOf(model)) {
     }
     for (const [j, shared] of counts) {
       const o = rules[j];
-      if (o.sel === r.sel) continue;
+      if (o.sel === r.sel || unmergeable(r, o)) continue;
       if (inExact.has(r) && inExact.has(o) && r.set.join() === o.set.join()) continue;
       const jac = shared / (r.set.length + o.set.length - shared);
       const pair = [rep.get(r) ?? r, rep.get(o) ?? o];
       const pk = rules.indexOf(pair[0]) + ':' + rules.indexOf(pair[1]);
       if (pair[0] === pair[1] || seenPair.has(pk)) continue;
-      if (shared >= 3 && r.set.length >= 3 && o.set.length >= 3 && jac >= 0.6 && seenPair.add(pk)) near.push({ a: r, b: o, shared, similarity: jac, diff: [...r.set.filter((d) => !o.set.includes(d)), ...o.set.filter((d) => !r.set.includes(d))] });
+      if (shared >= Math.max(3, min) && r.set.length >= 3 && o.set.length >= 3 && jac >= 0.6 && seenPair.add(pk)) near.push({ a: r, b: o, shared, similarity: jac, diff: [...r.set.filter((d) => !o.set.includes(d)), ...o.set.filter((d) => !r.set.includes(d))] });
     }
   });
   near.sort((x, y) => y.similarity * y.shared - x.similarity * x.shared);
@@ -117,35 +131,66 @@ export const ROLES = {
 const STRUCTURE = /^(group|groups|wrap|wrapper|container|list|row|rows|col|grid|icon|label|text|title|header|footer|body|content|inner|outer|area|bar|nav|item|items|close|overlay|backdrop|trigger|toggle|arrow|caret|link|image|img|actions|section|holder|box)$/;
 const PAINT = /^(background|background-color|border|border-color|border-radius|padding|padding-inline|padding-block|box-shadow|color)$/;
 
+// A class or element at the end of each selector in a rule, with the role its name suggests.
+function roleHits(sel) {
+  const out = [];
+  for (const part of sel.split(',')) {
+    const last = part.trim().split(/[\s>+~]+/).pop() ?? '';
+    const classes = [...last.matchAll(/\.([\w-]+)/g)].map((m) => m[1]).filter((c) => !c.includes('__'));
+    const el = /^(button|input|select|textarea|dialog)\b/.exec(last)?.[1];
+    for (const c of classes) {
+      const words = c.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase().split(/[-_]+/).filter(Boolean);
+      const k = words.findIndex((w) => Object.values(ROLES).some((re) => re.test(w)));
+      const role = k < 0 || words.slice(k + 1).some((w) => STRUCTURE.test(w)) ? null : Object.keys(ROLES).find((n) => ROLES[n].test(words[k]));
+      const family = role && c.split('--')[0].replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase().split(/[-_]+/).slice(0, k + 1).join('-');
+      out.push({ cls: c, role, family });
+    }
+    if (el && !classes.length) out.push({ cls: `<${el}>`, el: true, role: { input: 'field', select: 'field', textarea: 'field' }[el] ?? el, family: `<${el}>` });
+  }
+  return out;
+}
+
+// The role a part file is, from its name (field.css, value-field.css, sheets.css).
+export function roleOfFile(file) {
+  const words = file.split('/').pop().replace(/\.[^.]+$/, '').replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase().split(/[-_.]+/).filter(Boolean);
+  for (const w of [...words].reverse()) {
+    const role = Object.keys(ROLES).find((n) => ROLES[n].test(w) || ROLES[n].test(w.replace(/s$/, '')));
+    if (role) return role;
+  }
+  return null;
+}
+
+// Parts by role. Inside the `parts` folder a file is one part, so one family,
+// whatever its classes are called; its role comes from the file's name, and a
+// file whose name is no role (profile.css) is a part of its own, not a redraw.
+// A class a part file defines stays that part's wherever else it is styled.
+// Elsewhere, class names say the role and family.
 export function redraws(model) {
   const roles = {};
+  const skip = (f) => model.tokenFiles.has(f.path) || isSpecimen(f.path, model.cfg);
+  const painted = (r) => STYLE_ORIGINS.has(r.origin) && r.sel && r.decls.some((d) => PAINT.test(d.prop) && !d.ignored);
+  const owner = new Map();
   for (const f of model.files) {
-    if (model.tokenFiles.has(f.path)) continue;
+    if (skip(f) || !inParts(f.path, model.cfg)) continue;
+    for (const r of f.rules) if (painted(r)) for (const h of roleHits(r.sel)) if (!h.el && !owner.has(h.cls)) owner.set(h.cls, f.path);
+  }
+  const add = (role, family, cls, f, r) => {
+    roles[role] ??= new Map();
+    if (!roles[role].has(family)) roles[role].set(family, { family, classes: new Set(), at: [], files: new Set() });
+    const fam = roles[role].get(family);
+    fam.classes.add(cls);
+    fam.files.add(f.path);
+    if (fam.at.length < 4) fam.at.push(`${f.path}:${r.line}`);
+  };
+  for (const f of model.files) {
+    if (skip(f)) continue;
+    const part = inParts(f.path, model.cfg) ? f.path : null;
     for (const r of f.rules) {
-      if (!STYLE_ORIGINS.has(r.origin) || !r.sel) continue;
-      if (!r.decls.some((d) => PAINT.test(d.prop))) continue;
-      for (const part of r.sel.split(',')) {
-        const last = part.trim().split(/[\s>+~]+/).pop() ?? '';
-        const classes = [...last.matchAll(/\.([\w-]+)/g)].map((m) => m[1]).filter((c) => !c.includes('__'));
-        const el = /^(button|input|select|textarea|dialog)\b/.exec(last)?.[1];
-        const found = new Map();
-        for (const c of classes) {
-          const words = c.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase().split(/[-_]+/).filter(Boolean);
-          const k = words.findIndex((w) => Object.values(ROLES).some((re) => re.test(w)));
-          if (k < 0 || words.slice(k + 1).some((w) => STRUCTURE.test(w))) continue;
-          const role = Object.keys(ROLES).find((n) => ROLES[n].test(words[k]));
-          const family = c.split('--')[0].replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase().split(/[-_]+/).slice(0, k + 1).join('-');
-          found.set(role, { family, cls: c });
-        }
-        if (el && !classes.length) found.set({ input: 'field', select: 'field', textarea: 'field' }[el] ?? el, { family: `<${el}>`, cls: el });
-        for (const [role, { family, cls }] of found) {
-          roles[role] ??= new Map();
-          if (!roles[role].has(family)) roles[role].set(family, { family, classes: new Set(), at: [], files: new Set() });
-          const fam = roles[role].get(family);
-          fam.classes.add(cls);
-          fam.files.add(f.path);
-          if (fam.at.length < 4) fam.at.push(`${f.path}:${r.line}`);
-        }
+      if (!painted(r)) continue;
+      for (const h of roleHits(r.sel)) {
+        const file = part ?? (!h.el && owner.get(h.cls));
+        if (file) { const role = roleOfFile(file); if (role && (h.role || file === part)) add(role, file, h.cls, f, r); }
+        else if (h.role) add(h.role, h.family, h.cls, f, r);
       }
     }
   }
@@ -156,7 +201,7 @@ export function redraws(model) {
 
 export function markupDupes(model) {
   const occ = [];
-  for (const f of model.files) f.trees.forEach((t, i) => occ.push({ ...t, file: f.path, key: `${f.path}#${i}`, pkey: t.p >= 0 ? `${f.path}#${t.p}` : null }));
+  for (const f of model.files) if (!isSpecimen(f.path, model.cfg)) f.trees.forEach((t, i) => occ.push({ ...t, file: f.path, key: `${f.path}#${i}`, pkey: t.p >= 0 ? `${f.path}#${t.p}` : null }));
   const by = (k, min) => {
     const m = new Map();
     for (const o of occ) if (o.size >= min) { if (!m.has(o[k])) m.set(o[k], []); m.get(o[k]).push(o); }

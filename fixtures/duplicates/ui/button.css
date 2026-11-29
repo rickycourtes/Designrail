@@ -1,0 +1,3 @@
+.btn { padding: 0 16px; border-radius: 8px; background: var(--accent); color: var(--text-on-accent); }
+/* Two token reads: a type role, not a block copied from switch.css. */
+.btn.option strong { font-weight: 600; color: var(--text); }

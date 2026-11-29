@@ -1,0 +1,4 @@
+/* Exemption comments: each marked declaration is left out of every count. */
+.note { margin-top: -3px /* measured */; padding: 13px /* designrail-ignore */; color: #333333; }
+.x { padding: 8px; margin: 4px; color: #333333; }
+.y { padding: 8px; margin: 4px; color: #333333 /* designrail-ignore: brand ink */; }

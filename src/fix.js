@@ -6,11 +6,15 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { colorDistance, colorFacts } from './values.js';
 import { roleOfProp } from './contract.js';
-import { tokenIndex, firstFamily } from './tokens.js';
+import { tokenIndex, firstFamily, primitivesOf } from './tokens.js';
 
 export function matcher(model, { snap = false } = {}) {
-  const tokens = tokenIndex(model);
   const allowed = (t) => model.cfg.allowPrimitives.some((p) => t.name.startsWith(p));
+  // Every value fix writes lands outside token files: with semanticOnly, never
+  // a primitive there (allowPrimitives aside), or fix makes primitive-direct hits.
+  const all = tokenIndex(model);
+  const prims = model.cfg.semanticOnly ? primitivesOf(all) : new Set();
+  const tokens = all.filter((t) => !prims.has(t.name) || allowed(t));
   const pick = (o) => {
     const { lit, prop } = o;
     if (lit.kind === 'color') {

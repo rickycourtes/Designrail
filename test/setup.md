@@ -19,7 +19,12 @@ a codebase's design values.
   styles, three button families, card markup copied across pages, off-grid
   spacing, a Tailwind arbitrary value, a JSX style object and a
   styled-component.
-- Never change files in the repo or in `fixtures/messy`. When a test needs
+- `fixtures/exempt`, `fixtures/parts`, `fixtures/vendor`,
+  `fixtures/semantic` and `fixtures/duplicates` are each one gap found by
+  auditing a real project: exemption comments, part files and specimen
+  pages, vendor-prefixed selectors, `fix` under `semanticOnly`, and the
+  duplicate floor.
+- Never change files in the repo or under `fixtures/`. When a test needs
   to write (`fix --write`, `init`, `extract`, `applyFix`, `applyUpgrade`),
   do it on a copy in a fresh directory from `mktemp -d`.
 - Library modules are ES modules: check them with a short script run from

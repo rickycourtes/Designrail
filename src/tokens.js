@@ -4,7 +4,11 @@ import { parseColor, colorFacts, normShadow, lengthCategory } from './values.js'
 import { roleOfName, CONTRACT } from './contract.js';
 import { pickDef } from './model.js';
 
-const nameCat = (n) => (/space|gap|pad|margin|inset|gutter|spacing/.test(n) ? 'space' : /radius|round|corner|rounded/.test(n) ? 'radius' : /font-size|text-size|(^--)(size|fs|type)-|-size-?\d/.test(n) ? 'font-size' : null);
+// A length token's scale, from its name when the name says it: a control
+// height is a size, never a spacing step, however it is read.
+const nameCat = (n) => (/space|gap|pad|margin|inset|gutter|spacing/.test(n) ? 'space' : /radius|(^|-)round(ed)?(-|$)|corner/.test(n) ? 'radius'
+  : /control|icon|avatar|(^|-)(box|tap|target|thumb)(-|$)/.test(n) ? 'size' : /font-size|text-size|(^--)(size|fs|type)-|-size-?\d/.test(n) ? 'font-size'
+  : /(^|-)(size|height|width|[hw])(-|$)/.test(n) ? 'size' : null);
 export const firstFamily = (stack) => stack.split(',')[0].trim().replace(/^['"]|['"]$/g, '').toLowerCase();
 
 export function tokenIndex(model) {
@@ -32,7 +36,7 @@ export function tokenIndex(model) {
     if (len) {
       t.px = len[2] === 'px' ? parseFloat(len[1]) : parseFloat(len[1]) * 16;
       const u = usedIn.get(name);
-      t.cat = u ? Object.entries(u).sort((a, b) => b[1] - a[1])[0][0] : nameCat(name);
+      t.cat = nameCat(name) ?? (u ? Object.entries(u).sort((a, b) => b[1] - a[1])[0][0] : null);
     }
     if (/\d+px/.test(value) && /(#|rgb|hsl|oklch|inset|\d+px\s+-?\d+px)/.test(value) && /shadow|elev|depth/.test(name)) t.shadow = normShadow(value);
     if (/font|family|face|typeface/.test(name) && !/size|weight|track|leading|line/.test(name) && /[a-z]/i.test(value) && !len) t.font = firstFamily(value);
@@ -46,10 +50,12 @@ export function tokenIndex(model) {
 // Primitive: a token holding a literal, read by semantic tokens. A project with
 // no semantic layer has no primitives in this sense (everything is the API).
 // A literal token counts as a primitive when it lives in a primitives file or
-// another token is built on it; a contract name is always API, never primitive.
+// another token is built on it, or it is a foundation literal; a contract
+// name is always API, never primitive.
 export function primitivesOf(tokens) {
   if (!tokens.some((t) => t.semantic)) return new Set();
   const api = new Set(CONTRACT.map((c) => c.name));
   const read = new Set(tokens.filter((t) => t.semantic).flatMap((t) => [...t.raw.matchAll(/var\(\s*(--[\w-]+)/g)].map((m) => m[1])));
-  return new Set(tokens.filter((t) => !t.semantic && !api.has(t.name) && (/primitive/i.test(t.file) || read.has(t.name))).map((t) => t.name));
+  // The foundation's own literals (--gray-950, --blue-500) are its primitives.
+  return new Set(tokens.filter((t) => !t.semantic && !api.has(t.name) && (t.external || /primitive/i.test(t.file) || read.has(t.name))).map((t) => t.name));
 }

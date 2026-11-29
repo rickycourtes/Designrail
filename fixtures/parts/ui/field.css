@@ -1,0 +1,7 @@
+/* One part file: every class in it is the field part. */
+.field { display: grid; gap: 4px; padding: 4px; }
+.input { background: #f4f4f5; border-radius: 8px; padding: 0 12px; }
+.input > input, .input > textarea { background: transparent; color: inherit; }
+input { border: 0; color: #111111; }
+textarea { border: 0; padding: 8px; }
+.value-field { background: #f4f4f5; padding: 4px 8px; }

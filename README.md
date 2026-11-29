@@ -167,7 +167,8 @@ Writes `designrail.config.json` and `DESIGN.md`, the project's design rules
 (see [Design rules](#design-rules)). If the project already has token files
 (stylesheets that are mostly custom properties on `:root`), `init` finds them
 and points `tokens` at them. `parts` is set to `src/ui` when there is a `src/`
-folder, else `ui`. When the foundation is installed (or `package.json`
+folder, else `ui`. A page `designrail specimens` wrote (wherever `--out` put
+it) is listed under `specimens`. When the foundation is installed (or `package.json`
 depends on `designrail`), `init` records its version as `foundation` and
 prints the import lines.
 
@@ -197,15 +198,34 @@ Then the details:
 - **Families, weights, shadows, durations, z-index**: every distinct value.
 - **Duplicate rule blocks**: selectors whose declarations are identical (`.card
   ≡ .panel`), and pairs that share most of them (60%+), with what differs.
+  Like a copy-paste detector's minimum size, a block counts only at
+  `duplicates.minDeclarations` (3) declarations, and a near pair only when it
+  shares that many: two rules that both read `font-weight: 600; color:
+  var(--text)` are a type role, and merging them would couple unrelated parts.
   Near-identical colours count as equal here. Show/hide state rules
-  (`display`, `opacity`, `pointer-events`…) are left out.
-- **Parts drawn more than one way**: class names grouped by role (button,
-  field, card, pill, dialog, toast, dropdown) and by family. For example,
-  `.btn`/`.btn-secondary` are one family while `.submit-button` and `.cta`
-  are others, so the report suggests one part with variants.
+  (`display`, `opacity`, `pointer-events`…) are left out, and so are rules
+  whose selectors differ only by vendor pseudo-elements
+  (`::-webkit-slider-thumb` and `::-moz-range-thumb`): they can't share one
+  selector list, since a browser drops the whole list over a pseudo-element
+  it doesn't know.
+- **Parts drawn more than one way**: parts grouped by role (button, field,
+  card, pill, dialog, toast, dropdown) and by family.
+  - Inside the `parts` folder, each file is one part, so one family, whatever
+    its classes are called: `.field`, `.input`, `input` and `textarea` in
+    `ui/field.css` are the field part. The role comes from the file's name
+    (`field.css`, `value-field.css`). A file whose name is no role
+    (`profile.css`) is a part of its own, so its `.pf-banner` is not a toast.
+  - A class a part file defines stays that part's wherever else it is styled:
+    `.checkout .btn` restyles the button part, it is not another family.
+  - Elsewhere, class names say the role and family. For example,
+    `.btn`/`.btn-secondary` are one family while `.submit-button` and `.cta`
+    are others, so the report suggests one part with variants.
 - **Repeated markup**: the same element structure (tags and classes) copied
   in more than one place, and the same structure repeated with different
   classes. Sibling repeats in a list are left out (render those from data).
+
+Pages listed under `specimens` in the config show parts side by side on
+purpose, so they're left out of the part-family and repeated-markup checks.
 
 `--html file` writes a self-contained report page to share. `--limit n` sets
 how many items each section shows (default 6).
@@ -278,10 +298,18 @@ Rewrites hardcoded values as the tokens that hold them. It shows a diff
   A semantic token whose job is a different property is never used, so
   `#1a1a1a` as a background never becomes `--text`.
 - **Spacing, radius, font size**: an exact pixel match within the same scale
-  (rem converts at 16px; em is skipped). With `--snap`, anything within
+  (rem converts at 16px; em is skipped). A token's scale comes from its name
+  when the name says it (`--space-*`, `--gap`, `--radius-*`; `--control`,
+  `--icon-*` and `--*-h` are sizes, which `fix` never writes), else from the
+  properties that read it. So `padding: 44px` never becomes `--control`. With `--snap`, anything within
   `snap` px of a step also matches, and the diff marks it `snapped`. A
   negative margin becomes `calc(var(--space-8) * -1)`.
 - **Families, shadows, durations**: an exact match.
+- **Primitives**: every value lands outside token files, so with
+  `semanticOnly` on, `fix` never writes a primitive (the foundation's palette,
+  such as `--gray-950`, included), only semantic tokens and the
+  `allowPrimitives` steps. A colour only a primitive holds is listed as
+  having no token.
 - **Where it writes**: CSS/SCSS/Less, `<style>` blocks, `style=""`
   attributes, styled-components and `css`` ` templates, JSX style objects (a
   number like `padding: 12` becomes `padding: 'var(--space-12)'`), and
@@ -298,8 +326,8 @@ The drift gate. It exits 1 if any rule set to `error` has a hit.
 | --- | --- | --- |
 | `hardcoded` | A colour, spacing, radius, font size, family or shadow typed by hand outside token files. Shows the token that holds it, if one does. | error |
 | `unresolved` | A `var(--x)` with `--x` defined nowhere and not set from JS. | error |
-| `primitive-direct` | A primitive read outside token files when a semantic layer exists (except `allowPrimitives` and contract names). | warn |
-| `duplicate-block` | A rule block identical to another one. | error |
+| `primitive-direct` | A primitive read outside token files when a semantic layer exists (except `allowPrimitives` and contract names). The foundation's palette (`--gray-950`, `--blue-500`…) counts as primitives. | warn |
+| `duplicate-block` | A rule block identical to another one, at `duplicates.minDeclarations` (3) declarations or more. | error |
 | `unused` | A token nobody reads (contract names are exempt: they are the parts' API). | warn |
 | `tracked-caps` | `text-transform: uppercase` with letter-spacing. | warn |
 | `contract` | With the foundation installed: a core token (`--surface`, `--text`, `--accent`, `--text-on-accent`, `--font-ui`) the project never sets, so it shows the foundation's default. | warn |
@@ -347,6 +375,10 @@ Writes one static page (default `.designrail/specimens.html`) showing:
   of the foundation's (layered, as in the app). Parts are marked
   *foundation*, *ejected* (the project's own copy) or, with no foundation
   installed, *kit*.
+
+If you write it into the project (`--out ui.html`), list it under `specimens`
+in the config (`init` does this for a page it finds) so `audit` doesn't count
+its parts as copies.
 
 A light/dark toggle appears when the token files define a dark theme. With
 no token files of its own, the project is shown in the foundation's default
@@ -695,6 +727,7 @@ optional, and `schema.json` validates it.
   "exclude": ["dist", "build", "out", "coverage", "vendor", "**/*.min.*", "**/*.map"],
   "tokens": ["tokens/primitives.css", "tokens/semantic.css"],
   "parts": "ui",
+  "specimens": [],
   "grid": 4,
   "colorTolerance": 0.01,
   "snap": 1,
@@ -711,6 +744,7 @@ optional, and `schema.json` validates it.
     "contract": "warn",
     "part-restyle": "warn"
   },
+  "duplicates": { "minDeclarations": 3 },
   "maxFileBytes": 1500000
 }
 ```
@@ -722,19 +756,22 @@ optional, and `schema.json` validates it.
 | `include` | Folders to scan. |
 | `exclude` | Globs left out. `.gitignore` entries, `.git`, `node_modules` and `.designrail` are always left out too. |
 | `tokens` | The token files. Stylesheets that are mostly custom properties on `:root` (or `html`, `:host`, `[data-theme]`) count as token files even if unlisted. |
-| `parts` | Where the project's own parts live, and where `eject` copies one. |
+| `parts` | Where the project's own parts live, and where `eject` copies one. Each file in it is one part to `audit`. |
+| `specimens` | Globs for specimen pages, which show parts side by side on purpose. They're left out of `audit`'s part-family and repeated-markup checks. `init` sets it when it finds the page `specimens` writes. |
 | `grid` | The spacing grid in px. |
 | `colorTolerance` | ΔE (OKLab) below which two colours are the same colour. 0.01 merges `#3b82f6` and `#3b83f6` but keeps `#ffffff` and `#fafafa` apart. |
 | `snap` | px within which `extract` merges lengths and `fix --snap` maps one to a step. |
-| `semanticOnly` | Report primitives read outside token files. |
+| `semanticOnly` | Report primitives read outside token files, and keep `fix` from writing them there. |
 | `allowPrimitives` | Primitive prefixes allowed anywhere. |
 | `runtimeTokens` | Custom properties set from JS, as names or prefixes, so they count as defined. Calls like `setProperty('--x', …)` are found on their own. |
 | `rules` | `error`, `warn` or `off` per check rule. |
+| `duplicates.minDeclarations` | How many declarations rule blocks must share to count as identical or near duplicates (default 3, at least 2). At 2, state rules (`:hover`, `:focus`…) still need 3. |
 | `maxFileBytes` | Larger files are skipped. |
 
 To exempt a single declaration, put `/* designrail-ignore */` (or
-`/* measured */`) inside its value, for example
-`margin-top: -3px /* measured */;`.
+`/* measured */`) inside its value, before the `;`, for example
+`margin-top: -3px /* measured */;`. It is then left out of the hardcoded,
+scale and duplicate counts, and `fix` leaves it alone.
 
 ## What it reads
 

@@ -1,0 +1,3 @@
+/* A part whose name is no role: its banner is a profile header, not a toast. */
+.pf-banner { aspect-ratio: 3 / 1; border-radius: 8px; background: #e4e4e7; }
+.pf-name { color: #111111; }

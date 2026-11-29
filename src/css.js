@@ -38,6 +38,9 @@ export function blankComments(text, lineComments = false) {
   return out;
 }
 
+// `/* designrail-ignore */` or `/* measured */` inside a value exempts that declaration.
+export const EXEMPT = /\/\*[^]*?(designrail-ignore|\bmeasured\b)[^]*?\*\//;
+
 export const splitTop = (s) => {
   const parts = [];
   let depth = 0, start = 0;
@@ -97,7 +100,11 @@ export function parseCss(text, { base = 0, starts, lineComments = false, inline 
       let value = text.slice(vs, ve);
       const imp = /\s*!important\s*$/i.exec(bare.slice(vs, ve));
       if (imp) { ve -= imp[0].length; value = text.slice(vs, ve); }
-      if (value) ruleOf(top()).decls.push({ prop: m[2].toLowerCase(), value, line: at(start + m[1].length), vstart: vs + base, vend: ve + base });
+      if (!value) return;
+      const d = { prop: m[2].toLowerCase(), value, line: at(start + m[1].length), vstart: vs + base, vend: ve + base };
+      // An exemption comment inside the value (blanked above, so read from the source).
+      if (EXEMPT.test(text.slice(start + colon, end))) d.ignored = true;
+      ruleOf(top()).decls.push(d);
     }
   };
 

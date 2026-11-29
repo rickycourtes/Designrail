@@ -1,0 +1,10 @@
+/* --control is read inside spacing, but it is a control height, not a step. */
+.chip { padding-inline: calc(var(--control) / 4); height: var(--control); }
+
+.title { color: #0e1218; }
+/* Only a primitive holds this background: semanticOnly keeps it out. */
+.panel { background: #0e1218; padding: 12px; }
+/* The foundation's --gray-950 is a primitive too. */
+.deep { background: #111114; }
+/* 44px of padding is not the control height. */
+.row { padding: 44px; }

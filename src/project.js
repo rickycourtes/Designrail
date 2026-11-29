@@ -10,7 +10,7 @@ import { analyze, ALL_EXT } from './sources.js';
 const PKG = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 export const VERSION = PKG.version;
 export const OWN_KIT = fileURLToPath(new URL('../kit', import.meta.url));
-const CACHE_VERSION = `${VERSION}-1`;
+const CACHE_VERSION = `${VERSION}-2`;
 
 // Never project source, whatever the config says.
 const ALWAYS = ['.git', '.designrail', 'node_modules'];
@@ -22,6 +22,8 @@ export const DEFAULT_CONFIG = {
   tokens: ['tokens/primitives.css', 'tokens/semantic.css'],
   // Where `add` copies kit parts.
   parts: 'ui',
+  // Specimen pages (globs): parts side by side on purpose, so not repeated markup.
+  specimens: [],
   grid: 4,
   // ΔE OK below which two colours count as the same colour.
   colorTolerance: 0.01,
@@ -34,6 +36,8 @@ export const DEFAULT_CONFIG = {
   runtimeTokens: [],
   rules: { hardcoded: 'error', unresolved: 'error', 'primitive-direct': 'warn', 'duplicate-block': 'error', unused: 'warn', 'tracked-caps': 'warn', contract: 'warn', 'part-restyle': 'warn' },
   maxFileBytes: 1_500_000,
+  // Rule blocks count as duplicates only when they share this many declarations.
+  duplicates: { minDeclarations: 3 },
 };
 
 export function loadConfig(root) {
@@ -42,7 +46,7 @@ export function loadConfig(root) {
   if (fs.existsSync(file)) {
     try { user = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { throw new Error(`designrail.config.json: ${e.message}`); }
   }
-  const cfg = { ...DEFAULT_CONFIG, ...user, rules: { ...DEFAULT_CONFIG.rules, ...(user.rules ?? {}) } };
+  const cfg = { ...DEFAULT_CONFIG, ...user, rules: { ...DEFAULT_CONFIG.rules, ...(user.rules ?? {}) }, duplicates: { ...DEFAULT_CONFIG.duplicates, ...(user.duplicates ?? {}) } };
   cfg.exists = fs.existsSync(file);
   return cfg;
 }
@@ -55,7 +59,13 @@ export function saveConfig(root, patch) {
   fs.writeFileSync(file, JSON.stringify({ ...cur, ...patch }, null, 2) + '\n');
 }
 
-function globRe(g) {
+// A file inside the config's `parts` folder.
+export const inParts = (file, cfg) => Boolean(cfg.parts) && file.startsWith(cfg.parts.replace(/^\.\/|\/$/g, '') + '/');
+
+// A specimen page (`specimens` globs): parts shown side by side on purpose.
+export const isSpecimen = (file, cfg) => (cfg.specimens ?? []).some((g) => globRe(g).test(file));
+
+export function globRe(g) {
   return new RegExp('(^|/)' + g.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*\*\//g, '(.*/)?').replace(/\*\*/g, '.*').replace(/\*/g, '[^/]*') + '($|/)');
 }
 
