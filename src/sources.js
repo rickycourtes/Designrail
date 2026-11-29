@@ -136,7 +136,13 @@ export function analyze(path, text) {
   // Custom properties read, and set at runtime (setProperty / style vars).
   const uses = [];
   for (const m of text.matchAll(/var\(\s*(--[\w-]+)\s*(,)?/g)) uses.push([m[1], lineAt(starts, m.index), m[2] ? 1 : 0]);
-  const runtime = [...new Set([...script.matchAll(/(?:setProperty|style\.setProperty|live)\(\s*[^,]*?['"](--[\w-]+)['"]/g), ...script.matchAll(/['"](--[\w-]+)['"]\s*:/g)].map((m) => m[1]))];
+  const setters = [...script.matchAll(/(?:setProperty|style\.setProperty|live)\(\s*[^,]*?['"](--[\w-]+)['"]/g), ...script.matchAll(/['"](--[\w-]+)['"]\s*:/g)];
+  const runtime = [...new Set(setters.map((m) => m[1]))];
+  // A quoted name script reads (getPropertyValue('--x'), tok('--x')) is a use:
+  // it keeps the token off `unused`, and like a var() in JS never fails
+  // unresolved or primitive-direct (the 4th field marks it).
+  const set = new Set(setters.map((m) => m.index + m[0].lastIndexOf(m[1]) - 1));
+  for (const m of script.matchAll(/(['"`])(--[\w-]+)\1(?!\s*:)/g)) if (!set.has(m.index)) uses.push([m[2], lineAt(starts, m.index), 0, 1]);
 
   const trees = SFC_EXT.test(path) || /\.[jt]sx$/.test(path) || (JS_EXT.test(path) && /<[A-Za-z][\w.]*[\s>/]/.test(text) && /return\s*\(?\s*</.test(text))
     ? markupTrees(text, starts, path) : [];

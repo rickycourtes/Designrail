@@ -1,0 +1,6 @@
+{
+  "rules": { "unused": "off", "hardcoded": "warn", "tracked-caps": "error" },
+  "semanticOnly": false,
+  "allowPrimitives": ["--space-", "--radius-", "--font-size-", "--gray-"],
+  "duplicates": { "minDeclarations": 5 }
+}

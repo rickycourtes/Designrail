@@ -20,10 +20,14 @@ a codebase's design values.
   spacing, a Tailwind arbitrary value, a JSX style object and a
   styled-component.
 - `fixtures/exempt`, `fixtures/parts`, `fixtures/vendor`,
-  `fixtures/semantic` and `fixtures/duplicates` are each one gap found by
-  auditing a real project: exemption comments, part files and specimen
-  pages, vendor-prefixed selectors, `fix` under `semanticOnly`, and the
-  duplicate floor.
+  `fixtures/semantic`, `fixtures/duplicates` and `fixtures/falsehits` are
+  each one gap found by auditing a real project: exemption comments, part
+  files and specimen pages, vendor-prefixed selectors, `fix` under
+  `semanticOnly`, the duplicate floor, and check's false hits.
+- `fixtures/rules` (`override`, `clean`) holds project `DESIGN.md` files
+  that extend the base rules; `fixtures/loosened` holds configs that
+  loosen a foundation rule.
+- `fixtures/foundation` holds variants that set the kit's knobs.
 - Never change files in the repo or under `fixtures/`. When a test needs
   to write (`fix --write`, `init`, `extract`, `applyFix`, `applyUpgrade`),
   do it on a copy in a fresh directory from `mktemp -d`.

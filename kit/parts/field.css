@@ -8,10 +8,22 @@
    every side (unlike a button). Focus turns the rim to the accent; the ring
    is for the keyboard only. .check is a checkbox or radio with its label.
    Knobs: --input-h --input-line --input-rim-w --input-radius --input-bg
-   --input-fg --input-rim --input-rim-hover --input-rim-focus --field-gap */
+   --input-fg --input-rim --input-rim-hover --input-rim-focus --field-gap
+   --input-pad-y (default derived from the height) --input-pad-x (--space-12)
+   --input-pad-end (--input-pad-x) --input-bg-hover (--input-bg)
+   --input-bg-focus (--input-bg, on :focus-within, so a wrapper .input
+   around its <input> lights too) --input-shadow (none) --input-font
+   (the font shorthand: --font-size-body / --input-line --font-ui)
+   --input-rim-style (solid: none for a wrapper .input with no rim at all)
+   --input-align (align-items, normal) --input-gap (gap, normal): for a
+   wrapper .input a page lays out as a flex row.
+   A .field may be a <fieldset>: its margin, padding and border reset.
+   .check knobs: --check-gap (--space-8) --check-pad-y (0) --check-fg
+   (inherit) --check-font (inherit) --check-line (1.5, after the font: set it
+   to the font's own line when --check-font names one). */
 
 @layer designrail.parts {
-  .field { --field-gap: var(--space-6); display: grid; gap: var(--field-gap); align-content: start; }
+  .field { --field-gap: var(--space-6); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--field-gap); align-content: start; min-width: 0; margin: 0; padding: 0; border: 0; }
   .field > .label { font-size: var(--font-size-small); font-weight: var(--weight-strong); color: var(--text); }
   .field > .hint { font-size: var(--font-size-small); color: var(--text-muted); }
   .field.invalid > .hint { color: var(--danger); }
@@ -20,27 +32,40 @@
     --input-h: var(--control-h);
     --input-line: 20px;
     --input-rim-w: 1px;
+    --input-rim-style: solid;
+    --input-align: normal;
+    --input-gap: normal;
     --input-radius: var(--radius-control);
     --input-bg: var(--surface);
     --input-fg: var(--text);
     --input-rim: var(--border-strong);
     --input-rim-hover: var(--text-faint);
     --input-rim-focus: var(--accent);
+    --input-pad-y: calc((var(--input-h) - var(--input-line)) / 2 - var(--input-rim-w));
+    --input-pad-x: var(--space-12);
+    --input-pad-end: var(--input-pad-x);
+    --input-bg-hover: var(--input-bg);
+    --input-bg-focus: var(--input-bg);
+    --input-shadow: none;
+    --input-font: var(--font-size-body) / var(--input-line) var(--font-ui);
     box-sizing: border-box;
     width: 100%;
     min-height: var(--input-h);
-    padding: calc((var(--input-h) - var(--input-line)) / 2 - var(--input-rim-w)) var(--space-12);
-    border: var(--input-rim-w) solid var(--input-rim);
+    padding: var(--input-pad-y) var(--input-pad-end) var(--input-pad-y) var(--input-pad-x);
+    border: var(--input-rim-w) var(--input-rim-style) var(--input-rim);
     border-radius: var(--input-radius);
     background: var(--input-bg);
+    box-shadow: var(--input-shadow);
+    align-items: var(--input-align);
+    gap: var(--input-gap);
     color: var(--input-fg);
-    font: var(--font-size-body) / var(--input-line) var(--font-ui);
+    font: var(--input-font);
     transition: border-color var(--duration-fast) var(--ease-out), background-color var(--duration-fast) var(--ease-out);
   }
   .input::placeholder { color: var(--text-faint); }
-  .input:hover { border-color: var(--input-rim-hover); }
-  .input:focus { border-color: var(--input-rim-focus); outline: none; }
-  .input:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+  .input:hover, .input.is-hover { border-color: var(--input-rim-hover); background: var(--input-bg-hover); }
+  .input:focus, .input:focus-within, .input.is-focus { border-color: var(--input-rim-focus); background: var(--input-bg-focus); outline: none; }
+  .input:focus-visible { outline: var(--focus-ring); outline-offset: 1px; }
   .field.invalid .input { --input-rim: var(--danger); --input-rim-hover: var(--danger); }
   .input:disabled { --input-bg: var(--surface-sunken); --input-fg: var(--text-faint); }
   textarea.input { min-height: calc(var(--input-h) * 2); resize: vertical; }
@@ -55,7 +80,21 @@
   .input[type='search']::-webkit-search-cancel-button { display: none; }
 
   /* A tick leads its label's first line: top-aligned, centred on that line. */
-  .check { display: flex; align-items: flex-start; gap: var(--space-8); cursor: pointer; line-height: 1.5; }
+  .check {
+    --check-gap: var(--space-8);
+    --check-pad-y: 0px;
+    --check-fg: inherit;
+    --check-font: inherit;
+    --check-line: 1.5;
+    display: flex;
+    align-items: flex-start;
+    gap: var(--check-gap);
+    padding: var(--check-pad-y) 0;
+    color: var(--check-fg);
+    font: var(--check-font);
+    line-height: var(--check-line);
+    cursor: pointer;
+  }
   .check > input {
     --tick: 18px;
     flex: none;

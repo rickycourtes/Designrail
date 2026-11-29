@@ -1,0 +1,15 @@
+:root {
+  --surface: var(--white);
+  --text: var(--ink-900);
+  --text-on-accent: var(--white);
+  --accent: var(--blue-600);
+  --font-ui: Inter, sans-serif;
+  /* A literal the semantic layer composes: API, not a primitive. */
+  --safe-t: 12px;
+  --bar-top: calc(var(--safe-t) + var(--space-8));
+  /* Read only from JS, by name in a string. */
+  --hud-glow: 0 0 12px var(--accent);
+  --fade-line-top: 24px;
+  /* Read by nothing at all: still unused. */
+  --orphan: var(--accent);
+}

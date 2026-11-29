@@ -85,7 +85,8 @@
         "unused": {},
         "tracked-caps": {},
         "contract": {},
-        "part-restyle": {}
+        "part-restyle": {},
+        "rules-override": {}
       }
     },
     "duplicates": {

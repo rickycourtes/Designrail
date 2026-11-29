@@ -1,7 +1,11 @@
 /* base: the page and layout helpers every part assumes.
    Siblings get their gap from the container, never a margin of their own.
    .stack (a column) and .row (a wrapping line) take --gap; .tight and .loose
-   step it. .muted and .small adjust text. */
+   step it. .muted and .small adjust text.
+   Focus reads --focus-ring (an outline, default 2px solid var(--focus)) and
+   --focus-glow (a box-shadow, default none), both set in the theme.
+   State classes: every part honours .is-hover, .is-active and .is-focus
+   beside :hover, :active and :focus-visible, so a specimen can pin a state. */
 
 @layer designrail.base {
   *, *::before, *::after { box-sizing: border-box; }
@@ -26,7 +30,7 @@
 
   /* Keyboard focus only: a pointer press never lights a ring. */
   :focus:not(:focus-visible) { outline: none; }
-  :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  :focus-visible, .is-focus { outline: var(--focus-ring); outline-offset: 2px; box-shadow: var(--focus-glow); }
 
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { transition-duration: 0ms !important; animation-duration: 0ms !important; }

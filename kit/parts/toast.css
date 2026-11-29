@@ -2,7 +2,13 @@
    toast.js builds them in one polite live region at the bottom of the page.
    A filled box pads every side equally; an end that holds a button drops to
    the top pad, so the button sits as far from the edge as from the top.
-   Knobs: --toast-bg --toast-fg --toast-radius --toast-max-w */
+   Knobs: --toast-bg --toast-fg --toast-radius --toast-max-w
+   --toast-pad-y (--space-12) --toast-pad-start (--space-16) --toast-pad-end
+   (--space-16; --space-8 when the toast ends in a button) --toast-rim (an
+   inside rim, transparent) --toast-shadow (--shadow-overlay) --toast-gap
+   (--space-12) --toast-font (--font-size-body; inherits the rest)
+   --toast-type (the whole font shorthand; initial, so the font inherits):
+   its size still comes from --toast-font, so set that to the same size. */
 
 @layer designrail.parts {
   .toasts {
@@ -19,20 +25,30 @@
     --toast-fg: var(--surface);
     --toast-radius: var(--radius-card);
     --toast-max-w: 420px;
+    --toast-pad-y: var(--space-12);
+    --toast-pad-start: var(--space-16);
+    --toast-pad-end: var(--space-16);
+    --toast-rim: transparent;
+    --toast-shadow: var(--shadow-overlay);
+    --toast-gap: var(--space-12);
+    --toast-font: var(--font-size-body);
+    --toast-type: initial;
     display: flex;
     align-items: center;
-    gap: var(--space-12);
+    gap: var(--toast-gap);
     max-width: var(--toast-max-w);
-    padding: var(--space-12) var(--space-16);
+    padding-block: var(--toast-pad-y);
+    padding-inline: var(--toast-pad-start) var(--toast-pad-end);
     border-radius: var(--toast-radius);
     background: var(--toast-bg);
     color: var(--toast-fg);
-    box-shadow: var(--shadow-overlay);
-    font-size: var(--font-size-body);
+    box-shadow: inset 0 0 0 1px var(--toast-rim), var(--toast-shadow);
+    font: var(--toast-type);
+    font-size: var(--toast-font);
     pointer-events: auto;
     animation: dr-toast-in var(--duration-base) var(--ease-out);
   }
-  .toast:has(> .btn:last-child) { padding-right: var(--space-8); }
+  .toast:has(> .btn:last-child) { --toast-pad-end: var(--space-8); }
   .toast > .btn { --btn-h: 32px; --btn-line: 16px; --btn-bg: color-mix(in srgb, var(--toast-fg) 14%, transparent); --btn-bg-hover: color-mix(in srgb, var(--toast-fg) 22%, transparent); --btn-fg: var(--toast-fg); }
   .toast.leaving { opacity: 0; transform: translateY(8px); transition: opacity var(--duration-base) var(--ease-out), transform var(--duration-base) var(--ease-out); }
 

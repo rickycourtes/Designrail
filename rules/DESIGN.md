@@ -1,9 +1,14 @@
 # Design rules
 
-How this project builds its UI. Every bullet ends with a tag
+The base rules: how every project on designrail builds its UI. A project's
+own `DESIGN.md` extends this file (`@rickycourtes/designrail/rules/DESIGN.md`)
+with rules of its own, and never reuses an `{id}` from here
+(`designrail check`: rules-override). Every bullet ends with a tag
 `{id · checks}`: `check` means `designrail check` fails a change that breaks
 it, `audit` means `designrail audit` reports it, `eye` means a person or an
-agent has to look. Turn a rule off in `designrail.config.json` → `rules`.
+agent has to look. A project can turn a rule up, never down: in
+`designrail.config.json` → `rules` a level may rise from `warn` to `error`,
+and `check` and `audit` refuse a config that lowers one.
 
 ## Tokens
 

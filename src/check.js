@@ -1,6 +1,8 @@
 // Check: the drift gate. Every rule's hits on the project; with --staged or
 // --base REF, only the hits the change adds (git is the baseline, there is no
 // baseline file), so a messy codebase can adopt it today and only get cleaner.
+import fs from 'node:fs';
+import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { buildModel, slotOf } from './model.js';
 import { analyze, ALL_EXT } from './sources.js';
@@ -13,8 +15,22 @@ import { splitTop } from './css.js';
 
 // The tokens that make a project look like itself; the rest derive from them.
 const CORE = ['--surface', '--text', '--accent', '--text-on-accent', '--font-ui'];
-// Where a part is used may place it, never restyle it.
-const LAYOUT = /^(margin(-[\w-]+)?|grid(-[\w-]+)?|flex(-[\w-]+)?|order|align-self|justify-self|place-self|(min-|max-)?(width|height|inline-size|block-size)|position|inset(-[\w-]+)?|top|right|bottom|left|z-index|display|visibility|opacity|pointer-events|transition(-[\w-]+)?|transform|animation(-[\w-]+)?|view-transition-name|contain)$/;
+// Where a part is used may place it, never restyle it. Interaction
+// properties (cursor, touch-action, overflow, scroll-*) aren't look either.
+// The subject compound of one selector: :has()/:not() arguments dropped, then the part after the last combinator.
+function subjectOf(sel) {
+  let out = '', i = 0;
+  const s = sel.trim();
+  while (i < s.length) {
+    const m = /^:(has|not)\(/.exec(s.slice(i));
+    if (!m) { out += s[i++]; continue; }
+    let depth = 0, j = i + m[0].length - 1;
+    for (; j < s.length; j++) { if (s[j] === '(') depth++; else if (s[j] === ')' && --depth === 0) break; }
+    i = j + 1;
+  }
+  return out.split(/[\s>+~]+/).filter(Boolean).pop() ?? '';
+}
+const LAYOUT = /^(margin(-[\w-]+)?|grid(-[\w-]+)?|flex(-[\w-]+)?|order|align-self|justify-self|place-self|(min-|max-)?(width|height|inline-size|block-size)|position|inset(-[\w-]+)?|top|right|bottom|left|z-index|display|visibility|opacity|pointer-events|transition(-[\w-]+)?|transform|animation(-[\w-]+)?|view-transition-name|contain|cursor|(-webkit-)?user-select|touch-action|-webkit-tap-highlight-color|-webkit-touch-callout|will-change|overflow(-x|-y)?|overscroll-behavior(-[\w-]+)?|scroll-[\w-]+)$/;
 const HELPERS = new Set(['stack', 'row', 'tight', 'loose', 'muted', 'small', 'dot', 'inset', 'end', 'actions']);
 
 // Classes the foundation's parts own: the first class each selector names
@@ -29,6 +45,21 @@ export function foundationClasses(foundation) {
     }
   }
   return out;
+}
+
+// The `{id · checks}` tags of a rules file, with the line each sits on.
+const BASE_RULES = new URL('../rules/DESIGN.md', import.meta.url);
+export function ruleIds(text) {
+  const out = [];
+  text.split('\n').forEach((l, i) => { for (const m of l.matchAll(/\{([a-z][\w-]*\.[\w.-]+)\s*(?:·[^}]*)?\}/g)) out.push({ id: m[1], line: i + 1 }); });
+  return out;
+}
+let baseIds;
+const baseRuleIds = () => (baseIds ??= new Set(ruleIds(fs.readFileSync(BASE_RULES, 'utf8')).map((r) => r.id)));
+// The project's DESIGN.md: what `baselines` read from git, else the file.
+function projectRules(model) {
+  if (model.designRules !== undefined) return model.designRules;
+  try { return fs.readFileSync(path.join(model.root, 'DESIGN.md'), 'utf8'); } catch { return null; }
 }
 
 const SLOTS = new Set(['color', 'space', 'radius', 'font-size', 'font', 'shadow']);
@@ -89,7 +120,8 @@ export function hits(model) {
         const looks = r.decls.filter((d) => !d.prop.startsWith('--') && !LAYOUT.test(d.prop));
         if (!looks.length) continue;
         for (const part of splitTop(r.sel)) {
-          const last = part.trim().split(/[\s>+~]+/).pop() ?? '';
+          // Only the subject compound counts: a class inside :has() or :not() is a condition, not what gets styled.
+          const last = subjectOf(part);
           const classes = [...last.matchAll(/\.([\w-]+)/g)].map((m) => m[1]);
           const hitPart = classes.find((c) => parts.has(c));
           if (!hitPart) continue;
@@ -98,6 +130,12 @@ export function hits(model) {
         }
       }
     }
+  }
+  if (on('rules-override') && model.root) {
+    // A project's rules extend the base; reusing a base id overrides it.
+    const text = projectRules(model);
+    const base = baseRuleIds();
+    if (text) for (const r of ruleIds(text)) if (base.has(r.id)) hit('rules-override', 'DESIGN.md', r.line, `{${r.id}} is a designrail base rule; a project rule adds to the base under an id of its own, never restates or overrides one`, r.id);
   }
   if (on('tracked-caps')) {
     for (const f of model.files) for (const r of f.rules) {
@@ -122,6 +160,9 @@ export function baselines(project, { base = 'HEAD', staged = false }) {
   const changed = new Set(git(root, staged ? ['diff', '--cached', '--name-only', base] : ['diff', '--name-only', base]).split('\n').filter((f) => ALL_EXT.test(f)));
   if (!staged) for (const f of git(root, ['ls-files', '--others', '--exclude-standard']).split('\n')) if (ALL_EXT.test(f)) changed.add(f);
   const show = (spec) => { const r = spawnSync('git', ['show', spec], { cwd: root, maxBuffer: 1 << 28, encoding: 'utf8' }); return r.status ? null : r.stdout; };
+  // DESIGN.md as it was and as it is, so rules-override counts only new overrides.
+  const rulesThen = show(`${base}:DESIGN.md`);
+  const rulesNow = staged ? show(':DESIGN.md') : undefined;
   const keep = project.files.filter((f) => !changed.has(f.path));
   const then = [...keep], now = staged ? [...keep] : [...project.files];
   for (const rel of changed) {
@@ -129,7 +170,7 @@ export function baselines(project, { base = 'HEAD', staged = false }) {
     if (was != null) then.push({ path: rel, ...analyze(rel, was) });
     if (staged) { const is = show(`:${rel}`); if (is != null) now.push({ path: rel, ...analyze(rel, is) }); }
   }
-  return { then: buildModel({ ...project, files: then }), now: buildModel({ ...project, files: now }), changed: [...changed] };
+  return { then: buildModel({ ...project, files: then, designRules: rulesThen }), now: buildModel({ ...project, files: now, ...(staged ? { designRules: rulesNow } : {}) }), changed: [...changed] };
 }
 
 // Hits in `now` beyond what `then` had: a count per key, so one more use of a

@@ -49,5 +49,11 @@ file ending in `button.css` other than `duplicate-block`.
 
 `init(dir, { agents: true })` from `src/init.js` on a temporary copy of
 `fixtures/messy` returns a list that includes `DESIGN.md` and `CLAUDE.md`.
-The written `CLAUDE.md` mentions `designrail/foundation.css`, and
-`designrail.config.json` has `parts` set to `src/ui`.
+The written `CLAUDE.md` mentions `designrail/foundation.css` and tells the
+reader to read both `rules/DESIGN.md` from the package and the project's
+`DESIGN.md`, and `designrail.config.json` has `parts` set to `src/ui`. The
+written `DESIGN.md` starts with the line
+`Extends @rickycourtes/designrail/rules/DESIGN.md`, has a `## Project rules`
+heading with no bullet under it, and holds no `{id · checks}` tag;
+`package.json` exports `./rules/*`, and `rules/DESIGN.md` says a project can
+turn a rule up, never down.

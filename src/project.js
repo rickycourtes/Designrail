@@ -34,7 +34,7 @@ export const DEFAULT_CONFIG = {
   allowPrimitives: ['--space-', '--radius-', '--font-size-'],
   // Custom properties set from JS at runtime (resolve without a CSS definition).
   runtimeTokens: [],
-  rules: { hardcoded: 'error', unresolved: 'error', 'primitive-direct': 'warn', 'duplicate-block': 'error', unused: 'warn', 'tracked-caps': 'warn', contract: 'warn', 'part-restyle': 'warn' },
+  rules: { hardcoded: 'error', unresolved: 'error', 'primitive-direct': 'warn', 'duplicate-block': 'error', unused: 'warn', 'tracked-caps': 'warn', contract: 'warn', 'part-restyle': 'warn', 'rules-override': 'error' },
   maxFileBytes: 1_500_000,
   // Rule blocks count as duplicates only when they share this many declarations.
   duplicates: { minDeclarations: 3 },
@@ -48,7 +48,31 @@ export function loadConfig(root) {
   }
   const cfg = { ...DEFAULT_CONFIG, ...user, rules: { ...DEFAULT_CONFIG.rules, ...(user.rules ?? {}) }, duplicates: { ...DEFAULT_CONFIG.duplicates, ...(user.duplicates ?? {}) } };
   cfg.exists = fs.existsSync(file);
+  cfg.loosened = loosened(user);
   return cfg;
+}
+
+// A project can turn a foundation rule up, never down: what in its config
+// is laxer than DEFAULT_CONFIG. `check` and `audit` refuse to run on it.
+const LEVEL = { off: 0, warn: 1, error: 2 };
+function loosened(user) {
+  const out = [];
+  for (const [rule, level] of Object.entries(user.rules ?? {})) {
+    const base = DEFAULT_CONFIG.rules[rule];
+    if (base && (LEVEL[level] ?? 0) < LEVEL[base]) out.push(`rules.${rule} ${JSON.stringify(level)}`);
+  }
+  if (user.semanticOnly === false) out.push('semanticOnly false');
+  for (const p of user.allowPrimitives ?? []) if (!DEFAULT_CONFIG.allowPrimitives.includes(p)) out.push(`allowPrimitives ${JSON.stringify(p)}`);
+  const min = user.duplicates?.minDeclarations;
+  if (min !== undefined && !(min <= DEFAULT_CONFIG.duplicates.minDeclarations)) out.push(`duplicates.minDeclarations ${min}`);
+  return out;
+}
+
+// The one line `check` and `audit` exit 2 with, or null when nothing loosens.
+export function loosenedError(cfg) {
+  const l = cfg.loosened ?? [];
+  if (!l.length) return null;
+  return `designrail.config.json: ${l.join(', ')} ${l.length === 1 ? 'loosens a foundation rule' : 'loosen foundation rules'}; a project can turn a rule up, never down`;
 }
 
 // Merge keys into designrail.config.json (created when missing).

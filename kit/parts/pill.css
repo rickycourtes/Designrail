@@ -1,21 +1,39 @@
 /* pill: a short status or tag. .pill.accent / .danger / .success / .warning
    tint it by what it says. .pill .dot leads with a mark --space-6 from the words.
    .count is a number beside its label, never run into the text.
-   Knobs: --pill-tone (the colour it says) --pill-bg --pill-fg */
+   Knobs: --pill-tone (the colour it says) --pill-bg --pill-fg
+   --pill-pad-y (--space-4) --pill-pad-x (--space-8) --pill-radius
+   (--radius-full) --pill-font (--weight-strong --font-size-small / 16px
+   --font-ui) --pill-blur (a backdrop-filter, none) --pill-text-shadow
+   (none). A pill may be a <button>: it draws no browser border.
+   .count knobs: --count-bg (--fill-hover) --count-fg (--text)
+   --count-font (--weight-strong --font-size-small / 1 --font-ui)
+   --count-pad-x (--space-6) --count-h (20px) --count-radius (--radius-full) */
 
 @layer designrail.parts {
   .pill {
     --pill-tone: var(--text-muted);
     --pill-bg: var(--fill);
     --pill-fg: var(--pill-tone);
+    --pill-pad-y: var(--space-4);
+    --pill-pad-x: var(--space-8);
+    --pill-radius: var(--radius-full);
+    --pill-font: var(--weight-strong) var(--font-size-small) / 16px var(--font-ui);
+    --pill-blur: none;
+    --pill-text-shadow: none;
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: var(--space-6);
-    padding: var(--space-4) var(--space-8);
-    border-radius: var(--radius-full);
+    padding: var(--pill-pad-y) var(--pill-pad-x);
+    border: 0;
+    border-radius: var(--pill-radius);
     background: var(--pill-bg);
     color: var(--pill-fg);
-    font: var(--weight-strong) var(--font-size-small) / 16px var(--font-ui);
+    font: var(--pill-font);
+    text-shadow: var(--pill-text-shadow);
+    -webkit-backdrop-filter: var(--pill-blur);
+    backdrop-filter: var(--pill-blur);
     white-space: nowrap;
   }
   .pill > .dot { width: 6px; height: 6px; border-radius: var(--radius-full); background: currentColor; }
@@ -26,15 +44,21 @@
   .pill.warning { --pill-tone: var(--warning); }
 
   .count {
+    --count-bg: var(--fill-hover);
+    --count-fg: var(--text);
+    --count-font: var(--weight-strong) var(--font-size-small) / 1 var(--font-ui);
+    --count-pad-x: var(--space-6);
+    --count-h: 20px;
+    --count-radius: var(--radius-full);
     display: inline-grid;
     place-items: center;
-    min-width: 20px;
-    height: 20px;
-    padding: 0 var(--space-6);
-    border-radius: var(--radius-full);
-    background: var(--fill-hover);
-    color: var(--text);
-    font: var(--weight-strong) var(--font-size-small) / 1 var(--font-ui);
+    min-width: var(--count-h);
+    height: var(--count-h);
+    padding: 0 var(--count-pad-x);
+    border-radius: var(--count-radius);
+    background: var(--count-bg);
+    color: var(--count-fg);
+    font: var(--count-font);
     font-variant-numeric: tabular-nums;
   }
 }

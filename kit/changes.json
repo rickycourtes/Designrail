@@ -3,28 +3,171 @@
     "version": "0.1.0",
     "notes": "First kit: tokens, base, button, field, card, pill, dropdown, toast, sheet.",
     "renamed": {},
-    "added": { "tokens": [], "parts": ["base", "button", "field", "card", "pill", "dropdown", "toast", "sheet"] },
-    "removed": { "tokens": [], "parts": [] }
+    "added": {
+      "tokens": [],
+      "parts": [
+        "base",
+        "button",
+        "field",
+        "card",
+        "pill",
+        "dropdown",
+        "toast",
+        "sheet"
+      ]
+    },
+    "removed": {
+      "tokens": [],
+      "parts": []
+    }
   },
   {
     "version": "0.2.0",
-    "notes": "The kit becomes the foundation: one import (@rickycourtes/designrail/foundation.css), cascade layers so a project's own CSS always wins, and knobs on every part (--btn-bg, --card-pad, --input-rim…) to restyle it without editing it. .btn.outline is new. `add` is now `eject`.",
+    "notes": "The kit becomes the foundation: one import (@rickycourtes/designrail/foundation.css), cascade layers so a project's own CSS always wins, and knobs on every part (--btn-bg, --card-pad, --input-rim\u2026) to restyle it without editing it. .btn.outline is new. `add` is now `eject`.",
     "renamed": {},
-    "added": { "tokens": [], "parts": [], "classes": [".btn.outline"] },
-    "removed": { "tokens": [], "parts": [] }
+    "added": {
+      "tokens": [],
+      "parts": [],
+      "classes": [
+        ".btn.outline"
+      ]
+    },
+    "removed": {
+      "tokens": [],
+      "parts": []
+    }
   },
   {
     "version": "0.2.1",
     "notes": "No foundation changes. Releases now publish through npm trusted publishing with provenance.",
     "renamed": {},
-    "added": { "tokens": [], "parts": [], "classes": [] },
-    "removed": { "tokens": [], "parts": [] }
+    "added": {
+      "tokens": [],
+      "parts": [],
+      "classes": []
+    },
+    "removed": {
+      "tokens": [],
+      "parts": []
+    }
   },
   {
     "version": "0.2.2",
     "notes": "No foundation changes. Audit and fix: exemption comments work, part families by file, a specimens config key, vendor-prefixed rules and blocks under duplicates.minDeclarations (3) are not duplicates, and fix never writes a primitive or a token from another scale.",
     "renamed": {},
-    "added": { "tokens": [], "parts": [], "classes": [] },
-    "removed": { "tokens": [], "parts": [] }
+    "added": {
+      "tokens": [],
+      "parts": [],
+      "classes": []
+    },
+    "removed": {
+      "tokens": [],
+      "parts": []
+    }
+  },
+  {
+    "version": "0.3.0",
+    "notes": "Rules extend, never loosen: the base design rules ship as @rickycourtes/designrail/rules/DESIGN.md and a project's DESIGN.md extends them (check: rules-override); check and audit refuse a config that turns a rule down. New knobs so a project can reproduce its look on the kit: focus tokens, button pads, font, lift, press, blur, wrap, align, busy, its ring, shadow, the small hit area and disabled; field pads, fills, shadow, rim style, alignment and gap; card blur, colour, alignment and font; pill and count shape, pill blur and text shadow (a button.pill drops its browser border); menu gap, rim, colour and origin; toast pads, rim, shadow, gap, font size and font; sheet rim (a ring or a top-only border), shadow, blur, colour and row packing (its gap applies closed too). .is-hover, .is-active and .is-focus pin a state. The button sets appearance: none and its height is a min-height, disabled buttons still take a click, and only dialog.sheet is sized as a modal.",
+    "renamed": {},
+    "added": {
+      "tokens": [
+        "--focus-ring",
+        "--focus-glow"
+      ],
+      "parts": [],
+      "classes": [
+        ".is-hover",
+        ".is-active",
+        ".is-focus"
+      ],
+      "knobs": {
+        "button": [
+          "--btn-pad-x",
+          "--btn-pad-y",
+          "--btn-font",
+          "--btn-lift",
+          "--btn-press",
+          "--btn-blur",
+          "--btn-text-wrap",
+          "--btn-align",
+          "--btn-disabled",
+          "--btn-busy-size",
+          "--btn-busy-w",
+          "--btn-text-align",
+          "--btn-busy-ring",
+          "--btn-hit",
+          "--btn-hit-area",
+          "--btn-shadow"
+        ],
+        "field": [
+          "--input-pad-y",
+          "--input-pad-x",
+          "--input-pad-end",
+          "--input-bg-hover",
+          "--input-bg-focus",
+          "--input-shadow",
+          "--input-font",
+          "--check-gap",
+          "--check-pad-y",
+          "--check-fg",
+          "--check-font",
+          "--check-line",
+          "--input-rim-style",
+          "--input-align",
+          "--input-gap"
+        ],
+        "card": [
+          "--card-blur",
+          "--card-fg",
+          "--card-align",
+          "--card-align-content",
+          "--card-type"
+        ],
+        "pill": [
+          "--pill-pad-y",
+          "--pill-pad-x",
+          "--pill-radius",
+          "--pill-font",
+          "--count-bg",
+          "--count-fg",
+          "--count-font",
+          "--count-pad-x",
+          "--count-h",
+          "--count-radius",
+          "--pill-blur",
+          "--pill-text-shadow"
+        ],
+        "dropdown": [
+          "--menu-gap",
+          "--menu-rim",
+          "--menu-fg",
+          "--menu-origin"
+        ],
+        "toast": [
+          "--toast-pad-y",
+          "--toast-pad-start",
+          "--toast-pad-end",
+          "--toast-rim",
+          "--toast-shadow",
+          "--toast-gap",
+          "--toast-font",
+          "--toast-type"
+        ],
+        "sheet": [
+          "--sheet-rim",
+          "--sheet-rim-w",
+          "--sheet-shadow",
+          "--sheet-blur",
+          "--sheet-fg",
+          "--sheet-border-w",
+          "--sheet-border-style",
+          "--sheet-align-content"
+        ]
+      }
+    },
+    "removed": {
+      "tokens": [],
+      "parts": []
+    }
   }
 ]

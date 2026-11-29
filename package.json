@@ -1,6 +1,6 @@
 {
   "name": "@rickycourtes/designrail",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "description": "The design foundation for any web project: a token contract, layered parts every project builds on, and tooling to audit duplication, extract tokens, fix hardcoded values, gate drift and upgrade.",
   "type": "module",
   "bin": {
@@ -13,6 +13,7 @@
     "./tokens.css": "./kit/tokens.css",
     "./parts/*": "./kit/parts/*",
     "./kit/*": "./kit/*",
+    "./rules/*": "./rules/*",
     "./package.json": "./package.json"
   },
   "files": [

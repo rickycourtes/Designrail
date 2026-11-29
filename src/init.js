@@ -8,12 +8,29 @@ import { isTokenFile } from './model.js';
 import { analyze } from './sources.js';
 import { isSpecimenPage } from './specimens.js';
 
-const RULES = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'rules', 'DESIGN.md');
+export const BASE_RULES = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'rules', 'DESIGN.md');
+
+// The project's own rules file: it extends the base and starts empty.
+export const PROJECT_RULES = `Extends @rickycourtes/designrail/rules/DESIGN.md
+
+# Design rules
+
+designrail's base rules (\`node_modules/@rickycourtes/designrail/rules/DESIGN.md\`)
+hold for this project as written. This file only adds to them: a rule here
+says something the base doesn't, and never reuses a base \`{id}\`
+(\`designrail check\` fails that: rules-override). End each bullet with a tag
+\`{id · checks}\` as the base does: \`check\`, \`audit\` or \`eye\`.
+
+## Project rules
+
+`;
 
 const AGENT_BLOCK = `
 ## Design system (designrail)
 
-Before touching UI, read \`DESIGN.md\`. Build from the parts in \`{parts}/\` and
+Before touching UI, read both rule files: designrail's base rules
+(\`node_modules/@rickycourtes/designrail/rules/DESIGN.md\`) and this project's
+\`DESIGN.md\`, which extends them. Build from the parts in \`{parts}/\` and
 the tokens in {tokens}, on top of the designrail foundation (\`@rickycourtes/designrail/foundation.css\`). Restyle a foundation part with its knobs on a variant, never by editing it; never type a colour, spacing, radius or font size by
 hand. Run \`npx designrail check\` before committing; \`npx designrail trace <selector>\`
 shows where a value comes from. A part the foundation lacks: write it in \`{parts}/\` from tokens; \`npx designrail eject <part>\` only to own a copy.
@@ -37,7 +54,7 @@ export function init(root, { agents = false, force = false } = {}) {
     done.push(`designrail.config.json${found.length ? ` (tokens found in ${found.join(', ')})` : ''}${pages.length ? ` (specimens: ${pages.join(', ')})` : ''}`);
   }
   const rulesPath = path.join(root, 'DESIGN.md');
-  if (!fs.existsSync(rulesPath) || force) { fs.copyFileSync(RULES, rulesPath); done.push('DESIGN.md'); }
+  if (!fs.existsSync(rulesPath) || force) { fs.writeFileSync(rulesPath, PROJECT_RULES); done.push('DESIGN.md'); }
   if (agents) {
     const target = ['CLAUDE.md', 'AGENTS.md'].map((f) => path.join(root, f)).find((f) => fs.existsSync(f)) ?? path.join(root, 'CLAUDE.md');
     const now = fs.existsSync(target) ? fs.readFileSync(target, 'utf8') : '';

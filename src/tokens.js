@@ -49,13 +49,17 @@ export function tokenIndex(model) {
 
 // Primitive: a token holding a literal, read by semantic tokens. A project with
 // no semantic layer has no primitives in this sense (everything is the API).
-// A literal token counts as a primitive when it lives in a primitives file or
-// another token is built on it, or it is a foundation literal; a contract
-// name is always API, never primitive.
+// A literal token counts as a primitive when it is a foundation literal or
+// lives in a primitives file. A project with no primitives file has only
+// its literals that another token is built on. A contract name is always
+// API, never primitive. With a primitives file, a literal in the semantic
+// file that other tokens compose (`--safe-t`, `--icon-stroke`) is API.
 export function primitivesOf(tokens) {
   if (!tokens.some((t) => t.semantic)) return new Set();
   const api = new Set(CONTRACT.map((c) => c.name));
+  const isPrimFile = (t) => !t.external && /primitive/i.test(t.file);
+  const split = tokens.some(isPrimFile);
   const read = new Set(tokens.filter((t) => t.semantic).flatMap((t) => [...t.raw.matchAll(/var\(\s*(--[\w-]+)/g)].map((m) => m[1])));
   // The foundation's own literals (--gray-950, --blue-500) are its primitives.
-  return new Set(tokens.filter((t) => !t.semantic && !api.has(t.name) && (t.external || /primitive/i.test(t.file) || read.has(t.name))).map((t) => t.name));
+  return new Set(tokens.filter((t) => !t.semantic && !api.has(t.name) && (t.external || isPrimFile(t) || (!split && read.has(t.name)))).map((t) => t.name));
 }

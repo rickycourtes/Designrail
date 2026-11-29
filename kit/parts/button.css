@@ -11,6 +11,22 @@
    Knobs (set them on a variant of your own, never restyle .btn where it is used):
    --btn-h --btn-line --btn-radius --btn-bg --btn-bg-hover --btn-bg-press
    --btn-fg --btn-fg-hover --btn-rim --btn-rim-w --btn-font-size --btn-gap
+   --btn-pad-x (side pad; default derived from the height) --btn-pad-y (0)
+   --btn-font (the font shorthand; default composed from --weight-strong,
+   --btn-font-size, --btn-line, --font-ui) --btn-lift (a filter on hover,
+   none) --btn-press (the press transform, scale(0.98)) --btn-blur (a
+   backdrop-filter, none) --btn-text-wrap (nowrap) --btn-align (center:
+   justify-content) --btn-text-align (center: text-align, for a label that
+   wraps) --btn-disabled (opacity, 0.45)
+   --btn-busy-size (18px) --btn-busy-w (2px): aria-busy='true' spins a ring;
+   --btn-busy-ring ('' draws it, none draws none: a page with its own)
+   --btn-shadow (a box-shadow, none; keyboard focus shows --focus-glow
+   instead).
+   .btn.small: --btn-hit (the hit area's height, --control-h) --btn-hit-area
+   ('' draws it, none draws none).
+   The height is a min-height, so a two-line option grows. Disabled and
+   aria-disabled stay clickable to script (no pointer-events: none), so an
+   aria-disabled button can still explain itself on click.
    The side pad is twice the top pad, derived from the height, so a label
    never sits closer to a side than to the top. */
 
@@ -28,36 +44,72 @@
     --btn-rim-w: 1px;
     --btn-font-size: var(--font-size-body);
     --btn-gap: var(--space-6);
+    --btn-pad-x: calc(var(--btn-h) - var(--btn-line) - var(--btn-rim-w));
+    --btn-pad-y: 0px;
+    --btn-font: var(--weight-strong) var(--btn-font-size) / var(--btn-line) var(--font-ui);
+    --btn-lift: none;
+    --btn-press: scale(0.98);
+    --btn-blur: none;
+    --btn-text-wrap: nowrap;
+    --btn-align: center;
+    --btn-text-align: center;
+    --btn-disabled: 0.45;
+    --btn-busy-size: 18px;
+    --btn-busy-w: 2px;
+    --btn-busy-ring: '';
+    --btn-shadow: none;
     position: relative;
     display: inline-flex;
     align-items: center;
-    justify-content: center;
+    justify-content: var(--btn-align);
     gap: var(--btn-gap);
     box-sizing: border-box;
-    height: var(--btn-h);
-    padding: 0 calc(var(--btn-h) - var(--btn-line) - var(--btn-rim-w));
+    appearance: none;
+    min-height: var(--btn-h);
+    padding: var(--btn-pad-y) var(--btn-pad-x);
     border: var(--btn-rim-w) solid var(--btn-rim);
     border-radius: var(--btn-radius);
     background: var(--btn-bg);
+    box-shadow: var(--btn-shadow);
     color: var(--btn-fg);
-    font: var(--weight-strong) var(--btn-font-size) / var(--btn-line) var(--font-ui);
+    font: var(--btn-font);
+    text-align: var(--btn-text-align);
     text-decoration: none;
-    white-space: nowrap;
+    white-space: var(--btn-text-wrap);
+    -webkit-backdrop-filter: var(--btn-blur);
+    backdrop-filter: var(--btn-blur);
     cursor: pointer;
     user-select: none;
-    transition: background-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-out);
+    transition: background-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-out), filter var(--duration-fast) var(--ease-out);
   }
-  .btn:hover { background: var(--btn-bg-hover); color: var(--btn-fg-hover); }
-  .btn:active { background: var(--btn-bg-press); transform: scale(0.98); }
-  .btn:disabled, .btn[aria-disabled='true'] { opacity: 0.45; pointer-events: none; }
+  .btn:hover, .btn.is-hover { background: var(--btn-bg-hover); color: var(--btn-fg-hover); filter: var(--btn-lift); }
+  .btn:active, .btn.is-active { background: var(--btn-bg-press); transform: var(--btn-press); }
+  .btn:focus-visible, .btn.is-focus { box-shadow: var(--focus-glow); }
+  .btn:disabled, .btn[aria-disabled='true'] { opacity: var(--btn-disabled); cursor: default; }
+  .btn:disabled:is(:hover, :active, .is-hover, .is-active), .btn[aria-disabled='true']:is(:hover, :active, .is-hover, .is-active) { background: var(--btn-bg); color: var(--btn-fg); filter: none; transform: none; }
+  /* Busy: the label stays for its width, a ring turns over it. */
+  .btn[aria-busy='true'] { color: transparent; cursor: progress; }
+  .btn[aria-busy='true']::before {
+    content: var(--btn-busy-ring);
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: var(--btn-busy-size);
+    height: var(--btn-busy-size);
+    border: var(--btn-busy-w) solid var(--btn-fg);
+    border-right-color: transparent;
+    border-radius: var(--radius-full);
+    animation: designrail-spin 0.8s linear infinite;
+  }
+  @keyframes designrail-spin { to { transform: rotate(1turn); } }
 
   .btn.primary { --btn-bg: var(--accent); --btn-bg-hover: var(--accent-hover); --btn-bg-press: var(--accent-hover); --btn-fg: var(--text-on-accent); }
   .btn.danger { --btn-bg: var(--danger); --btn-bg-hover: color-mix(in oklab, var(--danger), var(--text) 12%); --btn-bg-press: var(--btn-bg-hover); --btn-fg: var(--text-on-accent); }
   .btn.outline { --btn-bg: transparent; --btn-rim: var(--border-strong); }
   .btn.quiet { --btn-bg: transparent; --btn-bg-hover: var(--fill); --btn-bg-press: var(--fill-hover); --btn-fg: var(--text-muted); --btn-fg-hover: var(--text); }
-  .btn.small { --btn-h: 32px; --btn-line: 16px; --btn-font-size: var(--font-size-small); }
+  .btn.small { --btn-h: 32px; --btn-line: 16px; --btn-font-size: var(--font-size-small); --btn-hit: var(--control-h); --btn-hit-area: ''; }
   /* A small button keeps a 44px hit area. */
-  .btn.small::after { content: ''; position: absolute; inset: calc((var(--btn-h) - var(--control-h)) / 2) 0; }
+  .btn.small::after { content: var(--btn-hit-area); position: absolute; inset: calc((var(--btn-h) - var(--btn-hit)) / 2) 0; }
 
   .btn > svg, .icon-btn > svg { width: var(--icon-size, 18px); height: var(--icon-size, 18px); flex: none; }
 
@@ -80,6 +132,6 @@
     cursor: pointer;
     transition: background-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
   }
-  .icon-btn:hover { background: var(--icon-btn-bg-hover); color: var(--text); }
-  .icon-btn:active, .icon-btn[aria-pressed='true'] { background: var(--icon-btn-bg-press); color: var(--text); }
+  .icon-btn:hover, .icon-btn.is-hover { background: var(--icon-btn-bg-hover); color: var(--text); }
+  .icon-btn:active, .icon-btn.is-active, .icon-btn[aria-pressed='true'] { background: var(--icon-btn-bg-press); color: var(--text); }
 }

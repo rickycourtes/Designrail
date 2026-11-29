@@ -1,0 +1,10 @@
+.bar { padding-top: var(--bar-top); }
+/* Reads the semantic-file literal directly: no primitive-direct. */
+.notch { margin-top: var(--safe-t); }
+/* Interaction properties on a foundation part are not a restyle. */
+.toolbar .btn { cursor: default; user-select: none; -webkit-user-select: none; touch-action: manipulation; -webkit-tap-highlight-color: transparent; will-change: transform; overflow: hidden; overflow-x: clip; overscroll-behavior: contain; scroll-snap-align: start; -webkit-touch-callout: none; }
+/* A part class inside :has() or :not() is a condition, not the subject. */
+.segment:has(> .btn.glass) { background: var(--surface); }
+.tray:not(.card) { color: var(--text); }
+/* The subject is a part: still a restyle. */
+.segment:has(> .count) .btn { color: var(--text); }

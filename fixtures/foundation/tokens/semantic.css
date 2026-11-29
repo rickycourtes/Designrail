@@ -1,0 +1,12 @@
+:root {
+  --surface: #14151a;
+  --text: #f4f1ea;
+  --accent: #ffb23e;
+  --text-on-accent: #14151a;
+  --font-ui: Inter, sans-serif;
+  --glass: color-mix(in srgb, var(--surface) 72%, transparent);
+  --glow: 0 0 0 3px color-mix(in srgb, var(--accent) 40%, transparent);
+  --blur: blur(var(--space-16));
+  --focus-ring: none;
+  --focus-glow: var(--glow);
+}

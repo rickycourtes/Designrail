@@ -163,8 +163,10 @@ An unknown flag exits with code 2 and an error, rather than being guessed at.
 
 ### `init [dir] [--agents] [--force]`
 
-Writes `designrail.config.json` and `DESIGN.md`, the project's design rules
-(see [Design rules](#design-rules)). If the project already has token files
+Writes `designrail.config.json` and `DESIGN.md`, the project's design rules.
+That `DESIGN.md` starts `Extends @rickycourtes/designrail/rules/DESIGN.md`
+and holds an empty "Project rules" section: the base rules ship in the
+package and the project only appends (see [Design rules](#design-rules)). If the project already has token files
 (stylesheets that are mostly custom properties on `:root`), `init` finds them
 and points `tokens` at them. `parts` is set to `src/ui` when there is a `src/`
 folder, else `ui`. A page `designrail specimens` wrote (wherever `--out` put
@@ -326,12 +328,18 @@ The drift gate. It exits 1 if any rule set to `error` has a hit.
 | --- | --- | --- |
 | `hardcoded` | A colour, spacing, radius, font size, family or shadow typed by hand outside token files. Shows the token that holds it, if one does. | error |
 | `unresolved` | A `var(--x)` with `--x` defined nowhere and not set from JS. | error |
-| `primitive-direct` | A primitive read outside token files when a semantic layer exists (except `allowPrimitives` and contract names). The foundation's palette (`--gray-950`, `--blue-500`…) counts as primitives. | warn |
+| `primitive-direct` | A primitive read outside token files when a semantic layer exists (except `allowPrimitives` and contract names). The foundation's palette (`--gray-950`, `--blue-500`…) counts as primitives. When a token file's name says `primitive`, only that file's literals (and the foundation's) are primitives: a literal in the semantic file that other tokens compose is API. | warn |
 | `duplicate-block` | A rule block identical to another one, at `duplicates.minDeclarations` (3) declarations or more. | error |
 | `unused` | A token nobody reads (contract names are exempt: they are the parts' API). | warn |
 | `tracked-caps` | `text-transform: uppercase` with letter-spacing. | warn |
 | `contract` | With the foundation installed: a core token (`--surface`, `--text`, `--accent`, `--text-on-accent`, `--font-ui`) the project never sets, so it shows the foundation's default. | warn |
-| `part-restyle` | With the foundation installed: a rule that restyles a foundation part where it is used (`.card { background: … }`) instead of setting its knobs on a variant. Layout properties (margin, grid placement, width, position, display…) are allowed. Ejected parts are exempt. | warn |
+| `part-restyle` | With the foundation installed: a rule that restyles a foundation part where it is used (`.card { background: … }`) instead of setting its knobs on a variant. Layout properties (margin, grid placement, width, position, display…) and interaction properties (`cursor`, `user-select`, `touch-action`, `-webkit-tap-highlight-color`, `-webkit-touch-callout`, `will-change`, `overflow`, `overscroll-behavior`, `scroll-*`) are allowed. Ejected parts are exempt. | warn |
+| `rules-override` | A bullet in the project's `DESIGN.md` tagged with an `{id}` from the base rules (`@rickycourtes/designrail/rules/DESIGN.md`). A project rule adds to the base under its own id; it never restates or overrides one. | error |
+
+`check` and `audit` refuse a config that loosens a foundation rule: they
+exit 2 with one line such as
+`designrail.config.json: rules.unused "off" loosens a foundation rule`. See
+[Configuration](#configuration).
 
 With the foundation installed, its tokens count as defined (a project's
 `var(--fill)` resolves), its parts' reads count as reads, and nothing inside
@@ -457,6 +465,8 @@ the project has no value of its own.
 | `--success` | colour | Something worked. | `#16a34a` |
 | `--warning` | colour | Careful. | `#d97706` |
 | `--focus` | colour | The keyboard focus ring. | `var(--accent)` |
+| `--focus-ring` | colour | The focus outline (`none` for a glow only). | `2px solid var(--focus)` |
+| `--focus-glow` | colour | A focus glow, as a box-shadow. | `none` |
 | `--font-ui` | type | Every label and paragraph. | `system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif` |
 | `--font-display` | type | Headings. | `var(--font-ui)` |
 | `--font-mono` | type | Code. | `ui-monospace, 'SF Mono', Menlo, Consolas, monospace` |
@@ -509,7 +519,10 @@ The page (`body` background, text, font), heading resets, and layout helpers:
 - `.stack`: a column with one gap (`--gap`, default `--space-12`)
 - `.row`: a wrapping line (default `--space-8`)
 - `.tight` / `.loose` change the gap; `.muted` and `.small` adjust text
-- a keyboard-only focus ring (`:focus-visible`)
+- a keyboard-only focus mark (`:focus-visible`): `--focus-ring` as the
+  outline and `--focus-glow` as a box-shadow, both theme tokens
+- state classes `.is-hover`, `.is-active` and `.is-focus`, honoured by every
+  part beside the pseudo-classes, so a specimen page can pin a state
 - motion stops under `prefers-reduced-motion`
 
 Knob: `--gap` on `.stack` and `.row`.
@@ -537,12 +550,26 @@ Knob: `--gap` on `.stack` and `.row`.
 
 | `.btn.outline` | A rim instead of a fill. |
 
-The height is `--control-h`. The side padding is derived from the height so
-it is twice the top padding (measured from the outer edge, rim included).
+The height is `--control-h`, as a min-height, so a two-line option grows.
+The side padding is derived from the height so it is twice the top padding
+(measured from the outer edge, rim included). `aria-busy="true"` spins a ring
+over the label. Disabled and `aria-disabled="true"` dim to `--btn-disabled`
+with a default cursor, but still take a click, so an aria-disabled button
+can say why it is off.
 
 Knobs: `--btn-h`, `--btn-line`, `--btn-radius`, `--btn-bg`, `--btn-bg-hover`,
 `--btn-bg-press`, `--btn-fg`, `--btn-fg-hover`, `--btn-rim`, `--btn-rim-w`,
-`--btn-font-size`, `--btn-gap`; on `.icon-btn`: `--icon-btn-size`,
+`--btn-font-size`, `--btn-gap`, `--btn-pad-x` (default the derived side pad),
+`--btn-pad-y` (`0`), `--btn-font` (default the composed shorthand),
+`--btn-lift` (a hover filter, `none`), `--btn-press` (`scale(0.98)`),
+`--btn-blur` (a backdrop-filter, `none`), `--btn-text-wrap` (`nowrap`),
+`--btn-align` (`center`: justify-content), `--btn-text-align` (`center`:
+text-align, for a label that wraps), `--btn-disabled` (`0.45`),
+`--btn-busy-size` (`18px`), `--btn-busy-w` (`2px`), `--btn-busy-ring`
+(`''`; `none` draws no ring, for a page with its own); on `.btn.small`:
+`--btn-hit` (the hit area's height, `--control-h`), `--btn-hit-area` (`''`;
+`none` draws none), `--btn-shadow` (a box-shadow, `none`; keyboard focus
+shows `--focus-glow` instead); on `.icon-btn`: `--icon-btn-size`,
 `--icon-btn-fg`, `--icon-btn-bg-hover`, `--icon-btn-bg-press`; `--icon-size` for
 an svg inside either.
 
@@ -570,7 +597,15 @@ an svg inside either.
 
 Knobs: `--input-h`, `--input-line`, `--input-rim-w`, `--input-radius`,
 `--input-bg`, `--input-fg`, `--input-rim`, `--input-rim-hover`,
-`--input-rim-focus`; `--field-gap` on `.field`; `--tick` on a `.check` input.
+`--input-rim-focus`, `--input-pad-y` (derived from the height),
+`--input-pad-x` (`--space-12`), `--input-pad-end` (`--input-pad-x`),
+`--input-bg-hover`, `--input-bg-focus` (on `:focus-within`, so a wrapper
+`.input` lights with its `<input>`), `--input-shadow` (`none`),
+`--input-font`, `--input-rim-style` (`solid`; `none` for a wrapper with no
+rim, so a 0-width rim computes as no border), `--input-align` (align-items,
+`normal`) and `--input-gap` (gap, `normal`) for a wrapper laid out as a row; `--field-gap` on `.field` (a `<fieldset>` works: its margin,
+padding and border reset); `--check-gap`, `--check-pad-y`, `--check-fg`,
+`--check-font`, `--check-line` on `.check`; `--tick` on a `.check` input.
 
 ### card
 
@@ -590,7 +625,10 @@ Knobs: `--input-h`, `--input-line`, `--input-rim-w`, `--input-radius`,
   column.
 
 Knobs: `--card-pad`, `--card-gap`, `--card-radius`, `--card-bg`,
-`--card-shadow`, `--card-rim`.
+`--card-shadow`, `--card-rim`, `--card-blur` (a backdrop-filter, `none`),
+`--card-fg` (`inherit`), `--card-align` and `--card-align-content`
+(`normal`), `--card-type` (the whole font shorthand; `initial`, so the font
+inherits).
 
 ### pill
 
@@ -606,7 +644,11 @@ Comments <span class="count">12</span>
 - `.count` is a number beside its label, with tabular figures.
 
 Knobs: `--pill-tone` (the colour it says; the tinted variants mix their
-background from it), `--pill-bg`, `--pill-fg`.
+background from it), `--pill-bg`, `--pill-fg`, `--pill-pad-y`, `--pill-pad-x`,
+`--pill-radius`, `--pill-font`, `--pill-blur` (a backdrop-filter, `none`),
+`--pill-text-shadow` (`none`); on `.count`: `--count-bg`, `--count-fg`,
+`--count-font`, `--count-pad-x`, `--count-h`, `--count-radius`. A
+`button.pill` draws no browser border.
 
 ### dropdown
 
@@ -633,7 +675,11 @@ dropdowns(); // once; it delegates, so dropdowns added later work too
 - `[aria-checked='true']` marks the current item.
 
 Knobs: `--menu-pad`, `--menu-radius`, `--menu-bg`, `--menu-shadow`,
-`--menu-min-w`, `--menu-item-h`.
+`--menu-min-w`, `--menu-item-h`, `--menu-gap` (between rows, `0`),
+`--menu-rim` (an inside rim that takes no room, `transparent`), `--menu-fg`
+(the text colour, `inherit`), `--menu-origin` (where it grows from,
+`top left`; `.end` sets `top right`). A `.menu` that is a `[popover]` draws
+no browser rim: its rim is `--menu-rim`.
 
 ### toast
 
@@ -647,7 +693,11 @@ const dismiss = toast('Link copied', { action: { label: 'Undo', onClick: undo },
   open).
 - The text is set with `textContent`, so a message is never parsed as HTML.
 
-Knobs: `--toast-bg`, `--toast-fg`, `--toast-radius`, `--toast-max-w`.
+Knobs: `--toast-bg`, `--toast-fg`, `--toast-radius`, `--toast-max-w`,
+`--toast-pad-y`, `--toast-pad-start`, `--toast-pad-end` (a toast ending in a
+button sets it to `--space-8`), `--toast-rim`, `--toast-shadow`,
+`--toast-gap`, `--toast-font` (the size), `--toast-type` (the whole font
+shorthand, `initial` so the font inherits; set `--toast-font` to its size).
 
 ### sheet
 
@@ -663,15 +713,28 @@ Knobs: `--toast-bg`, `--toast-fg`, `--toast-radius`, `--toast-max-w`.
 - Built on the native `<dialog>`: `el.showModal()` gives a focus trap,
   Escape and an inert background.
 - At most 420px wide; on screens under 520px it becomes a bottom sheet that
-  respects the safe area.
+  respects the safe area. That modal sizing applies to `dialog.sheet` only:
+  a `.sheet` on another element is placed by its page (a bottom dock, a
+  side panel).
 
 Knobs: `--sheet-pad`, `--sheet-gap`, `--sheet-width`, `--sheet-radius`,
-`--sheet-bg`.
+`--sheet-bg`, `--sheet-rim`, `--sheet-rim-w`, `--sheet-shadow`,
+`--sheet-blur`, `--sheet-fg`, `--sheet-border-w` (`0`) and
+`--sheet-border-style` (`none`): a real border in `--sheet-rim` that can
+leave sides out (`1px 0 0` is a top-only rim, for a sheet on the page's
+foot; set `--sheet-rim-w: 0` beside it), `--sheet-align-content`
+(`normal`). The gap applies to any sheet laid out as flex or grid, open or
+not.
 
 ## Design rules
 
-`init` writes these to `DESIGN.md` for people and agents to follow. Each
-bullet is tagged `{id · how it is checked}`:
+These are the base rules. They ship in the package as
+`@rickycourtes/designrail/rules/DESIGN.md`, and every project on designrail
+follows them as written. The `DESIGN.md` that `init` writes extends them:
+it starts `Extends @rickycourtes/designrail/rules/DESIGN.md` and appends the
+project's own rules under "Project rules". A project rule adds something
+the base doesn't say; one that reuses a base `{id}` fails `check`
+(`rules-override`). Each bullet is tagged `{id · how it is checked}`:
 
 - `check`: `designrail check` fails a change that breaks it.
 - `audit`: `designrail audit` reports it.
@@ -712,7 +775,8 @@ The rules came out of Popup's design system.
 - Focus glow for the keyboard only. `{motion.focus · eye}`
 - Motion uses the duration and easing tokens and stops under reduced motion. `{motion.tokens · eye}`
 
-Turn a checked rule off or down in the config's `rules`.
+A project can turn a rule up, never down: `rules` can raise a `warn` to
+`error`, and `check` and `audit` refuse a config that lowers one.
 
 ## Configuration
 
@@ -742,7 +806,8 @@ optional, and `schema.json` validates it.
     "unused": "warn",
     "tracked-caps": "warn",
     "contract": "warn",
-    "part-restyle": "warn"
+    "part-restyle": "warn",
+    "rules-override": "error"
   },
   "duplicates": { "minDeclarations": 3 },
   "maxFileBytes": 1500000
@@ -764,9 +829,17 @@ optional, and `schema.json` validates it.
 | `semanticOnly` | Report primitives read outside token files, and keep `fix` from writing them there. |
 | `allowPrimitives` | Primitive prefixes allowed anywhere. |
 | `runtimeTokens` | Custom properties set from JS, as names or prefixes, so they count as defined. Calls like `setProperty('--x', …)` are found on their own. |
-| `rules` | `error`, `warn` or `off` per check rule. |
+| `rules` | `error`, `warn` or `off` per check rule. A level may only rise above its default (`warn` → `error`). |
 | `duplicates.minDeclarations` | How many declarations rule blocks must share to count as identical or near duplicates (default 3, at least 2). At 2, state rules (`:hover`, `:focus`…) still need 3. |
 | `maxFileBytes` | Larger files are skipped. |
+
+The foundation's rules are the floor. `check` and `audit` exit 2, naming
+each key, when the config loosens one:
+
+- a `rules` level below its default (`"unused": "off"`, `"hardcoded": "warn"`),
+- `semanticOnly: false`,
+- an `allowPrimitives` entry outside the default three,
+- `duplicates.minDeclarations` above 3.
 
 To exempt a single declaration, put `/* designrail-ignore */` (or
 `/* measured */`) inside its value, before the `;`, for example
@@ -779,7 +852,7 @@ scale and duplicate counts, and `fix` leaves it alone.
 | --- | --- |
 | `.css`, `.scss`, `.less`, `.pcss` | Rules, native/SCSS/Less nesting with `&`, `@media`/`@container`/`@supports`/`@layer`. `@keyframes` and `@font-face` contents are not counted as usage. |
 | `.html`, `.vue`, `.svelte`, `.astro` | `<style>` blocks (`lang="scss"` too), `style=""` attributes, `<script>` contents, and the markup. |
-| `.js`, `.jsx`, `.ts`, `.tsx`, `.mjs`, `.cjs` | `css`` `, `styled.x`` `, `styled(X)`` `, `createGlobalStyle`, `keyframes`; `style={{…}}`, `sx={{…}}`, `Object.assign(el.style, {…})` and `el.style.prop = '…'` (known CSS properties only, so config objects stay out); JSX markup; `var(--x)` reads and `setProperty('--x')` writes. |
+| `.js`, `.jsx`, `.ts`, `.tsx`, `.mjs`, `.cjs` | `css`` `, `styled.x`` `, `styled(X)`` `, `createGlobalStyle`, `keyframes`; `style={{…}}`, `sx={{…}}`, `Object.assign(el.style, {…})` and `el.style.prop = '…'` (known CSS properties only, so config objects stay out); JSX markup; `var(--x)` reads, quoted names read by script (`getPropertyValue('--x')`, `tok('--x')`, which count as reads for `unused` and are never `unresolved`), and `setProperty('--x')` writes. |
 | Class strings anywhere | Tailwind arbitrary values: `p-[13px]`, `bg-[#fafafa]`, `rounded-[10px]`, `text-[15px]`/`text-[#333]`, `shadow-[…]`, `z-[…]` and the rest. |
 
 Values are recognised in every notation:
@@ -816,7 +889,9 @@ baseline in git; there is no baseline file to maintain.
 
 `designrail init --agents` adds this to `CLAUDE.md` or `AGENTS.md`:
 
-> Before touching UI, read `DESIGN.md`. Build from the parts in `ui/` and the
+> Before touching UI, read both rule files: designrail's base rules
+> (`node_modules/@rickycourtes/designrail/rules/DESIGN.md`) and this
+> project's `DESIGN.md`, which extends them. Build from the parts in `ui/` and the
 > tokens in the token files, on top of the designrail foundation
 > (`@rickycourtes/designrail/foundation.css`). Restyle a foundation part with its knobs on a
 > variant, never by editing it; never type a colour, spacing, radius or font

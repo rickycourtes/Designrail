@@ -1,0 +1,5 @@
+{
+  "foundation": "0.3.0",
+  "tokens": ["tokens/semantic.css"],
+  "parts": "ui"
+}

@@ -3,7 +3,11 @@
    .card > .inset  a box inside: its corner is concentric (outer radius − padding)
    .card-head      a title and its line, tighter than the gap to the body
    A box is only as big as what it holds: it never stretches to a column.
-   Knobs: --card-pad --card-gap --card-radius --card-bg --card-shadow --card-rim */
+   Knobs: --card-pad --card-gap --card-radius --card-bg --card-shadow --card-rim
+   --card-blur (a backdrop-filter, none) --card-fg (inherit)
+   --card-align (align-items, normal) --card-align-content (normal: a card
+   set to display: grid packs its rows at the top with start)
+   --card-type (the whole font shorthand; initial, so the font inherits) */
 
 @layer designrail.parts {
   .card {
@@ -13,14 +17,25 @@
     --card-bg: var(--surface-raised);
     --card-shadow: var(--shadow-raised);
     --card-rim: transparent;
+    --card-blur: none;
+    --card-fg: inherit;
+    --card-align: normal;
+    --card-align-content: normal;
+    --card-type: initial;
     display: flex;
     flex-direction: column;
     gap: var(--card-gap);
+    align-items: var(--card-align);
+    align-content: var(--card-align-content);
     padding: var(--card-pad);
     border: 1px solid var(--card-rim);
     border-radius: var(--card-radius);
     background: var(--card-bg);
     box-shadow: var(--card-shadow);
+    color: var(--card-fg);
+    font: var(--card-type);
+    -webkit-backdrop-filter: var(--card-blur);
+    backdrop-filter: var(--card-blur);
     align-self: start;
   }
   .card.flat { --card-shadow: none; --card-rim: var(--border); }

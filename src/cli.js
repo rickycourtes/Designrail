@@ -102,6 +102,13 @@ export async function main(argv) {
     return;
   }
 
+  if ((cmd === 'check' && !flags['--install-hook']) || cmd === 'audit') {
+    const { loadConfig, loosenedError } = await import('./project.js');
+    let msg;
+    try { msg = loosenedError(loadConfig(root)); } catch (e) { fail(e.message); }
+    if (msg) fail(msg);
+  }
+
   const model = await load();
 
   if (cmd === 'scan') {

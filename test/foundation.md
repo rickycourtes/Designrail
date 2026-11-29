@@ -85,3 +85,52 @@ and give the project `designrail.config.json` `{ "foundation": "0.2.0" }`,
 `applyUpgrade(dir, plan)`, `src/app.css` reads `var(--fill-base)` with
 `.tag.big` on the following line, and `src/page.html` is exactly
 `<span class="tag accent">New</span>`.
+
+## the 0.3.0 knobs restyle a part without a part-restyle hit
+
+This test reads `fixtures/foundation` directly (its config names the
+foundation, so no temporary project or symlink is needed).
+`node bin/designrail.js check fixtures/foundation --no-cache --json` exits 0
+with no hits at all. `ui/variants.css` sets every knob 0.3.0 added on a variant:
+`--btn-pad-x`, `--btn-pad-y`, `--btn-font`, `--btn-lift`, `--btn-press`,
+`--btn-blur`, `--btn-text-wrap`, `--btn-align`, `--btn-text-align`, `--btn-disabled`,
+`--btn-busy-size`, `--btn-busy-w`, `--btn-busy-ring`, `--btn-shadow`, `--btn-hit`, `--btn-hit-area`, `--input-pad-y`, `--input-pad-x`,
+`--input-pad-end`, `--input-bg-hover`, `--input-bg-focus`, `--input-shadow`,
+`--input-font`, `--input-rim-style`, `--input-align`, `--input-gap`, `--check-gap`, `--check-pad-y`, `--check-fg`, `--check-font`, `--check-line`,
+`--card-blur`, `--card-fg`, `--card-align`, `--card-align-content`, `--card-type`, `--pill-pad-y`, `--pill-pad-x`, `--pill-radius`,
+`--pill-font`, `--pill-blur`, `--pill-text-shadow`, the six `--count-*` knobs, `--menu-gap`, `--menu-rim`, `--menu-fg`, `--menu-origin`, the
+eight `--toast-*` knobs added (`--toast-type` among them) and the eight `--sheet-*` knobs added. Every one
+of them is declared with a default in its part under `kit/parts/` and named
+in that part's header comment, in the README's "The kit" section and in the
+`0.3.0` entry of `kit/changes.json`.
+
+## the kit keeps today's look by default
+
+In `kit/`:
+
+- `tokens.css` defines `--focus-ring: 2px solid var(--focus)` and
+  `--focus-glow: none`, `src/contract.js` lists both with those `derive`
+  values, and `parts/base.css` draws `:focus-visible` from them.
+- `.btn` sets `appearance: none` and uses `min-height` (no `height`), its disabled rule sets
+  `cursor: default` and no `pointer-events: none`, and `aria-busy='true'`
+  draws a ring whose `content` is `var(--btn-busy-ring)` (default `''`).
+  `justify-content` reads `--btn-align` and `text-align` reads
+  `--btn-text-align`, both defaulting to `center`. `.btn.small::after`'s
+  `content` is `var(--btn-hit-area)` (default `''`) and its inset is derived
+  from `--btn-hit` (default `var(--control-h)`).
+- `.toast` sets `font: var(--toast-type)` (default `initial`) before
+  `font-size: var(--toast-font)`; `.pill` sets `border: 0`.
+- `.input`'s border style is `var(--input-rim-style)` (default `solid`).
+- `.menu` sets `border: 0`, `color: var(--menu-fg)` (default `inherit`) and
+  `transform-origin: var(--menu-origin)` (default `top left`; `.menu.end`
+  sets `--menu-origin: top right`).
+- `.sheet` has no `border: 0`: its border reads `--sheet-border-w` (default
+  `0`), `--sheet-border-style` (default `none`) and `--sheet-rim`. Its
+  `gap` (`var(--sheet-gap)`) sits on `.sheet` itself, not only `.sheet[open]`.
+- `.card` sets `font: var(--card-type)` (default `initial`).
+- `.is-hover`, `.is-active` and `.is-focus` appear beside `:hover`,
+  `:active` and `:focus-visible` in button, field and dropdown.
+- In `parts/sheet.css` the `width`, `max-height` and the under-520px block
+  select `dialog.sheet`, never a bare `.sheet`.
+- `.toast:has(> .btn:last-child)` sets `--toast-pad-end` rather than a
+  padding.

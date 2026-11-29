@@ -7,7 +7,18 @@
    </dialog>
    el.showModal() opens it. Nothing sits under the close button: the title
    row stops a gap short of it.
-   Knobs: --sheet-pad --sheet-width --sheet-radius --sheet-bg --sheet-gap */
+   Knobs: --sheet-pad --sheet-width --sheet-radius --sheet-bg --sheet-gap
+   --sheet-rim (an inside rim, transparent) --sheet-rim-w (1px)
+   --sheet-shadow (--shadow-overlay) --sheet-blur (a backdrop-filter, none)
+   --sheet-fg (--text) --sheet-border-w (0) --sheet-border-style (none): a
+   real border in --sheet-rim that can leave sides out (1px 0 0 is a
+   top-only rim, for a sheet standing on the page's foot); set --sheet-rim-w
+   to 0 with it so the ring doesn't draw too. --sheet-align-content (normal:
+   a sheet set to display: grid packs its rows at the top with start). The
+   gap applies on any sheet laid out as flex or grid, open or not.
+   Only dialog.sheet is sized and placed as a modal (width, max-height,
+   margin, the phone's bottom edge). A .sheet that is not a <dialog> is
+   placed by its page: a bottom dock, a side panel. */
 
 @layer designrail.parts {
   .sheet {
@@ -16,25 +27,41 @@
     --sheet-width: 420px;
     --sheet-radius: var(--radius-card);
     --sheet-bg: var(--surface-raised);
+    --sheet-rim: transparent;
+    --sheet-rim-w: 1px;
+    --sheet-shadow: var(--shadow-overlay);
+    --sheet-blur: none;
+    --sheet-fg: var(--text);
+    --sheet-border-w: 0;
+    --sheet-border-style: none;
+    --sheet-align-content: normal;
     box-sizing: border-box;
-    width: min(var(--sheet-width), calc(100vw - 2 * var(--space-16)));
-    max-height: calc(100dvh - 2 * var(--space-16));
     padding: var(--sheet-pad);
-    border: 0;
+    border-width: var(--sheet-border-w);
+    border-style: var(--sheet-border-style);
+    border-color: var(--sheet-rim);
     border-radius: var(--sheet-radius);
     background: var(--sheet-bg);
-    color: var(--text);
-    box-shadow: var(--shadow-overlay);
+    color: var(--sheet-fg);
+    box-shadow: inset 0 0 0 var(--sheet-rim-w) var(--sheet-rim), var(--sheet-shadow);
+    -webkit-backdrop-filter: var(--sheet-blur);
+    backdrop-filter: var(--sheet-blur);
+    gap: var(--sheet-gap);
+    align-content: var(--sheet-align-content);
     overflow: auto;
   }
-  .sheet[open] { display: flex; flex-direction: column; gap: var(--sheet-gap); animation: dr-sheet-in var(--duration-base) var(--ease-out); }
+  dialog.sheet {
+    width: min(var(--sheet-width), calc(100vw - 2 * var(--space-16)));
+    max-height: calc(100dvh - 2 * var(--space-16));
+  }
+  .sheet[open] { display: flex; flex-direction: column; animation: dr-sheet-in var(--duration-base) var(--ease-out); }
   .sheet::backdrop { background: var(--surface-scrim); animation: dr-scrim-in var(--duration-base) var(--ease-out); }
   .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-12); margin: calc(var(--space-8) * -1) calc(var(--space-12) * -1) 0 0; }
   .sheet-head > h2 { margin: 0; font: var(--weight-strong) var(--font-size-title) / 1.25 var(--font-display); }
 
   @media (max-width: 520px) {
-    .sheet { width: 100vw; max-width: none; margin: auto 0 0; border-end-start-radius: 0; border-end-end-radius: 0; padding-bottom: max(var(--sheet-pad), env(safe-area-inset-bottom)); }
-    .sheet[open] { animation-name: dr-sheet-up; }
+    dialog.sheet { width: 100vw; max-width: none; margin: auto 0 0; border-end-start-radius: 0; border-end-end-radius: 0; padding-bottom: max(var(--sheet-pad), env(safe-area-inset-bottom)); }
+    dialog.sheet[open] { animation-name: dr-sheet-up; }
   }
 
   @keyframes dr-sheet-in { from { opacity: 0; transform: translateY(8px) scale(0.98); } }

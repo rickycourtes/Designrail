@@ -93,3 +93,27 @@ var(--text)`, and `.switch-chip` copies `.chip`'s three declarations.
 - With `model.cfg.duplicates` set to `{ minDeclarations: 2 }` before calling
   `audit`, the groups are both of those pairs; with `{ minDeclarations: 4 }`
   there are none.
+
+## false hits on a real app
+
+### quoted reads, semantic literals and interaction properties pass
+
+`hits(model)` from `src/check.js` on `fixtures/falsehits` (a primitives
+file and a semantic file, built on the foundation) has exactly one `unused`
+hit, for `--orphan`, exactly one `part-restyle` hit, for
+`.segment:has(> .count) .btn` (its subject is `.btn`), and none of these:
+
+- `unused` for `--hud-glow` or `--fade-line-top`: `src/hud.js` reads them
+  as quoted names (`getPropertyValue('--hud-glow')`, `tok("--fade-line-top")`).
+- `primitive-direct` for `--safe-t`: it is a literal in
+  `tokens/semantic.css` that `--bar-top` composes, and with a primitives
+  file only that file's literals are primitives.
+- `part-restyle` for `.toolbar .btn`, whose declarations are all
+  interaction properties (`cursor`, `user-select`, `touch-action`,
+  `-webkit-tap-highlight-color`, `will-change`, `overflow`,
+  `overscroll-behavior`, `scroll-snap-align`, `-webkit-touch-callout`).
+- `part-restyle` for `.segment:has(> .btn.glass)` or `.tray:not(.card)`:
+  a part class inside `:has()` or `:not()` is a condition, not the subject.
+- `unresolved` anywhere.
+- `contract`: `tokens/semantic.css` sets `--font-ui`, the one core token
+  the fixture would otherwise leave at the foundation's default.

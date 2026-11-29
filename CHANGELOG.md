@@ -3,6 +3,76 @@
 Every foundation release also has an entry in `kit/changes.json`, which
 `designrail upgrade` reads to move a project forward.
 
+## 0.3.0
+
+A minor release: a config that turns a rule down now stops `check` and
+`audit`, which a patch must not do.
+
+**Rules extend, never override**
+- The base design rules ship in the package and are exported as
+  `@rickycourtes/designrail/rules/DESIGN.md`. `init` writes a project
+  `DESIGN.md` that starts `Extends @rickycourtes/designrail/rules/DESIGN.md`
+  with an empty "Project rules" section, and the `--agents` note says to read
+  both.
+- New `check` rule `rules-override` (error): a bullet in the project's
+  `DESIGN.md` tagged with a base `{id}`. A project written by an earlier
+  `init` holds a copy of the base: run `designrail init --force` or delete
+  the copied bullets.
+- `check` and `audit` exit 2 on a config that loosens a foundation rule: a
+  `rules` level below its default, `semanticOnly: false`, an
+  `allowPrimitives` entry outside the default, or
+  `duplicates.minDeclarations` above 3. Raising a level stays allowed.
+
+**False hits found on a real app**
+- A quoted name read by script (`getPropertyValue('--x')`, `tok('--x')`)
+  counts as a read, so the token is not `unused`.
+- With a token file named for primitives, only its literals (and the
+  foundation's) are primitives: a literal in the semantic file that other
+  tokens compose is API, not `primitive-direct`.
+- `part-restyle` lets interaction properties through: `cursor`,
+  `user-select`, `touch-action`, `-webkit-tap-highlight-color`,
+  `-webkit-touch-callout`, `will-change`, `overflow`,
+  `overscroll-behavior` and `scroll-*`.
+- `part-restyle` reads only the selector's subject: a part class inside
+  `:has()` or `:not()` is a condition, so `.segment:has(> .btn.glass)` no
+  longer counts as restyling `.btn`.
+
+**Foundation: new knobs, same look**
+- Tokens `--focus-ring` (`2px solid var(--focus)`) and `--focus-glow`
+  (`none`) draw `:focus-visible`. Every part honours `.is-hover`,
+  `.is-active` and `.is-focus`, so a specimen can pin a state.
+- button: `--btn-pad-x`, `--btn-pad-y`, `--btn-font`, `--btn-lift`,
+  `--btn-press`, `--btn-blur`, `--btn-text-wrap`, `--btn-align`
+  (justify-content), `--btn-text-align`, `--btn-disabled`, an `aria-busy`
+  ring (`--btn-busy-size`, `--btn-busy-w`, `--btn-busy-ring: none` turns it
+  off), `--btn-shadow`; `.btn.small`'s hit area: `--btn-hit`, `--btn-hit-area: none` turns it
+  off.
+  `.btn` sets `appearance: none`, so a `<button>` keeps no browser style.
+  The height is a `min-height`, and a disabled button keeps
+  `pointer-events`, so `aria-disabled` still takes a click.
+- field: `--input-pad-y`, `--input-pad-x`, `--input-pad-end`,
+  `--input-bg-hover`, `--input-bg-focus` (on `:focus-within`),
+  `--input-shadow`, `--input-font`, `--input-rim-style`, `--input-align`,
+  `--input-gap`; `.field` resets a fieldset and its
+  column can shrink; `.check`: `--check-gap`, `--check-pad-y`,
+  `--check-fg`, `--check-font`, `--check-line`.
+- card: `--card-blur`, `--card-fg`, `--card-align`, `--card-align-content`,
+  `--card-type` (the whole font shorthand). pill: `--pill-pad-y`, `--pill-pad-x`,
+  `--pill-radius`, `--pill-font`, `--pill-blur`, `--pill-text-shadow`,
+  centred content, no browser border on a
+  `button.pill`; `.count`: `--count-bg`,
+  `--count-fg`, `--count-font`, `--count-pad-x`, `--count-h`,
+  `--count-radius`.
+- dropdown: `--menu-gap`, `--menu-rim`, `--menu-fg`, `--menu-origin`; a
+  `[popover]` menu draws no browser rim. toast: `--toast-pad-y`,
+  `--toast-pad-start`, `--toast-pad-end`, `--toast-rim`, `--toast-shadow`,
+  `--toast-gap`, `--toast-font`, `--toast-type` (the whole font shorthand).
+  sheet: `--sheet-rim`, `--sheet-rim-w`,
+  `--sheet-shadow`, `--sheet-blur`, `--sheet-fg`, `--sheet-border-w` and
+  `--sheet-border-style` (a real border that can be top-only),
+  `--sheet-align-content`; the sheet's gap no longer waits for `[open]`; modal sizing applies to
+  `dialog.sheet` only, so a docked `.sheet` is placed by its page.
+
 ## 0.2.2
 
 No foundation changes. Five gaps found by auditing a real project:

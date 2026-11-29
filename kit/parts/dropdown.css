@@ -7,7 +7,11 @@
    </div>
    dropdown.js wires opening, arrow keys, Escape and outside clicks.
    The menu's corner is concentric with its rows: radius − padding.
-   Knobs: --menu-pad --menu-radius --menu-bg --menu-shadow --menu-min-w --menu-item-h */
+   Knobs: --menu-pad --menu-radius --menu-bg --menu-shadow --menu-min-w --menu-item-h
+   --menu-gap (between rows, 0) --menu-rim (an inside rim that takes no
+   room, transparent) --menu-fg (the text colour, inherit) --menu-origin
+   (where it grows from, top left; .end: top right).
+   A .menu that is a [popover] draws no browser rim: its rim is --menu-rim. */
 
 @layer designrail.parts {
   .dropdown { position: relative; display: inline-block; }
@@ -18,21 +22,28 @@
     --menu-shadow: var(--shadow-overlay);
     --menu-min-w: 220px;
     --menu-item-h: 40px;
+    --menu-gap: 0px;
+    --menu-rim: transparent;
+    --menu-fg: inherit;
+    --menu-origin: top left;
     position: absolute;
     z-index: 50;
     top: calc(100% + var(--space-6));
     left: 0;
     display: grid;
+    gap: var(--menu-gap);
     min-width: var(--menu-min-w);
     padding: var(--menu-pad);
     border-radius: var(--menu-radius);
+    border: 0;
     background: var(--menu-bg);
-    box-shadow: var(--menu-shadow);
-    transform-origin: top left;
+    color: var(--menu-fg);
+    box-shadow: inset 0 0 0 1px var(--menu-rim), var(--menu-shadow);
+    transform-origin: var(--menu-origin);
     animation: dr-menu-in var(--duration-fast) var(--ease-out);
   }
   .menu[hidden] { display: none; }
-  .menu.end { left: auto; right: 0; transform-origin: top right; }
+  .menu.end { --menu-origin: top right; left: auto; right: 0; }
   .menu-item {
     display: flex;
     align-items: center;
@@ -47,7 +58,7 @@
     text-align: start;
     cursor: pointer;
   }
-  .menu-item:hover, .menu-item:focus-visible { background: var(--fill); outline: none; }
+  .menu-item:hover, .menu-item.is-hover, .menu-item:focus-visible, .menu-item.is-focus { background: var(--fill); outline: none; }
   .menu-item[aria-checked='true'] { color: var(--accent); }
   .menu-sep { height: 1px; margin: var(--space-4) 0; background: var(--border); }
 

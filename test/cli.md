@@ -19,6 +19,24 @@ near-duplicate rule blocks.
 `node bin/designrail.js check fixtures/messy --no-cache` exits with code 1 and
 reports `hardcoded` hits.
 
+### fails a project rule that reuses a base rule id
+
+`node bin/designrail.js check fixtures/rules/override --no-cache --json`
+exits 1 with a `rules-override` error at `DESIGN.md` naming
+`tokens.used`, an id from `rules/DESIGN.md`. The same command on
+`fixtures/rules/clean`, whose only project rule is `app.glow`, exits 0
+with no `rules-override` hit.
+
+### refuses a config that loosens a foundation rule
+
+`node bin/designrail.js check fixtures/loosened/one --no-cache` exits 2 and
+prints one error line containing
+`designrail.config.json: rules.unused "off" loosens a foundation rule`, and
+`audit` on the same directory does the same. On `fixtures/loosened`, the
+line names `rules.unused`, `rules.hardcoded`, `semanticOnly`, the
+`--gray-` entry in `allowPrimitives` and `duplicates.minDeclarations`, but
+not `rules.tracked-caps` (raised from warn to error, which is allowed).
+
 ## flags
 
 ### rejects an unknown flag

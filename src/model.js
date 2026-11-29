@@ -44,9 +44,9 @@ export function buildModel(project) {
     // A var() in a plain JS file may be a string in a test or a tool: it
     // counts as a read (unused) but never fails unresolved or primitive-direct.
     const js = JS_EXT.test(f.path);
-    for (const [name, line, fallback] of f.uses) {
+    for (const [name, line, fallback, quoted] of f.uses) {
       if (!uses.has(name)) uses.set(name, []);
-      uses.get(name).push({ file: f.path, line, inTokens, js, fallback: Boolean(fallback) });
+      uses.get(name).push({ file: f.path, line, inTokens, js: js || Boolean(quoted), fallback: Boolean(fallback) });
     }
     for (const r of f.rules) {
       if (r.sel === '@font-face') continue;
