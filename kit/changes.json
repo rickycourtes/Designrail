@@ -247,5 +247,18 @@
       "tokens": [],
       "parts": []
     }
+  },
+  {
+    "version": "0.3.7",
+    "notes": "audit --html shows what it counted and keeps empty sections to one line. No changes to the foundation.",
+    "renamed": {},
+    "added": {
+      "tokens": [],
+      "parts": []
+    },
+    "removed": {
+      "tokens": [],
+      "parts": []
+    }
   }
 ]

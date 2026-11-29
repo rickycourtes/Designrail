@@ -3,6 +3,15 @@
 Every foundation release also has an entry in `kit/changes.json`, which
 `designrail upgrade` reads to move a project forward.
 
+## 0.3.7
+
+- `audit --html` ends the Health card with what the design values are made
+  of and how many were not counted, as the terminal report does.
+- Empty sections in the HTML report are one line (`Colours · none
+  hard-coded`, `Repeated markup · none`).
+- The publish workflow uses `actions/checkout` and `actions/setup-node` v7
+  (Node 24). No changes to the foundation.
+
 ## 0.3.6
 
 - `audit` lists up to three worst offenders under each health line that is
