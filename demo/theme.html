@@ -10,7 +10,14 @@
 <style>
   html, body { height: 100%; margin: 0; }
   body { background: linear-gradient(135deg, #e3e4ff 0%, #d9d3f6 55%, #e8dcf7 100%); }
-  .stage { display: grid; grid-template-columns: 1fr 1fr; gap: 23px; padding: 18px 23px 23px; height: 100%; box-sizing: border-box; }
+  body { display: grid; place-items: center; }
+  /* The screenshot frame: 840×525, centred in a bigger window. */
+  .stage { display: grid; grid-template-columns: 1fr 1fr; gap: 23px; padding: 18px 23px 23px; width: min(100%, 840px); height: min(100%, 525px); box-sizing: border-box; }
+  @media (max-width: 640px) {
+    body { height: auto; }
+    .stage { grid-template-columns: 1fr; height: auto; padding: 16px; }
+    .stage iframe { height: 470px; }
+  }
   .col { display: grid; grid-template-rows: auto 1fr; gap: 12px; min-height: 0; }
   .tag { font: 600 14px/1 ui-monospace, 'SF Mono', Menlo, Consolas, monospace; color: #3a3550; }
   iframe { width: 100%; height: 100%; border: 1px solid rgb(255 255 255 / 0.7); border-radius: 18px; box-shadow: 0 8px 30px rgb(60 40 120 / 0.12); display: block; }
