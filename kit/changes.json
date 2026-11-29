@@ -221,5 +221,18 @@
       "tokens": [],
       "parts": []
     }
+  },
+  {
+    "version": "0.3.5",
+    "notes": "audit reports each health line as problems out of a total and says what it counted. .input.is-focus now gets the focus ring, as :focus-visible does.",
+    "renamed": {},
+    "added": {
+      "tokens": [],
+      "parts": []
+    },
+    "removed": {
+      "tokens": [],
+      "parts": []
+    }
   }
 ]

@@ -3,6 +3,18 @@
 Every foundation release also has an entry in `kit/changes.json`, which
 `designrail upgrade` reads to move a project forward.
 
+## 0.3.5
+
+- `audit`'s health lines all read as problems out of a total, so 0 always
+  means fine: `7 of 119 design values hard-coded`, `5 of 21 rules
+  duplicated`. Colour counts say they are hard-coded colours.
+- Under the bars, a line breaks the design values down by kind
+  (`84 color + 35 space`) and says how many were not counted because they
+  carry no design value (`0`, `auto`, `inherit`, `none`).
+- Empty report sections are one line (`Colours · none hard-coded`).
+- Foundation: `.input.is-focus` now gets the focus ring, as
+  `:focus-visible` does.
+
 ## 0.3.4
 
 - `audit`'s tokens score counts a declaration only when its value carries a
