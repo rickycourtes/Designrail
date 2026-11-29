@@ -1,3 +1,5 @@
+<img src="assets/icon.svg" width="96" height="96" alt="designrail icon">
+
 # designrail
 
 The design foundation for any web project. Every project installs it and
