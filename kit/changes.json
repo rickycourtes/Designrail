@@ -19,5 +19,12 @@
     "renamed": {},
     "added": { "tokens": [], "parts": [], "classes": [] },
     "removed": { "tokens": [], "parts": [] }
+  },
+  {
+    "version": "0.2.2",
+    "notes": "No foundation changes. Audit and fix: exemption comments work, part families by file, a specimens config key, vendor-prefixed rules and blocks under duplicates.minDeclarations (3) are not duplicates, and fix never writes a primitive or a token from another scale.",
+    "renamed": {},
+    "added": { "tokens": [], "parts": [], "classes": [] },
+    "removed": { "tokens": [], "parts": [] }
   }
 ]
