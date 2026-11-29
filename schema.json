@@ -86,6 +86,7 @@
         "tracked-caps": {},
         "contract": {},
         "part-restyle": {},
+        "redundant": {},
         "rules-override": {}
       }
     },

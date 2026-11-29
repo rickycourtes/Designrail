@@ -48,6 +48,9 @@ and `check` and `audit` refuse a config that lowers one.
   {tokens.core · check: contract}
 - **No copy-pasted rule blocks.** Two selectors with the same declarations
   are one class. {parts.no-duplicates · check: duplicate-block}
+- **Don't restate the foundation.** A declaration that sets what the
+  foundation already gives the same selector does nothing; delete it, so the
+  foundation's next value reaches you. {parts.no-repeats · check: redundant}
 - **A button is a choice, not a word on a surface.** It has a shape (fill,
   rim or tint) and a label that names its result. `.btn.quiet` is the third
   choice, beside a default or primary, never alone. {parts.buttons · eye}

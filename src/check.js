@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { buildModel, slotOf } from './model.js';
+import { buildModel, slotOf, pickDef } from './model.js';
 import { analyze, ALL_EXT } from './sources.js';
 import { duplicateBlocks } from './audit.js';
 import { tokenIndex, primitivesOf } from './tokens.js';
@@ -12,6 +12,7 @@ import { matcher } from './fix.js';
 import { CONTRACT } from './contract.js';
 import { PARTS } from './kit.js';
 import { splitTop } from './css.js';
+import { normValue } from './values.js';
 
 // The tokens that make a project look like itself; the rest derive from them.
 const CORE = ['--surface', '--text', '--accent', '--text-on-accent', '--font-ui'];
@@ -42,6 +43,31 @@ export function foundationClasses(foundation) {
     for (const r of f.rules) for (const part of splitTop(r.sel ?? '')) {
       const c = /\.([\w-]+)/.exec(part.split(/[\s>+~]+/)[0] ?? '')?.[1];
       if (c && !HELPERS.has(c)) out.add(c);
+    }
+  }
+  return out;
+}
+
+// The foundation's declarations by selector (one compound or complex selector,
+// spacing folded; `:where(a, b)` alone counts as a and b) and context (its
+// @media/@supports, @layer dropped: the foundation is layered, the project
+// usually isn't).
+const ctxOf = (media) => (media ?? '').split(' and @').map((m) => m.replace(/^@?/, '@')).filter((m) => m !== '@' && !/^@layer\b/.test(m)).join(' and ');
+const normSel = (s) => s.trim().replace(/\s+/g, ' ').replace(/\s*([>+~])\s*/g, '$1');
+export function foundationDecls(foundation) {
+  const out = new Map();
+  for (const f of foundation.files) {
+    if (/tokens\.css$/.test(f.path)) continue;
+    for (const r of f.rules) {
+      if (!r.sel) continue;
+      for (const part of splitTop(r.sel)) {
+        const w = /^:where\((.*)\)$/.exec(part.trim());
+        for (const sel of w ? splitTop(w[1]) : [part]) {
+          const key = `${ctxOf(r.media)}|${normSel(sel)}`;
+          if (!out.has(key)) out.set(key, new Map());
+          for (const d of r.decls) out.get(key).set(d.prop, { value: d.value, file: f.path, line: d.line });
+        }
+      }
     }
   }
   return out;
@@ -127,6 +153,53 @@ export function hits(model) {
           if (!hitPart) continue;
           hit('part-restyle', f.path, r.line, `${part.trim()} restyles .${hitPart} (${looks.map((d) => d.prop).slice(0, 3).join(', ')}); set its knobs (--${hitPart.split('-')[0]}-…) on a variant instead, so foundation updates still reach it`, `${part.trim()}|${looks.map((d) => d.prop).join(',')}`);
           break;
+        }
+      }
+    }
+  }
+  if (on('redundant') && model.foundation) {
+    // A declaration that sets what the foundation already gives the same
+    // selector, value for value once var()s are resolved: delete it.
+    const base = foundationDecls(model.foundation);
+    const own = new Set((model.cfg.ejected ?? []).flatMap((p) => PARTS[p] ?? []).map((f) => `${model.cfg.parts}/${f}`));
+    // A var() resolves as the element sees it: a knob the same rule sets
+    // first (a part's local --card-rim), then the project's own :root (a
+    // theme kept outside token files still themes), then the model's pick.
+    const rootDef = (n) => (model.defs.get(n) ?? []).find((x) => !x.external && !x.media && /^(:root|html)$/.test(x.sel ?? ''));
+    const lookup = (n, local, seen) => {
+      if (seen.has(n)) return null;
+      seen.add(n);
+      const v = local?.get(n)?.value ?? rootDef(n)?.value ?? pickDef(model.defs.get(n))?.value;
+      return v == null ? null : flat(v, local, seen);
+    };
+    const px = (v) => v.replace(/(\d*\.?\d+)rem\b/g, (_, n) => `${+(n * 16).toFixed(3)}px`);
+    const flat = (v, local = null, seen = new Set()) => px(normValue(v.replace(/var\(\s*(--[\w-]+)\s*(?:,[^)]*)?\)/g, (all, n) => lookup(n, local, new Set(seen)) ?? all)));
+    const same = (a, b, local) => normValue(a) === normValue(b) || flat(a) === flat(b, local);
+    for (const f of model.files) {
+      if (model.tokenFiles.has(f.path) || own.has(f.path)) continue;
+      for (const r of f.rules) {
+        if (!['css', 'style'].includes(r.origin) || !r.sel || !r.decls.length) continue;
+        const parts = splitTop(r.sel);
+        const ctx = ctxOf(r.media);
+        // A selector list counts only where every selector in it gets the same value.
+        const repeats = r.decls.map((d) => {
+          if (d.ignored) return null;
+          let where = null;
+          for (const part of parts) {
+            const local = base.get(`${ctx}|${normSel(part)}`);
+            const b = local?.get(d.prop);
+            if (!b || !same(d.value, b.value, local)) return null;
+            where ??= b;
+          }
+          return where && { d, where };
+        });
+        const found = repeats.filter(Boolean);
+        if (!found.length) continue;
+        const at = `${found[0].where.file.replace(/^designrail:/, '')}:${found[0].where.line}`;
+        if (found.length === r.decls.length) {
+          hit('redundant', f.path, r.line, `${r.sel} repeats the foundation (${at}) in every declaration; delete the rule`, `${r.sel}|*`);
+        } else for (const { d, where } of found) {
+          hit('redundant', f.path, d.line, `${r.sel} { ${d.prop} } repeats the foundation (${where.file.replace(/^designrail:/, '')}:${where.line}); delete the declaration`, `${r.sel}|${d.prop}`);
         }
       }
     }

@@ -34,7 +34,7 @@ export const DEFAULT_CONFIG = {
   allowPrimitives: ['--space-', '--radius-', '--font-size-'],
   // Custom properties set from JS at runtime (resolve without a CSS definition).
   runtimeTokens: [],
-  rules: { hardcoded: 'error', unresolved: 'error', 'primitive-direct': 'warn', 'duplicate-block': 'error', unused: 'warn', 'tracked-caps': 'warn', contract: 'warn', 'part-restyle': 'warn', 'rules-override': 'error' },
+  rules: { hardcoded: 'error', unresolved: 'error', 'primitive-direct': 'warn', 'duplicate-block': 'error', unused: 'warn', 'tracked-caps': 'warn', contract: 'warn', 'part-restyle': 'warn', redundant: 'warn', 'rules-override': 'error' },
   maxFileBytes: 1_500_000,
   // Rule blocks count as duplicates only when they share this many declarations.
   duplicates: { minDeclarations: 3 },

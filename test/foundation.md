@@ -134,3 +134,22 @@ In `kit/`:
   select `dialog.sheet`, never a bare `.sheet`.
 - `.toast:has(> .btn:last-child)` sets `--toast-pad-end` rather than a
   padding.
+
+## redundant flags what the foundation already gives the same selector
+
+With the theme and `src/app.css` containing:
+
+```css
+* { box-sizing: border-box; }
+.muted { color: var(--text-muted); }
+.actions { display: flex; gap: 0.5rem; margin-top: 24px; }
+.card { border: 1px solid var(--border); }
+.list .card { display: flex; }
+.btn { display: block; color: red; }
+```
+
+the `redundant` hits from `hits(model)`, taking each `msg` up to ` repeats`,
+are exactly `*`, `.muted`, `.actions { display }` and `.actions { gap }`:
+`.card`'s border differs from the part's own transparent rim, `.list .card`
+is a different selector, and `.btn` sets neither value the part does. The
+`*` and `.muted` messages end `delete the rule`.

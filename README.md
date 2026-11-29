@@ -338,6 +338,7 @@ The drift gate. It exits 1 if any rule set to `error` has a hit.
 | `tracked-caps` | `text-transform: uppercase` with letter-spacing. | warn |
 | `contract` | With the foundation installed: a core token (`--surface`, `--text`, `--accent`, `--text-on-accent`, `--font-ui`) the project never sets, so it shows the foundation's default. | warn |
 | `part-restyle` | With the foundation installed: a rule that restyles a foundation part where it is used (`.card { background: … }`) instead of setting its knobs on a variant. Layout properties (margin, grid placement, width, position, display…) and interaction properties (`cursor`, `user-select`, `touch-action`, `-webkit-tap-highlight-color`, `-webkit-touch-callout`, `will-change`, `overflow`, `overscroll-behavior`, `scroll-*`) are allowed. Ejected parts are exempt. | warn |
+| `redundant` | With the foundation installed: a declaration that sets what the foundation already gives the same selector, in the same `@media`, once `var()`s resolve (the part's own knobs first, then the project's `:root`) and `rem` folds to px (`* { box-sizing: border-box }`, `.actions { gap: 0.5rem }`). A whole rule that repeats it is named once. A selector list counts only where every selector matches; a different selector (`.x .card`) is never compared. | warn |
 | `rules-override` | A bullet in the project's `DESIGN.md` tagged with an `{id}` from the base rules (`@rickycourtes/designrail/rules/DESIGN.md`). A project rule adds to the base under its own id; it never restates or overrides one. | error |
 
 `check` and `audit` refuse a config that loosens a foundation rule: they
@@ -762,6 +763,8 @@ The rules came out of Popup's design system.
 - Build on the foundation; restyle a part with its knobs on a variant, never
   where it is used. `{parts.knobs · check: part-restyle}`
 - No copy-pasted rule blocks. `{parts.no-duplicates · check: duplicate-block}`
+- Don't restate the foundation: a declaration it already gives the same
+  selector goes. `{parts.no-repeats · check: redundant}`
 - A button is a choice with a shape and a label naming its result; quiet is
   the third choice. `{parts.buttons · eye}`
 - An icon button is a 1:1 circle with an `aria-label`. `{parts.icon-button · eye}`
@@ -811,6 +814,7 @@ optional, and `schema.json` validates it.
     "tracked-caps": "warn",
     "contract": "warn",
     "part-restyle": "warn",
+    "redundant": "warn",
     "rules-override": "error"
   },
   "duplicates": { "minDeclarations": 3 },
