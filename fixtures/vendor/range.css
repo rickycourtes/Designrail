@@ -1,0 +1,9 @@
+/* Vendor twins: one browser drops a selector list over the other's pseudo-element. */
+.range::-webkit-slider-thumb { width: 16px; height: 16px; border-radius: 50%; background: #ffffff; }
+.range::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: #ffffff; }
+.range::-webkit-slider-runnable-track { height: 4px; border-radius: 4px; background: #d4d4d8; border: 0; }
+.range::-moz-range-track { height: 4px; border-radius: 4px; background: #d4d4d8; }
+
+/* A real duplicate, still reported. */
+.chip { padding: 4px 8px; border-radius: 8px; background: #f4f4f5; }
+.tag { padding: 4px 8px; border-radius: 8px; background: #f4f4f5; }

@@ -29,7 +29,14 @@
     },
     "parts": {
       "type": "string",
-      "description": "Where `designrail add` copies kit parts."
+      "description": "Where the project's own parts live (each file is one part), and where `designrail eject` copies one."
+    },
+    "specimens": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Globs for specimen pages (parts side by side on purpose), left out of the repeated-markup and part-family checks."
     },
     "grid": {
       "type": "number",
@@ -80,6 +87,17 @@
         "contract": {},
         "part-restyle": {}
       }
+    },
+    "duplicates": {
+      "type": "object",
+      "properties": {
+        "minDeclarations": {
+          "type": "integer",
+          "minimum": 2,
+          "description": "Identical rule blocks count as duplicates at this many declarations or more, near-duplicates when they share this many (default 3)."
+        }
+      },
+      "additionalProperties": false
     },
     "maxFileBytes": {
       "type": "number"

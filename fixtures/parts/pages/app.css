@@ -1,0 +1,4 @@
+/* Outside the parts folder. .btn is the button part restyled here, not another
+   family; .cta is a button drawn a second way. */
+.checkout .btn { padding: 0 24px; border-radius: 12px; }
+.cta { background: #16a34a; color: #ffffff; padding: 0 20px; border-radius: 20px; }

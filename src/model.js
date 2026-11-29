@@ -56,7 +56,7 @@ export function buildModel(project) {
           defs.get(d.prop).push({ value: d.value, file: f.path, line: d.line, sel: r.sel, media: r.media, inTokens });
         }
         if (inTokens) continue;
-        if (/designrail-ignore|\bmeasured\b/.test(d.value)) continue;
+        if (d.ignored) continue;
         decls.push({ file: f.path, rule: r, d });
         const slot = designSlot(d.prop);
         const lits = literals(d.prop, d.value);
@@ -121,8 +121,8 @@ export function slotOf(lit) {
   return lit.cat;
 }
 
-// A rule's declarations as one comparable set (custom props and inline sources left out).
+// A rule's declarations as one comparable set (custom props and exempted ones left out).
 export function declSet(rule, colorMap = null) {
   const norm = (v) => { const n = normValue(v); return colorMap ? n.replace(/#[0-9a-f]{6,8}\b/g, (h) => colorMap.get(h) ?? h) : n; };
-  return [...new Set(rule.decls.filter((d) => !d.prop.startsWith('--')).map((d) => `${d.prop}:${norm(d.value)}`))].sort();
+  return [...new Set(rule.decls.filter((d) => !d.prop.startsWith('--') && !d.ignored).map((d) => `${d.prop}:${norm(d.value)}`))].sort();
 }

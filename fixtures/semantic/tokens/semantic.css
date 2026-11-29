@@ -1,0 +1,8 @@
+:root {
+  --surface: var(--white);
+  --text: var(--ink-900);
+  --text-on-accent: var(--white);
+  --accent: var(--blue-600);
+  --control: var(--box-44);
+  --gap: var(--space-12);
+}
