@@ -208,5 +208,18 @@
       "tokens": [],
       "parts": []
     }
+  },
+  {
+    "version": "0.3.4",
+    "notes": "audit no longer counts values with no design value in them (margin: 0 auto, text-decoration: underline) as hardcoded. No changes to the foundation.",
+    "renamed": {},
+    "added": {
+      "tokens": [],
+      "parts": []
+    },
+    "removed": {
+      "tokens": [],
+      "parts": []
+    }
   }
 ]

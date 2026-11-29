@@ -74,6 +74,24 @@ returns exactly one rule, whose declaration values are `"a;b}"` and `4px`.
   `${(p) => p.r}px` line), the first rule's first declaration value is
   `22px`.
 
+## model
+
+### design values count only when they carry one
+
+Build a model with `buildModel` from `src/model.js` over a project of one
+file, `{ path: 'a.css', ...analyze('a.css', css) }` (`analyze` from
+`src/sources.js`), with `cfg` from `loadConfig` on an empty temporary
+directory, where `css` is:
+
+```css
+.a { margin: 0 auto; text-decoration: underline; border: 1px solid; }
+.b { border-radius: 22.5%; color: var(--text); padding: 12px; }
+```
+
+`model.slots` is `3` and `model.tokenized` is `1`: `0 auto`, `underline` and
+`1px solid` carry no spacing or colour and are not counted; `22.5%` and
+`12px` count as hardcoded, `var(--text)` as from a token.
+
 ## markup
 
 ### the same structure in two files is one fingerprint

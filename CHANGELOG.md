@@ -3,6 +3,14 @@
 Every foundation release also has an entry in `kit/changes.json`, which
 `designrail upgrade` reads to move a project forward.
 
+## 0.3.4
+
+- `audit`'s tokens score counts a declaration only when its value carries a
+  design value of the property's kind: a literal, a `var()`, or for sizes any
+  non-zero number (`22.5%`). `margin: 0 auto`, `text-decoration: underline`
+  and `border: 1px solid` no longer count as hardcoded. No changes to the
+  foundation.
+
 ## 0.3.3
 
 - New `check` rule `redundant` (warn): a declaration that sets what the

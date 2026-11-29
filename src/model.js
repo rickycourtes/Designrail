@@ -60,11 +60,17 @@ export function buildModel(project) {
         decls.push({ file: f.path, rule: r, d });
         const slot = designSlot(d.prop);
         const lits = literals(d.prop, d.value);
-        if (slot && !KEYWORD.test(d.value.trim())) {
+        // A value counts only when it carries a design value of the
+        // property's kind, as a literal or a var(): `margin: 0 auto` has no
+        // length and `text-decoration: underline` no colour.
+        const own = slot ? lits.filter((l) => slotOf(l) === slot) : [];
+        const reads = /var\(/.test(d.value);
+        // A size may be one the parser leaves out (22.5%, a 1px hairline): any non-zero number counts.
+        const sized = slot && slot !== 'color' && slot !== 'font' && /(^|[^\w.-])(?!0*\.?0+(?![\d.]))\d*\.?\d+/.test(d.value.replace(/var\([^)]*\)/g, ''));
+        if (slot && !KEYWORD.test(d.value.trim()) && (own.length || reads || sized)) {
           slots++;
           slotsBy[slot] = (slotsBy[slot] ?? 0) + 1;
-          const own = lits.filter((l) => slotOf(l) === slot);
-          if (!own.length && /var\(/.test(d.value)) tokenized++;
+          if (!own.length && reads) tokenized++;
         }
         for (const lit of lits) occ.push({ file: f.path, line: d.line, sel: r.sel, media: r.media, origin: r.origin, prop: d.prop, value: d.value, vstart: d.vstart, lit });
       }
