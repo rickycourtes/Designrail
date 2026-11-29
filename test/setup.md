@@ -5,7 +5,7 @@ This file is never run as a test itself.
 
 # About this project
 
-Designrail is a Node 20+ ES-module package with no runtime dependencies. It
+designrail is a Node 20+ ES-module package with no runtime dependencies. It
 has two halves: a CSS foundation in `kit/` (token contract in
 `kit/tokens.css`, parts in `kit/parts/`) and a CLI that audits and rewrites
 a codebase's design values.

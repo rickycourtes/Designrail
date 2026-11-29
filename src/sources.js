@@ -1,4 +1,4 @@
-// One file → what Designrail needs from it: style rules with value offsets,
+// One file → what designrail needs from it: style rules with value offsets,
 // custom-property uses, Tailwind arbitrary values and markup fingerprints.
 // Pure (text in, data out), so it runs the same in a worker or the main thread.
 import { parseCss, lineStarts } from './css.js';

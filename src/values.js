@@ -47,7 +47,7 @@ export function lengthCategory(prop) {
   return null;
 }
 
-// The scales Designrail turns into tokens (others are reported, never tokenised).
+// The scales designrail turns into tokens (others are reported, never tokenised).
 export const SCALES = ['space', 'radius', 'font-size'];
 
 export const kebab = (p) => p.startsWith('--') ? p : p.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase()).replace(/^(webkit|moz|ms)-/, '-$1-');

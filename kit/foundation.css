@@ -1,4 +1,4 @@
-/* Designrail foundation: the default theme, the base and every part.
+/* designrail foundation: the default theme, the base and every part.
    Import it first; then the project's theme (its own token values) and its
    own parts. Everything here sits in cascade layers, so anything a project
    writes outside a layer wins over it, whatever the specificity:

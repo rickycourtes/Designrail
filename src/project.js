@@ -151,7 +151,7 @@ async function inWorkers(root, jobs) {
 export const PACKAGE_NAMES = [PKG.name, 'designrail'];
 
 // The foundation a project builds on: the installed package when there is
-// one (node_modules/@rickycourtes/designrail), else this copy of Designrail
+// one (node_modules/@rickycourtes/designrail), else this copy of designrail
 // when the project says it depends on it. Its files are read for their tokens
 // and the tokens its parts read, never audited as the project's own code.
 export function findFoundation(root, cfg) {

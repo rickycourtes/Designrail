@@ -144,7 +144,7 @@ export async function main(argv) {
     }
     const t = extract(model);
     const dir = flags['--out'] ?? path.dirname(model.cfg.tokens[0]);
-    const header = (kind) => `/* Designrail ${kind}: ${kind === 'primitives' ? 'raw values, named for what they ARE. Only token files and the --space-/--radius-/--font-size- steps read these.' : 'what each value is FOR. Parts and pages read these; a theme re-points them.'}\n   Extracted from ${path.basename(root)} by designrail extract. Edit freely: fix and check read whatever is here. */`;
+    const header = (kind) => `/* designrail ${kind}: ${kind === 'primitives' ? 'raw values, named for what they ARE. Only token files and the --space-/--radius-/--font-size- steps read these.' : 'what each value is FOR. Parts and pages read these; a theme re-points them.'}\n   Extracted from ${path.basename(root)} by designrail extract. Edit freely: fix and check read whatever is here. */`;
     const files = { [path.join(dir, 'primitives.css')]: toCss(t.primitives, header('primitives')), [path.join(dir, 'semantic.css')]: toCss(t.semantic, header('semantic')), [path.join(dir, 'tokens.json')]: toDtcg(t) };
     if (json) return say(JSON.stringify({ primitives: t.primitives, semantic: t.semantic, dark: t.dark }));
     if (flags['--dry']) { for (const [f, text] of Object.entries(files)) say(`${bold(f)}\n${text}`); return; }

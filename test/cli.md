@@ -1,4 +1,4 @@
-# Designrail CLI
+# designrail CLI
 
 ## audit
 
