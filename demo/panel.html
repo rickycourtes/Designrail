@@ -1,0 +1,58 @@
+<!doctype html>
+<!-- One panel of demo/theme.html. With ?theme=five the five core tokens are
+     set on :root, as a project's theme would set them; everything else in the
+     kit derives from them. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>designrail panel</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400;6..12,600&display=block">
+<link rel="stylesheet" href="../kit/foundation.css">
+<style id="five-tokens" media="not all">
+  :root {
+    --surface: #1c1612;
+    --text: #f2e9df;
+    --accent: #ff8a3d;
+    --text-on-accent: #1c1612;
+    --font-ui: 'Avenir Next', Avenir, 'Nunito Sans', sans-serif;
+  }
+</style>
+<style>
+  /* Layout only: no colour, type or part styling. */
+  body { padding: 18px; }
+  .head { justify-content: space-between; }
+  .toast { max-width: none; }
+</style>
+<script>
+  if (new URLSearchParams(location.search).get('theme') === 'five')
+    document.getElementById('five-tokens').media = 'all';
+</script>
+</head>
+<body class="stack">
+  <div class="row head">
+    <span class="pill accent"><span class="dot"></span>Live</span>
+    <span class="row tight">
+      <span class="pill success">Passing</span>
+      <span class="pill warning">2 drifts</span>
+    </span>
+  </div>
+  <div class="card">
+    <div class="card-head">
+      <h3>Weekly digest</h3>
+      <p>Every Monday at 9:00</p>
+    </div>
+    <label class="field">
+      <span class="label">Email</span>
+      <input class="input" type="email" value="team@studio.dev">
+    </label>
+    <label class="check"><input type="checkbox" checked> Include drafts</label>
+    <div class="row">
+      <button class="btn quiet">Sort</button>
+      <button class="btn">Preview</button>
+      <button class="btn primary">Turn on</button>
+    </div>
+  </div>
+  <div class="toast" style="animation:none">Digest scheduled <button class="btn">Undo</button></div>
+</body>
+</html>

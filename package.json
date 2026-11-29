@@ -1,6 +1,6 @@
 {
   "name": "@rickycourtes/designrail",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "The design foundation for any web project: a token contract, layered parts every project builds on, and tooling to audit duplication, extract tokens, fix hardcoded values, gate drift and upgrade.",
   "type": "module",
   "bin": {
@@ -27,7 +27,8 @@
   ],
   "scripts": {
     "test": "mdtest",
-    "audit:fixture": "node bin/designrail.js audit fixtures/messy"
+    "audit:fixture": "node bin/designrail.js audit fixtures/messy",
+    "screenshot": "node scripts/screenshot.js"
   },
   "engines": {
     "node": ">=20"
@@ -50,6 +51,7 @@
     "access": "public"
   },
   "devDependencies": {
-    "@rickycourtes/mdtest": "^0.1.0"
+    "@rickycourtes/mdtest": "^0.1.0",
+    "playwright-core": "^1.65.1"
   }
 }

@@ -23,7 +23,7 @@
   },
   {
     "version": "0.2.0",
-    "notes": "The kit becomes the foundation: one import (@rickycourtes/designrail/foundation.css), cascade layers so a project's own CSS always wins, and knobs on every part (--btn-bg, --card-pad, --input-rim\u2026) to restyle it without editing it. .btn.outline is new. `add` is now `eject`.",
+    "notes": "The kit becomes the foundation: one import (@rickycourtes/designrail/foundation.css), cascade layers so a project's own CSS always wins, and knobs on every part (--btn-bg, --card-pad, --input-rim…) to restyle it without editing it. .btn.outline is new. `add` is now `eject`.",
     "renamed": {},
     "added": {
       "tokens": [],
@@ -173,6 +173,19 @@
   {
     "version": "0.3.1",
     "notes": "README screenshot only; the foundation is unchanged.",
+    "renamed": {},
+    "added": {
+      "tokens": [],
+      "parts": []
+    },
+    "removed": {
+      "tokens": [],
+      "parts": []
+    }
+  },
+  {
+    "version": "0.3.2",
+    "notes": "README screenshot is now generated from demo/; the foundation is unchanged.",
     "renamed": {},
     "added": {
       "tokens": [],

@@ -1,0 +1,25 @@
+<!doctype html>
+<!-- The README screenshot: demo/panel.html twice, the right one with the five
+     core tokens set on its :root (<style id="five-tokens"> in panel.html).
+     Regenerate assets/screenshot.jpg with `npm run screenshot`. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>designrail theme demo</title>
+<style>
+  html, body { height: 100%; margin: 0; }
+  body { background: linear-gradient(135deg, #e3e4ff 0%, #d9d3f6 55%, #e8dcf7 100%); }
+  .stage { display: grid; grid-template-columns: 1fr 1fr; gap: 23px; padding: 18px 23px 23px; height: 100%; box-sizing: border-box; }
+  .col { display: grid; grid-template-rows: auto 1fr; gap: 12px; min-height: 0; }
+  .tag { font: 600 14px/1 ui-monospace, 'SF Mono', Menlo, Consolas, monospace; color: #3a3550; }
+  iframe { width: 100%; height: 100%; border: 1px solid rgb(255 255 255 / 0.7); border-radius: 18px; box-shadow: 0 8px 30px rgb(60 40 120 / 0.12); display: block; }
+</style>
+</head>
+<body>
+<main class="stage">
+  <section class="col"><div class="tag">default theme</div><iframe src="panel.html" title="default theme"></iframe></section>
+  <section class="col"><div class="tag">five tokens changed</div><iframe src="panel.html?theme=five" title="five tokens changed"></iframe></section>
+</main>
+</body>
+</html>

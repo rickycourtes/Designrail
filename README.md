@@ -3,7 +3,9 @@
 The design foundation for any web project. Every project installs it and
 builds on top of it, and one update to designrail reaches all of them.
 
-<img src="assets/screenshot.jpg" alt="Screenshot of designrail" width="720">
+<img src="assets/screenshot.jpg" alt="The same card in the default theme and in a theme that changes five tokens" width="720">
+
+<sub>The same markup, left in the default theme, right with five tokens changed on `:root`. Built from [`demo/`](demo/) by `npm run screenshot`.</sub>
 
 designrail has two halves:
 
