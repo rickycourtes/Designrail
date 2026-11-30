@@ -165,7 +165,56 @@ export function stateTable(model) {
   const out = [];
   for (const f of model.files) {
     if (model.tokenFiles?.has(f.path)) continue;
-    for (const e of fileStates(f)) out.push({ ...e, missing: ['focus', 'active', ...(e.needsDisabled ? ['disabled'] : [])].filter((k) => !e[k]).map((k) => (k === 'focus' ? 'focus-visible' : k)) });
+    const own = ownRules(f), same = new Set([...sameLooks(own).values(), ...samePairs(own)]);
+    for (const e of fileStates(f)) {
+      if (same.has(e.el)) { e.active = false; e.sameAsHover = true; }
+      out.push({ ...e, missing: ['focus', 'active', ...(e.needsDisabled ? ['disabled'] : [])].filter((k) => !e[k]).map((k) => (k === 'focus' ? 'focus-visible' : k)) });
+    }
+  }
+  return out;
+}
+function sameLooks(own) {
+  // Same look: what each element's hover and pressed rules set, merged, so a
+  // pressed state that only repeats the hover look counts as missing. An
+  // element is matched with the ones it nests in or around (`.a .card` and
+  // `.card`), and :has(:active) counts as pressed; a state that stays on does
+  // not, since it is not the look of a press.
+  const looks = new Map();
+  const look = (el) => looks.get(el) ?? looks.set(el, { hover: new Map(), press: new Map(), line: 0, sel: '' }).get(el);
+  for (const r of own) {
+    if (r.ignore?.reason) continue;
+    const ds = r.decls.filter((d) => !d.ignored);
+    for (const raw of splitTop(r.sel)) {
+      const sel = raw.trim();
+      const pressed = PRESS.test(sel) || groups(sel, 'has').some((g) => PRESS.test(g));
+      const hovered = HOVER.test(sel) && !pressed;
+      if (!pressed && !hovered) continue;
+      const e = look(element(sel));
+      if (hovered && !e.line) { e.line = r.line; e.sel = sel; }
+      for (const d of ds) (pressed ? e.press : e.hover).set(d.prop, squash(d.value));
+    }
+  }
+  const related = (a, b) => a === b || a.endsWith(' ' + b) || b.endsWith(' ' + a);
+  const sameLook = new Map();
+  for (const [el, e] of looks) {
+    if (!e.line) continue;
+    const h = new Map(), p = new Map();
+    for (const [other, o] of looks) if (related(el, other)) { for (const [k, v] of o.hover) h.set(k, v); for (const [k, v] of o.press) p.set(k, v); }
+    if (p.size && h.size === p.size && [...h].every(([k, v]) => p.get(k) === v)) sameLook.set(e.sel, el);
+  }
+  return sameLook;
+}
+const PAIR_RE = /^(--[\w-]*?)-hover$/;
+// An element whose --x-press (or -active, -pressed) matches its --x-hover.
+function samePairs(own) {
+  const out = new Set();
+  for (const r of own) {
+    if (r.ignore?.reason) continue;
+    for (const d of r.decls) {
+      const m = !d.ignored && PAIR_RE.exec(d.prop);
+      const twin = m && r.decls.find((x) => !x.ignored && ['press', 'pressed', 'active'].some((k) => x.prop === `${m[1]}-${k}`));
+      if (twin && squash(twin.value) === squash(d.value)) for (const sel of splitTop(r.sel)) out.add(element(sel.trim()));
+    }
   }
   return out;
 }
@@ -180,7 +229,17 @@ function stateHits(f) {
       if (HOVER.test(sel) || PRESS.test(sel) || /\.is-(hover|active)\b/.test(sel)) reset.add(element(sel));
     }
   }
+  const sameLook = sameLooks(own);
+  const PAIR = /^(--[\w-]*?)-(hover)$/;
   return (r, sels, decls, hit) => {
+    // A part's hover and press set from the same value: --x-hover and
+    // --x-press (or -active, -pressed) in one rule.
+    for (const d of r.decls) {
+      const m = !d.ignored && PAIR.exec(d.prop);
+      if (!m) continue;
+      const twin = r.decls.find((x) => !x.ignored && ['press', 'pressed', 'active'].some((k) => x.prop === `${m[1]}-${k}`));
+      if (twin && squash(twin.value) === squash(d.value)) hit('interaction-states', twin.line, `${r.sel} { ${twin.prop}: ${twin.value} } presses to the same look as ${d.prop} (missing: active); instead: a pressed value of its own, a step past the hover one`, `${twin.prop}|same`);
+    }
     for (const raw of sels) {
       const sel = raw.trim();
       if (BARE_FOCUS.test(sel)) { hit('interaction-states', r.line, `${sel} styles :focus, which a pointer press also sets; instead: :focus-visible, with the active fill`, `${sel}|focus`); continue; }
@@ -191,6 +250,7 @@ function stateHits(f) {
       const el = element(sel);
       if (HOVER.test(sel) && !FOCUSED.test(sel) && !focused.has(el)) hit('interaction-states', r.line, `${sel} has a hover state but ${el} has no :focus-visible one in this file (missing: focus-visible); instead: give ${el}:focus-visible its active look`, `${sel}|hover`);
       if (HOVER.test(sel) && !ACTIVE.test(sel) && !pressed.has(el)) hit('interaction-states', r.line, `${sel} has a hover state but ${el} has no pressed one in this file (missing: active); instead: give ${el} its pressed look with ${lastStep(sel.replace(/:hover\b/g, '')).before && !HOVER.test(lastStep(sel).subject) ? `:has(:active) on the element that is pressed (as ${sel.replace(/:hover\b/, ':has(:active)')})` : `${el}:active`}, kept while current or on ([aria-current], [aria-pressed='true']…)`, `${sel}|active`);
+      if (sameLook.has(sel)) hit('interaction-states', r.line, `${sel} has a hover state but ${el} presses to the same look (missing: active); instead: give ${el.replace(/(::?[\w-]+)?$/, (m) => (m.startsWith('::') ? ':active' + m : m + ':active'))} a look of its own, a step past the hover one`, `${sel}|same`);
       const subject = lastStep(sel).subject;
       if (!GUARD(sel) && !DISABLED.test(sel) && !reset.has(el) && (disabled.has(el) || NATIVE.test(subject))) {
         hit('interaction-states', r.line, `${sel} still lights ${el} when it is disabled (missing: disabled)${disabled.has(el) ? '' : ', and a native control can be'}; instead: ${el}:not(:disabled, [aria-disabled='true']) for the state, or a disabled rule that resets it`, `${sel}|disabled`);

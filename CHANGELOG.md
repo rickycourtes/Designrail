@@ -3,6 +3,19 @@
 Every foundation release also has an entry in `kit/changes.json`, which
 `designrail upgrade` reads to move a project forward.
 
+## 0.6.0
+
+- `interaction-states` fails a pressed state that only repeats the hover
+  look (`missing: active`, `presses to the same look`): an element whose
+  `:active` (or `:has(:active)`) rules set exactly what its hover rules set,
+  rules on the same element in a wider context counted together, or a rule
+  that sets `--x-press` (`-active`, `-pressed`) to the same value as
+  `--x-hover`. It is an error by default, so `check` fails controls that
+  passed before; set `rules: { "interaction-states": "warn" }` to ease in.
+- `audit`'s States section and the HTML report list these as `active same
+  as hover` instead of counting them as having every state.
+- No foundation changes.
+
 ## 0.5.4
 
 - README: drop the line about where the rules came from.

@@ -27,13 +27,16 @@
 /* Exempt with a reason. */
 .legacy-widget { /* designrail-ignore: third-party embed lays itself out with floats */ float: left; }
 /* Interaction states, all five present: none of these is a hit. */
-.chip:hover, .chip:focus-visible, .chip:active { color: var(--text); }
+.chip:hover, .chip:focus-visible { color: var(--text); }
+.chip:active { color: var(--text); background: var(--surface); }
 .tab:is(:hover, .is-hover)::before { background: var(--surface); }
-.tab:is(:active, :focus-visible, .is-focus)::before { background: var(--surface); }
+.tab:is(:active, :focus-visible, .is-focus)::before { background: var(--border); }
 .copy-row:hover .copy { opacity: 1; }
-.copy-row .copy:focus-visible, .copy-row .copy:active { opacity: 1; }
+.copy-row .copy:focus-visible, .copy-row .copy:active { opacity: 1; background: var(--surface); }
 .tile:hover { transform: none; }
-.tile:has(a:focus-visible), .tile:has(a:active) { transform: none; }
+.tile:has(a:focus-visible), .tile:has(a:active) { transform: none; background: var(--surface); }
+/* A part's hover and press values that differ. */
+.link { --link-bg-hover: var(--surface); --link-bg-press: var(--border); }
 .menu-trigger:hover { color: var(--text); }
 .menu-trigger:focus-within, .menu-trigger[aria-expanded='true'] { color: var(--text); }
 .toggle:not(:disabled, [aria-disabled='true']):hover { color: var(--text); }

@@ -383,5 +383,19 @@
       "tokens": [],
       "parts": []
     }
+  },
+  {
+    "version": "0.6.0",
+    "notes": "No foundation changes. interaction-states now fails a pressed state that repeats the hover look: :active rules that set exactly what the hover sets, or --x-press equal to --x-hover. audit lists them as `active same as hover`.",
+    "renamed": {},
+    "added": {
+      "tokens": [],
+      "parts": [],
+      "classes": []
+    },
+    "removed": {
+      "tokens": [],
+      "parts": []
+    }
   }
 ]

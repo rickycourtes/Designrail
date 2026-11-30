@@ -52,3 +52,6 @@
 .toggle:hover { color: var(--text); }
 .toggle:focus-visible { color: var(--text); }
 .toggle:disabled { opacity: 0.5; }
+/* interaction-states: a press that repeats the hover look. */
+.pill:hover, .pill:focus-visible, .pill:active { color: var(--text); }
+.link { --link-bg-hover: var(--border); --link-bg-press: var(--border); }

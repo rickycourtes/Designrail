@@ -24,11 +24,14 @@ and its hits include, in `styles/app.css`:
   :focus-visible`), line 50 (`.tab:focus-visible`, an outline), line 51
   (`.chip:hover`, once saying `missing: focus-visible` and once
   `missing: active`) and line 52 (`.toggle:hover`, once saying
-  `missing: active` and once `missing: disabled`)
+  `missing: active` and once `missing: disabled`), line 56 (`.pill:hover`,
+  whose press repeats its hover look, saying `presses to the same look`)
+  and line 57 (`.link`, whose `--link-bg-press` matches its
+  `--link-bg-hover`, saying `presses to the same look`)
 
 Every one of those messages contains `instead:`. The `.stage` hit, whose
 block holds `/* designrail-ignore */` with no reason, says the ignore needs
-a reason. There are 19 technique hits in all.
+a reason. There are 21 technique hits in all.
 
 ## the false hits stay quiet
 
@@ -44,7 +47,9 @@ container's hover matched by its child's focus-visible, a hover matched by
 `:has(a:focus-visible)` or `:focus-within`, a hover guarded with
 `:not(:disabled, [aria-disabled='true'])` beside a `:disabled` rule, a
 `:focus:not(:focus-visible)` reset, `outline: none` on a focus-visible rule,
-and a hover exempted with a reason.
+a hover exempted with a reason, and presses that each differ from their
+hover look: a `:active` rule that adds a background, a `:has(a:active)`
+that adds one, and `--link-bg-press` set apart from `--link-bg-hover`.
 
 ## fix rewrites what the CSS settles, and only that
 
@@ -79,7 +84,9 @@ exactly the ids tagged `{… · eye}` in `rules/DESIGN.md`, nine of them
 
 `audit(model)` on `fixtures/hacks` returns `states`, one entry per
 interactive element (one with a hover look): exactly `.chip`, missing
-`focus-visible` and `active`, and `.toggle`, missing `active`. On
+`focus-visible` and `active`, `.toggle`, missing `active`, `.pill`, missing `active` because it
+presses to its hover look. The text audit lists
+`.pill` with `active same as hover`. On
 `fixtures/falsehits`, every entry in `states` has an empty `missing`, and
 none is `.field-box` (focus-within only), `.reset` (a reset) or `.row-hover`
 (exempted with a reason). The text audit of `fixtures/hacks` has a `States` line
