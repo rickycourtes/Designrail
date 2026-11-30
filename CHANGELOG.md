@@ -3,6 +3,12 @@
 Every foundation release also has an entry in `kit/changes.json`, which
 `designrail upgrade` reads to move a project forward.
 
+## 0.6.1
+
+- README: the screenshot is WebP (34 KB, was 89 KB JPG), and
+  `npm run screenshot` now writes WebP.
+- No foundation changes.
+
 ## 0.6.0
 
 - `interaction-states` fails a pressed state that only repeats the hover
