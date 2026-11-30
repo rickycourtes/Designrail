@@ -1,0 +1,85 @@
+/* tooltip: the name of a control, or a longer note about it, shown on hover
+   and keyboard focus. tooltip.js gives one to every .icon-btn with an
+   aria-label, every [data-tip] (its value, or the aria-label when it is
+   empty) and every [title], which it takes over so the browser's own never
+   shows. data-tip="off" opts an element out; data-tip-side (bottom, top,
+   left, right) changes the side it prefers, bottom by default.
+   It is one [popover] in the top layer, so no overflow clips it and it
+   takes no pseudo-element from the control. It is aria-hidden: the control's
+   aria-label is still its name, so a screen reader hears it once. Phones
+   never hover, so a tooltip may only repeat what the control already says.
+   It sits --tip-offset from the control's drawn box and moves only when
+   that side has no room. It keeps inside the page column (the outermost
+   inset ancestor's content box, or [data-tip-bound]), so it lines up with
+   the page's text; tooltip.js says how it chooses.
+   Long text wraps in balanced lines and keeps its line breaks; when it fits
+   nowhere it widens to the screen, and never leaves it.
+   Knobs on .tip (tooltip.js builds it, so set them in a .tip rule of your
+   own): --tip-bg (the control's own colour, below; else --text) --tip-fg
+   (black or white, whichever reads on --tip-bg) --tip-radius
+   (--radius-control) --tip-pad-y (--space-4) --tip-pad-x (--space-8)
+   --tip-font (--weight-strong --font-size-small / 16px --font-ui)
+   --tip-max-w (280px) --tip-shadow (--shadow-overlay) --tip-offset (the gap,
+   --space-4) --tip-delay (wait before the first one, 0ms: it appears as
+   instantly as a hover state; once one is up, the next never waits) --tip-edge-top/right/bottom/left (closest it comes
+   to the screen's edge: --space-8, or the safe-area inset when larger)
+   --tip-duration --tip-ease (the fade; by default the control's own hover
+   transition, so the two move as one: instant when the hover is).
+   Colour: the tip wears the control's background, the one you see behind
+   it as it is hovered or focused (its own, else its ::before, else its
+   ::after, e.g. a hover chip), laid over the page behind it when it is
+   see-through. --tip-bg set on the control picks the colour instead; a
+   control that draws none falls back to --text. Setting --tip-bg in a .tip
+   rule of your own turns the matching off. The text is black or white,
+   whichever contrasts more with the background the tip ends up with, so
+   it is at least 4.5:1 on any colour.
+   Knob on the control: --tip-outset (how far its drawn box, a hover chip
+   or ring, reaches past its own box; 0). */
+
+@layer designrail.parts {
+  .tip[popover] {
+    --tip-bg: var(--tip-owner-bg, var(--text));
+    /* tooltip.js sets --tip-owner-fg to black or white, whichever contrasts
+       more with the tip's actual background (WCAG luminance): never under
+       4.5:1, on any colour. */
+    --tip-fg: var(--tip-owner-fg, var(--surface));
+    --tip-radius: var(--radius-control);
+    --tip-pad-y: var(--space-4);
+    --tip-pad-x: var(--space-8);
+    --tip-font: var(--weight-strong) var(--font-size-small) / 16px var(--font-ui);
+    --tip-max-w: 280px;
+    --tip-shadow: var(--shadow-overlay);
+    --tip-offset: var(--space-4);
+    --tip-delay: 0ms;
+    --tip-duration: var(--tip-owner-duration, 0s);
+    --tip-ease: var(--tip-owner-ease, linear);
+    --tip-edge-top: max(var(--space-8), env(safe-area-inset-top, 0px));
+    --tip-edge-right: max(var(--space-8), env(safe-area-inset-right, 0px));
+    --tip-edge-bottom: max(var(--space-8), env(safe-area-inset-bottom, 0px));
+    --tip-edge-left: max(var(--space-8), env(safe-area-inset-left, 0px));
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    box-sizing: border-box;
+    width: max-content;
+    max-width: var(--tip-max-w);
+    padding: var(--tip-pad-y) var(--tip-pad-x);
+    border: 0;
+    border-radius: var(--tip-radius);
+    background: var(--tip-bg);
+    color: var(--tip-fg);
+    box-shadow: var(--tip-shadow);
+    font: var(--tip-font);
+    white-space: pre-line;
+    text-wrap: pretty;
+    overflow-wrap: anywhere;
+    overflow: hidden;
+    pointer-events: none;
+    /* It fades in and out with the control's hover: tooltip.js copies the
+       duration, easing and delay of the background transition that draws
+       it. A control with none has an instant hover, so the tip is instant. */
+    opacity: 0;
+    transition: opacity var(--tip-duration) var(--tip-ease) var(--tip-owner-delay, 0s);
+  }
+  .tip[popover].is-shown { opacity: 1; }
+}

@@ -3,7 +3,7 @@
 import { colorFacts, colorDistance } from './values.js';
 import { declSet } from './model.js';
 import { inParts, isSpecimen } from './project.js';
-import { techniqueHits } from './technique.js';
+import { techniqueHits, stateTable } from './technique.js';
 import { foundationClasses } from './check.js';
 import { uncheckedRules } from './rules.js';
 
@@ -254,6 +254,10 @@ export function audit(model) {
   const ruleBlocks = model.files.filter((f) => !model.tokenFiles.has(f.path)).reduce((n, f) => n + f.rules.filter((r) => ['css', 'style', 'css-in-js'].includes(r.origin) && r.decls.length).length, 0);
   const techScore = ruleBlocks ? Math.max(0, 1 - (hacks.length / ruleBlocks) * 3) : 1;
   const hackKinds = tally(hacks, (h) => h.rule);
+  // Every interactive element and the states it has: default, hover,
+  // focus-visible, active and (for one that can be disabled) disabled.
+  const states = stateTable(model);
+  const incomplete = states.filter((s) => s.missing.length);
   // The worst offenders behind each line, most uses first: what to fix first.
   const hardLits = tally(model.occ.filter((o) => o.counted), (o) => o.lit.hex ?? o.lit.raw);
   const offs = [...scales.space.offGrid, ...scales.radius.offGrid].sort((a, b) => b.count - a.count);
@@ -273,14 +277,14 @@ export function audit(model) {
     scale: { score: Math.round(gridScore * 15), of: 15, note: `${offUses} of ${spaceSlots} spacing/radius values off the ${model.cfg.grid}px grid` },
     duplication: { score: Math.round(dupScore * 15), of: 15, note: `${blocks.duplicated} of ${blocks.rules} rules duplicated, ${pl(blocks.near.length, 'near-duplicate pair')}` },
     reuse: { score: Math.round(reuseScore * 15), of: 15, note: `${pl(markup.exact.length, 'repeated markup block')}, ${pl(extraFamilies, 'extra part family', 'extra part families')}` },
-    technique: { score: Math.round(techScore * 10), of: 10, note: `${pl(hacks.length, 'hack')} with a better way, in ${pl(ruleBlocks, 'rule block')}` },
+    technique: { score: Math.round(techScore * 10), of: 10, note: `${pl(hacks.length, 'hack')} with a better way, in ${pl(ruleBlocks, 'rule block')}; ${states.length - incomplete.length} of ${pl(states.length, 'interactive element')} with every state` },
   };
   for (const [k, v] of Object.entries(breakdown)) v.top = v.score < v.of ? top[k] : [];
   const score = Object.values(breakdown).reduce((a, b) => a + b.score, 0);
   return {
     score, breakdown, colors, scales, fonts,
     weights: kinds('weight'), shadows: kinds('shadow'), durations: kinds('time'), z: kinds('z'),
-    blocks, parts, markup, hacks,
+    blocks, parts, markup, hacks, states,
     // What the score can't see: rules a person or an agent has to look at.
     unchecked: uncheckedRules(model),
     hardcoded: model.slots - model.tokenized,

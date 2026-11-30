@@ -48,5 +48,5 @@ code 2 and prints an error naming the flag, instead of running the audit.
 
 ### lists every foundation part
 
-`node bin/designrail.js kit` lists button, field, card, pill, dropdown, toast
-and sheet, and each one has a matching stylesheet in `kit/parts/`.
+`node bin/designrail.js kit` lists button, field, card, pill, dropdown, toast,
+sheet and tooltip, and each one has a matching stylesheet in `kit/parts/`.

@@ -5,8 +5,9 @@ one of each in `styles/app.css`, each under a comment naming it.
 
 ## check names every planted hack
 
-`node bin/designrail.js check fixtures/hacks --no-cache --json` exits 0 (the
-technique rules are `warn`) and its hits include, in `styles/app.css`:
+`node bin/designrail.js check fixtures/hacks --no-cache --json` exits 1
+(`interaction-states` is an `error`; the other technique rules are `warn`)
+and its hits include, in `styles/app.css`:
 
 - `sibling-margin` at line 9 (`.list > * + *`) and line 13
   (`.nav a:not(.icon) + .icon`)
@@ -19,10 +20,15 @@ technique rules are `warn`) and its hits include, in `styles/app.css`:
 - `padding-ratio` at line 34 (`.video`), naming `aspect-ratio: 16 / 9`
 - `float-layout` at lines 38 (`.sidebar`) and 39 (`.row::after`, a clearfix)
 - `sr-only-copy` at line 42 (`.label-hidden`)
+- `interaction-states` at line 49 (`.search:focus`, saying `instead:
+  :focus-visible`), line 50 (`.tab:focus-visible`, an outline), line 51
+  (`.chip:hover`, once saying `missing: focus-visible` and once
+  `missing: active`) and line 52 (`.toggle:hover`, once saying
+  `missing: active` and once `missing: disabled`)
 
 Every one of those messages contains `instead:`. The `.stage` hit, whose
 block holds `/* designrail-ignore */` with no reason, says the ignore needs
-a reason. There are 13 technique hits in all.
+a reason. There are 19 technique hits in all.
 
 ## the false hits stay quiet
 
@@ -31,8 +37,14 @@ any rule in `TECHNIQUE` (`src/technique.js`). The fixture's last block holds
 each near miss: `margin-left: auto` and `margin: 0 auto` on siblings, a
 margin on a block of its own, a radius that subtracts tokens, `!important`
 under `prefers-reduced-motion`, `100vh` followed by `100dvh`, a float on an
-image, a negative margin that differs from the padding, and a float exempted
-with `/* designrail-ignore: reason */`.
+image, a negative margin that differs from the padding, a float exempted
+with `/* designrail-ignore: reason */`, and interaction states that are all
+present: a hover beside its focus-visible in one selector or in `:is()`, a
+container's hover matched by its child's focus-visible, a hover matched by
+`:has(a:focus-visible)` or `:focus-within`, a hover guarded with
+`:not(:disabled, [aria-disabled='true'])` beside a `:disabled` rule, a
+`:focus:not(:focus-visible)` reset, `outline: none` on a focus-visible rule,
+and a hover exempted with a reason.
 
 ## fix rewrites what the CSS settles, and only that
 
@@ -59,11 +71,25 @@ line out of `10` below 10, a `tokens` line out of `30`, a `Hacks` section
 listing the planted hacks, and a `Not checked:` line that names
 `layout.proximity` and does not name `layout.gap` (now checked by
 `sibling-margin`). `audit(model)` from `src/audit.js` returns `unchecked` as
-exactly the ids tagged `{… · eye}` in `rules/DESIGN.md`, nine of them.
-`--html <file>` writes a page containing `Not checked` and `Hacks`.
+exactly the ids tagged `{… · eye}` in `rules/DESIGN.md`, nine of them
+(`motion.focus` is gone: `parts.states` is checked by `interaction-states`).
+`--html <file>` writes a page containing `Not checked`, `States` and `Hacks`.
+
+## audit lists every interactive element and its states
+
+`audit(model)` on `fixtures/hacks` returns `states`, one entry per
+interactive element (one with a hover look): exactly `.chip`, missing
+`focus-visible` and `active`, and `.toggle`, missing `active`. On
+`fixtures/falsehits`, every entry in `states` has an empty `missing`, and
+none is `.field-box` (focus-within only), `.reset` (a reset) or `.row-hover`
+(exempted with a reason). The text audit of `fixtures/hacks` has a `States` line
+saying how many interactive elements are missing a state and lists
+`.chip` with `no focus-visible` and `no active`, and the `technique` line
+says how many interactive elements have every state.
 
 ## the base rules tag every technique rule
 
 Every rule in `TECHNIQUE` appears as `check: <rule>` in exactly one tag in
 `rules/DESIGN.md`, is a key of `rules` in `schema.json`, has a row in the
-README's `check` rule table, and defaults to `warn` in `src/project.js`.
+README's `check` rule table, and defaults to `warn` in `src/project.js`,
+except `interaction-states`, which defaults to `error`.

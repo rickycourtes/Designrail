@@ -5,8 +5,14 @@
      <span class="hint">We never share it.</span>
    </label>
    .input covers input, textarea and select. A field pads its top pad on
-   every side (unlike a button). Focus turns the rim to the accent; the ring
-   is for the keyboard only. .check is a checkbox or radio with its label.
+   every side (unlike a button). Keyboard focus (:focus-visible, which a text
+   field matches on any focus, and :focus-within for a wrapper) turns the
+   rim to the accent, and that is the whole focus look: no ring. Pressed
+   into (:active, its active state) it shows the same rim at once. Disabled
+   (:disabled, [aria-disabled='true'], .is-disabled) sinks the field and
+   drops its hover; a .check with a disabled box dims to --check-disabled
+   (opacity, 0.45). A .check's box shows a pressed halo
+   (--fill-press) on keyboard focus. .check is a checkbox or radio with its label.
    Knobs: --input-h --input-line --input-rim-w --input-radius --input-bg
    --input-fg --input-rim --input-rim-hover --input-rim-focus --field-gap
    --input-pad-y (default derived from the height) --input-pad-x (--space-12)
@@ -63,11 +69,11 @@
     transition: border-color var(--duration-fast) var(--ease-out), background-color var(--duration-fast) var(--ease-out);
   }
   .input::placeholder { color: var(--text-faint); }
-  .input:hover, .input.is-hover { border-color: var(--input-rim-hover); background: var(--input-bg-hover); }
-  .input:focus, .input:focus-within, .input.is-focus { border-color: var(--input-rim-focus); background: var(--input-bg-focus); outline: none; }
-  .input:focus-visible, .input.is-focus { outline: var(--focus-ring); outline-offset: 1px; }
+  .input:is(:hover, .is-hover):not(:disabled, [aria-disabled='true'], .is-disabled) { border-color: var(--input-rim-hover); background: var(--input-bg-hover); }
+  /* Pressed into (its active state), it shows the focus rim at once. */
+  .input:focus-visible, .input:focus-within, .input.is-focus, .input:is(:active, .is-active):not(:disabled, [aria-disabled='true'], .is-disabled) { border-color: var(--input-rim-focus); background: var(--input-bg-focus); outline: none; }
   .field.invalid .input { --input-rim: var(--danger); --input-rim-hover: var(--danger); }
-  .input:disabled { --input-bg: var(--surface-sunken); --input-fg: var(--text-faint); }
+  .input:is(:disabled, [aria-disabled='true'], .is-disabled) { --input-bg: var(--surface-sunken); --input-fg: var(--text-faint); }
   textarea.input { min-height: calc(var(--input-h) * 2); resize: vertical; }
   select.input {
     appearance: none;
@@ -86,6 +92,7 @@
     --check-fg: inherit;
     --check-font: inherit;
     --check-line: 1.5;
+    --check-disabled: 0.45;
     display: flex;
     align-items: flex-start;
     gap: var(--check-gap);
@@ -102,5 +109,8 @@
     height: var(--tick);
     margin: calc((1.5em - var(--tick)) / 2) 0 0;
     accent-color: var(--accent);
+    border-radius: var(--space-4);
   }
+  .check > input:focus-visible, .check > input.is-focus { box-shadow: 0 0 0 var(--space-4) var(--fill-press); }
+  .check:has(> input:is(:disabled, [aria-disabled='true'], .is-disabled)) { opacity: var(--check-disabled); cursor: default; }
 }

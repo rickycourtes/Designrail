@@ -3,10 +3,27 @@
    .stack (a column) and .row (a wrapping line) take --gap; .tight and .loose
    step it. .muted and .small adjust text. .sr-only hides text from sight
    and keeps it for screen readers.
-   Focus reads --focus-ring (an outline, default 2px solid var(--focus)) and
-   --focus-glow (a box-shadow, default none), both set in the theme.
-   State classes: every part honours .is-hover, .is-active and .is-focus
-   beside :hover, :active and :focus-visible, so a specimen can pin a state. */
+   Keyboard focus shows a control's own pressed look, never a ring hugging
+   it: a button its press fill, a text link its chip. --focus-ring (an
+   outline) and --focus-glow (a box-shadow) are opt-in theme tokens, both
+   none by default.
+   A text link (an a[href] that is no part) wears a chip on hover, press and
+   keyboard focus: a fill drawn by ::before outside the text, so the text
+   never moves. Knobs on the link: --link-pad-y (--space-2) --link-pad-x
+   (--space-6) --link-radius (--radius-control) --link-bg-hover (--fill)
+   --link-bg-press (--fill-hover, also the focus fill) --link-chip ('' draws
+   it, none draws none: for a link stretched over a card, which must then
+   say position: static).
+   States: every interactive part has five looks. Default; :hover;
+   :focus-visible (keyboard only, never bare :focus), drawn as its active
+   fill; :active, which also stays while it is current or on
+   ([aria-current], [aria-pressed='true'], [aria-expanded='true'],
+   [aria-selected='true'], [aria-checked='true'] where they apply); and
+   disabled (:disabled, [aria-disabled='true']), which drops hover and
+   active but keeps focus, since an aria-disabled control stays focusable.
+   .is-hover, .is-active, .is-focus and .is-disabled pin a state for a
+   specimen. A text link is current with aria-current, and disabled with
+   aria-disabled='true' (--link-disabled, an opacity, 0.45). */
 
 @layer designrail.base {
   *, *::before, *::after { box-sizing: border-box; }
@@ -30,9 +47,37 @@
   .small { font-size: var(--font-size-small); }
   .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 
-  /* Keyboard focus only: a pointer press never lights a ring. */
-  :focus:not(:focus-visible) { outline: none; }
+  /* Keyboard focus only (:focus-visible: browsers draw nothing on a pointer
+     press). Each part shows its pressed look; the ring and glow are opt-in. */
   :focus-visible, .is-focus { outline: var(--focus-ring); outline-offset: 2px; box-shadow: var(--focus-glow); }
+
+  /* A text link's chip: padded wider than tall, slightly rounded, behind
+     the text, and it takes no room. */
+  :where(a[href]:not(.btn, .icon-btn, .menu-item, .pill, .card)) {
+    --link-pad-y: var(--space-2);
+    --link-pad-x: var(--space-6);
+    --link-radius: var(--radius-control);
+    --link-bg-hover: var(--fill);
+    --link-bg-press: var(--fill-hover);
+    --link-chip: '';
+    --link-disabled: 0.45;
+    position: relative;
+    isolation: isolate;
+  }
+  :where(a[href]:not(.btn, .icon-btn, .menu-item, .pill, .card))::before {
+    content: var(--link-chip);
+    position: absolute;
+    z-index: -1;
+    inset: calc(var(--link-pad-y) * -1) calc(var(--link-pad-x) * -1);
+    border-radius: var(--link-radius);
+    background: transparent;
+    pointer-events: none;
+    transition: background-color var(--duration-fast) var(--ease-out);
+  }
+  :where(a[href]:not(.btn, .icon-btn, .menu-item, .pill, .card)):is(:hover, .is-hover):not([aria-disabled='true'], .is-disabled)::before { background: var(--link-bg-hover); }
+  :where(a[href]:not(.btn, .icon-btn, .menu-item, .pill, .card)):is(:active, .is-active, [aria-current]:not([aria-current='false'])):not([aria-disabled='true'], .is-disabled)::before,
+  :where(a[href]:not(.btn, .icon-btn, .menu-item, .pill, .card)):is(:focus-visible, .is-focus)::before { background: var(--link-bg-press); }
+  :where(a[href]:not(.btn, .icon-btn, .menu-item, .pill, .card)):is([aria-disabled='true'], .is-disabled) { opacity: var(--link-disabled); cursor: default; }
 
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { transition-duration: 0ms !important; animation-duration: 0ms !important; }

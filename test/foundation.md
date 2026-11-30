@@ -108,9 +108,10 @@ in that part's header comment, in the README's "The kit" section and in the
 
 In `kit/`:
 
-- `tokens.css` defines `--focus-ring: 2px solid var(--focus)` and
-  `--focus-glow: none`, `src/contract.js` lists both with those `derive`
-  values, and `parts/base.css` draws `:focus-visible` from them.
+- `tokens.css` defines `--focus-ring: none` and `--focus-glow: none`,
+  `src/contract.js` lists both with those `derive` values, and
+  `parts/base.css` still draws `:focus-visible` from them, so a theme can
+  opt back into a ring.
 - `.btn` sets `appearance: none` and uses `min-height` (no `height`), its disabled rule sets
   `cursor: default` and no `pointer-events: none`, and `aria-busy='true'`
   draws a ring whose `content` is `var(--btn-busy-ring)` (default `''`).
@@ -135,6 +136,80 @@ In `kit/`:
 - `.toast:has(> .btn:last-child)` sets `--toast-pad-end` rather than a
   padding.
 
+## keyboard focus is the control's pressed look, never a ring
+
+In `kit/`:
+
+- No file under `parts/` (`tooltip.css` aside, which this test does not
+  read) sets `outline` to anything but `var(--focus-ring)` or `none`, and
+  only `parts/base.css` reads `--focus-ring`.
+- In `parts/button.css`, `.btn:focus-visible, .btn.is-focus` sets
+  `background: var(--btn-bg-press)` and no `transform`; `.icon-btn`'s
+  `:focus-visible` and `.is-focus` share the rule that sets
+  `background: var(--icon-btn-bg-press)`. Neither changes `padding`.
+- In `parts/dropdown.css`, `.menu-item:focus-visible` shares the rule that
+  sets `background: var(--menu-item-bg-press)` with `:active`,
+  `[aria-checked='true']`, `[aria-selected='true']` and `[aria-current]`.
+- In `parts/field.css`, the accent-rim rule selects `.input:focus-visible`,
+  `.input:focus-within` and `.input.is-focus` and draws no outline, and
+  `.check > input:focus-visible` sets a `box-shadow` that reads
+  `--fill-press`.
+- No file under `parts/` (`tooltip.css` aside) has a selector with `:focus`
+  that is not `:focus-visible` or `:focus-within`; `parts/base.css` has no
+  `:focus:not(:focus-visible)` rule.
+- In `parts/base.css`, text links are selected with
+  `:where(a[href]:not(.btn, .icon-btn, .menu-item, .pill, .card))` (no
+  specificity). They declare `--link-pad-y: var(--space-2)`,
+  `--link-pad-x: var(--space-6)`, `--link-radius: var(--radius-control)`,
+  `--link-bg-hover: var(--fill)`, `--link-bg-press: var(--fill-hover)` and
+  `--link-chip: ''`, and set `position: relative`. Their `::before` has
+  `content: var(--link-chip)`, `position: absolute`, a negative `inset` of
+  `--link-pad-y` by `--link-pad-x`, `border-radius: var(--link-radius)`, a
+  `z-index` below the text and `pointer-events: none`; it never sets
+  `padding` or `margin` on the link itself. `:hover`/`.is-hover` fill it with
+  `--link-bg-hover`; `:active`, `.is-active`, `:focus-visible` and
+  `.is-focus` fill it with `--link-bg-press`, and so does
+  `[aria-current]` (not `[aria-current='false']`).
+- Every one of the six `--link-*` knobs is named in `parts/base.css`'s
+  header comment, in the README's `### base` section and in the `0.5.0`
+  entry of `kit/changes.json` (under `added.knobs.base`).
+
+## every interactive part has its five states
+
+In `kit/parts/` (`tooltip.css` aside):
+
+- `.btn`, `.icon-btn`, text links, `.menu-item` and a pill that is a
+  `<button>` or link each have a hover rule, a `:focus-visible` rule, an
+  active rule and a disabled rule (`:disabled` or `[aria-disabled='true']`,
+  and `.is-disabled`). Each disabled rule sets an opacity from a knob
+  (`--btn-disabled`, `--icon-btn-disabled`, `--link-disabled`,
+  `--menu-item-disabled`, `--pill-disabled`, each `0.45`) and
+  `cursor: default`, never `pointer-events: none`.
+- Every hover and active rule of `.icon-btn`, text links, `.menu-item`,
+  `.input` and button pills is guarded with
+  `:not(:disabled, [aria-disabled='true'], .is-disabled)` (text links:
+  `:not([aria-disabled='true'], .is-disabled)`); `.btn` resets hover and
+  active in its disabled rule instead. No focus rule is guarded.
+- The pressed fill stays while on: `.btn` and `.icon-btn` on
+  `[aria-pressed='true']`, `[aria-expanded='true']` and `[aria-current]`;
+  `.menu-item` on `[aria-checked='true']`, `[aria-selected='true']` and
+  `[aria-current]`; button pills on `[aria-pressed='true']`,
+  `[aria-selected='true']` and `[aria-current]`.
+- `.check:has(> input:…disabled…)` sets `opacity: var(--check-disabled)`,
+  and `.input`'s disabled rule covers `:disabled`, `[aria-disabled='true']`
+  and `.is-disabled`.
+- Every new knob (`--link-disabled`, `--icon-btn-disabled`,
+  `--menu-item-bg-hover`, `--menu-item-bg-press`, `--menu-item-disabled`,
+  `--check-disabled`, `--pill-bg-hover`, `--pill-bg-press`,
+  `--pill-disabled`) is declared with a default in its part, named in its
+  part's header comment and in the README's "The kit" section, and listed
+  under `added.knobs` in the `0.5.0` entry of `kit/changes.json`, which
+  also adds the class `.is-disabled`.
+- A copy of `parts/base.css`, `button.css`, `dropdown.css`, `field.css` and
+  `pill.css` in a temporary project's `styles/` folder, with
+  `kit/tokens.css` as its token file, gets no `interaction-states` hit from
+  `check --no-cache --json`.
+
 ## redundant flags what the foundation already gives the same selector
 
 With the theme and `src/app.css` containing:
@@ -153,3 +228,23 @@ are exactly `*`, `.muted`, `.actions { display }` and `.actions { gap }`:
 `.card`'s border differs from the part's own transparent rim, `.list .card`
 is a different selector, and `.btn` sets neither value the part does. The
 `*` and `.muted` messages end `delete the rule`.
+
+## the tooltip part is wired in and opts in to nothing by itself
+
+In `kit/`:
+
+- `foundation.css` imports `./parts/tooltip.css`, and `foundation.js`
+  exports `tips` from `./parts/tooltip.js`.
+- `parts/tooltip.css` styles only `.tip[popover]` (never a bare `.tip`, so a
+  project's own `.tip` class is untouched), declares every `--tip-*` knob it
+  reads with a default, and names each in its header comment and in the
+  README's `### tooltip` section.
+- `parts/tooltip.css` defaults `--tip-offset` to `var(--space-4)` and
+  `--tip-delay` to `0ms`, fades `opacity` on `--tip-duration` and `--tip-ease`, and its
+  `--tip-edge-*` knobs read `env(safe-area-inset-…)`.
+- `parts/tooltip.js` sets `aria-hidden` and `popover` on the element it
+  builds, reads `--tip-outset` from the control, prefers `bottom`, matches `.icon-btn[aria-label]`, `[data-tip]` and `[title]`, skips
+  `data-tip="off"` and `pointerType === 'touch'`, and sets the tip's text
+  with `textContent`.
+- `src/kit.js` lists `tooltip` with both files, and `kit/changes.json`'s
+  `0.5.0` entry adds the part `tooltip`.

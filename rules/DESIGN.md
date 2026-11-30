@@ -61,6 +61,19 @@ and `check` and `audit` refuse a config that lowers one.
   glyph's ink sits where its font puts it, so a theme with its own
   `--font-ui` tunes `--icon-btn-glyph-lift` until `×` is centred.
   {parts.icon-button · eye}
+- An icon-only control is named by its `aria-label`, and `tips()` shows that
+  name as its tooltip. Never a `title` for it, never a tooltip that says
+  more than the name: phones never see it. {parts.tooltip · eye}
+- **Every interactive element has five states**: default; `:hover`;
+  `:focus-visible` (keyboard only, never bare `:focus`), drawn as its active
+  fill, never an outline or a ring hugging it: a button's press fill inside
+  its padding, a text link's chip (a fill padded wider than tall, slightly
+  rounded, that takes no room); `:active`, which stays while the element is
+  current or on (`aria-current`, `aria-pressed`, `aria-expanded`,
+  `aria-selected`, `aria-checked`); and disabled (`:disabled`,
+  `aria-disabled="true"`), with no hover or active change. An aria-disabled
+  control stays focusable, so it keeps its focus look.
+  {parts.states · check: interaction-states}
 
 ## Layout
 
@@ -108,6 +121,5 @@ on its own in the block; without a reason it doesn't count.
 ## Type and motion
 
 - **Sentence case labels, no tracked-out capitals.** {type.case · check: tracked-caps}
-- **Focus glow is for the keyboard only** (`:focus-visible`). {motion.focus · eye}
 - **Motion uses the duration and easing tokens**, and stops under
   `prefers-reduced-motion`. {motion.tokens · eye}

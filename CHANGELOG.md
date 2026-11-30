@@ -3,6 +3,122 @@
 Every foundation release also has an entry in `kit/changes.json`, which
 `designrail upgrade` reads to move a project forward.
 
+## 0.5.3
+
+- `interaction-states` is an **error** by default, not a warning: `check`
+  (and its git hook) fails a control without all its states. Set
+  `rules: { "interaction-states": "warn" }` in `designrail.config.json` for
+  the old behaviour.
+- It also flags a hover whose element has no pressed state (`missing:
+  active`): `:active`, `:has(:active)` for a look lit by a control inside,
+  or a state that stays on (`[aria-current]`, `[aria-pressed='true']`,
+  `[aria-expanded='true']`, `[aria-selected='true']`, `[aria-checked='true']`,
+  `:checked`).
+- `audit` has a **States** section: every interactive element and which of
+  hover, focus-visible, active and disabled it has, with the ones missing
+  a state listed first; the `technique` line says how many have every
+  state. The HTML report has the same table.
+- Foundation: `.input` shows its focus rim while pressed, its active state.
+
+## 0.5.2
+
+- Every interactive state has its own look: default, then hover a step
+  lighter, then focus and active a step lighter again; disabled is the
+  default at low opacity. The fill steps were 4% apart and read as one on a
+  dark page; `--fill-hover` is now 12% (was 10%) and `--fill-press` 18%
+  (was 14%), which every part that steps through them follows.
+- `.btn.primary` and `.btn.danger` press to their own deeper shade (the
+  accent or danger mixed with 28% and 24% of `--text`) instead of reusing
+  the hover fill, so hover and focus/active differ there too.
+- A toast's button gets its own press fill (30% of `--toast-fg`) instead
+  of falling back to the page's `--fill-press`.
+
+## 0.5.1
+
+- The `designrail` command runs once installed. `bin/designrail.js` was
+  published without its executable bit, so `npx designrail` (and
+  `node_modules/.bin/designrail`) failed with "Permission denied" on npm
+  versions that don't add it at install. It now ships as `0755`, and a
+  release test keeps it that way. No foundation changes.
+
+## 0.5.0
+
+- New part, **tooltip** (`parts/tooltip.css`, `parts/tooltip.js`). Call
+  `tips()` from `foundation.js` once and:
+  - every `.icon-btn` with an `aria-label` shows that label as a tooltip;
+  - `[data-tip]` shows its value, or the `aria-label` when empty;
+    `data-tip="off"` opts out;
+  - every `title` is taken over (moved to `data-tip`, and to the element's
+    name when it was the only one), so the browser's tooltip never shows.
+    `tips({ titles: false })` leaves them alone.
+- It shows on hover and keyboard focus at once (`--tip-delay` adds a
+  wait), never on touch. Escape, a press or leaving hides it. One
+  `[popover]` in the top layer, `aria-hidden`.
+- Placement works for any control in any view: below the control's drawn
+  box (`--tip-outset`) by `--tip-offset` (4px), then above, right, left
+  (`data-tip-side` picks the first). It wraps narrower to fit a side, widens
+  for a long description that fits nowhere, and stays inside the visual
+  viewport, clear of the safe-area insets, and inside the page column (the
+  outermost inset ancestor, or `[data-tip-bound]`) so it never runs into
+  the page's gutter. It follows the control through scroll, resize and
+  zoom, and the line of a wrapped link under the pointer.
+- Long descriptions wrap in balanced lines and keep their line breaks.
+- It wears the control's colour: the background the control shows (its
+  own, or a `::before`/`::after` hover chip), blended over the page when
+  see-through; `--tip-bg` on the control overrides it. Its text is black or
+  white, whichever contrasts more, so at least 4.5:1 on any colour.
+- It fades in and out on the control's own hover transition (duration,
+  easing, delay), so the two move as one; no transition means instant.
+- `foundation.js` ships types (`foundation.d.ts`), so TypeScript projects
+  import it without a shim.
+- New base rule `{parts.tooltip · eye}`. `kit` and `eject` know the part.
+- **Focus is no longer a ring.** Keyboard focus shows each control's own
+  pressed look: `.btn` its `--btn-bg-press` fill (no press transform),
+  `.icon-btn` its `--icon-btn-bg-press` fill, `.menu-item` its hover fill,
+  `.input` its accent rim, a `.check` box a `--fill-press` halo. Each keeps
+  its own padding.
+- Text links get a chip on hover, press and keyboard focus: a `::before`
+  fill outside the text (`--space-2` by `--space-6` by default, wider than
+  tall, `--radius-control`), so nothing moves. New knobs on the link:
+  `--link-pad-y`, `--link-pad-x`, `--link-radius`, `--link-bg-hover`,
+  `--link-bg-press`, `--link-chip`. The link is `position: relative`; a link
+  stretched over a card sets `--link-chip: none` and `position: static`.
+- `--focus-ring` now defaults to `none` (was `2px solid var(--focus)`).
+  It and `--focus-glow` stay as opt-in theme tokens: a theme that wants the
+  old ring sets `--focus-ring: 2px solid var(--focus)`.
+- **Five states for every interactive element**, a new base rule
+  `{parts.states · check: interaction-states}` that replaces the unchecked
+  `{motion.focus}`: default, hover, focus-visible (the active fill, never
+  an outline or bare `:focus`), active (which stays while current or on)
+  and disabled (no hover or active; focus stays, since an aria-disabled
+  control is focusable). The kit now follows it everywhere:
+  - no bare `:focus` rule is left: base drops its
+    `:focus:not(:focus-visible)` reset (browsers draw nothing on a pointer
+    focus) and `.input` lights on `:focus-visible` and `:focus-within`;
+  - the pressed fill stays while a control is on: `.btn` and `.icon-btn`
+    on `aria-pressed`, `aria-expanded` and `aria-current`; a text link on
+    `aria-current`; a `.menu-item` on `aria-checked`, `aria-selected` and
+    `aria-current`; a button pill on `aria-pressed`, `aria-selected` and
+    `aria-current`;
+  - disabled (`:disabled`, `aria-disabled='true'`, `.is-disabled`) dims and
+    drops hover and press on `.btn` (as before), `.icon-btn`
+    (`--icon-btn-disabled`), text links (`--link-disabled`), `.menu-item`
+    (`--menu-item-disabled`), `.input`, `.check` (`--check-disabled`) and
+    button pills (`--pill-disabled`);
+  - `.menu-item` gets `--menu-item-bg-hover` and `--menu-item-bg-press`
+    (focus and press now show the press fill), and a pill that is a
+    `<button>` or link gets hover and press fills (`--pill-bg-hover`,
+    `--pill-bg-press`);
+  - `.is-disabled` joins the state classes for specimens.
+- New `check` rule **`interaction-states`** (`warn`): a bare `:focus`
+  selector (instead: `:focus-visible`), `outline` as the focus look on a
+  `:focus-visible` rule (instead: the active fill), a `:hover` whose element
+  has no `:focus-visible`, `:focus-within` or `:has(:focus-visible)` rule in
+  the same file, and a `:hover` or `:active` that still lights a disabled
+  control (the file styles it disabled, or it is a native `button`,
+  `input`, `select` or `textarea`). `:focus:not(:focus-visible)` resets,
+  `outline: none` and `var(--focus-ring)` pass.
+
 ## 0.4.0
 
 - `audit` no longer claims more than it checks. Under the score, **Not

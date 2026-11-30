@@ -23,7 +23,7 @@
   },
   {
     "version": "0.2.0",
-    "notes": "The kit becomes the foundation: one import (@rickycourtes/designrail/foundation.css), cascade layers so a project's own CSS always wins, and knobs on every part (--btn-bg, --card-pad, --input-rim…) to restyle it without editing it. .btn.outline is new. `add` is now `eject`.",
+    "notes": "The kit becomes the foundation: one import (@rickycourtes/designrail/foundation.css), cascade layers so a project's own CSS always wins, and knobs on every part (--btn-bg, --card-pad, --input-rim\u2026) to restyle it without editing it. .btn.outline is new. `add` is now `eject`.",
     "renamed": {},
     "added": {
       "tokens": [],
@@ -263,7 +263,7 @@
   },
   {
     "version": "0.3.8",
-    "notes": "Icon buttons size their icon to the circle (0.4 of it) and give a text glyph like × the same ink as an svg, vertically centred. New knobs on .icon-btn: --icon-btn-icon, --icon-btn-glyph, --icon-btn-glyph-lift. The kit's close buttons use an svg ×.",
+    "notes": "Icon buttons size their icon to the circle (0.4 of it) and give a text glyph like \u00d7 the same ink as an svg, vertically centred. New knobs on .icon-btn: --icon-btn-icon, --icon-btn-glyph, --icon-btn-glyph-lift. The kit's close buttons use an svg \u00d7.",
     "renamed": {},
     "added": {
       "tokens": [],
@@ -277,6 +277,90 @@
   {
     "version": "0.4.0",
     "notes": "New helper .sr-only in base: hides text from sight, keeps it for screen readers. check gains the technique rules (hacks with a better way), audit a technique score and a Not checked list. No existing part changes.",
+    "renamed": {},
+    "added": {
+      "tokens": [],
+      "parts": []
+    },
+    "removed": {
+      "tokens": [],
+      "parts": []
+    }
+  },
+  {
+    "version": "0.5.0",
+    "notes": "New part: tooltip. tips() in foundation.js shows a styled tooltip on hover and keyboard focus for every .icon-btn with an aria-label, every [data-tip], and every [title], which it takes over so the browser's own never shows. It goes below the control's drawn box, 4px off, and moves to another side, wraps narrower or widens only when it must, staying inside the visible area at any size; long descriptions wrap in balanced lines. It wears the control's hover colour with black or white text (at least 4.5:1), and fades with the control's own hover transition. Knobs: --tip-bg, --tip-fg, --tip-duration, --tip-ease, --tip-radius, --tip-pad-y, --tip-pad-x, --tip-font, --tip-max-w, --tip-shadow, --tip-offset, --tip-delay, --tip-edge-top/right/bottom/left, and --tip-bg and --tip-outset on the control. Focus is no longer a ring: keyboard focus shows each control's pressed look (.btn and .icon-btn their press fill, .menu-item its hover fill, .input its accent rim, a .check box a halo), and every text link gets a chip on hover, press and focus, drawn by ::before outside the text so nothing moves. --focus-ring now defaults to none; it and --focus-glow stay opt-in (set --focus-ring: 2px solid var(--focus) for the old ring). New knobs on a text link: --link-pad-y, --link-pad-x, --link-radius, --link-bg-hover, --link-bg-press, --link-chip; a link stretched over a card sets --link-chip: none and position: static. Five states for every interactive element, a new base rule {parts.states \u00b7 check: interaction-states} replacing {motion.focus}: default, hover, focus-visible (the active fill, never an outline or bare :focus), active (which stays while current or on: aria-current, aria-pressed, aria-expanded, aria-selected, aria-checked) and disabled (:disabled, aria-disabled='true', .is-disabled: no hover or active, focus kept). The kit drops its :focus:not(:focus-visible) reset and .input's bare :focus; .btn, .icon-btn, text links, .menu-item and button pills keep the press fill while on, and dim without hover or press when disabled. New check rule interaction-states (warn): bare :focus, outline as a focus look, a hover with no focus-visible rule in its file, and a hover or active that still lights a disabled control. New knobs: --link-disabled; --icon-btn-disabled; --menu-item-bg-hover, --menu-item-bg-press, --menu-item-disabled; --check-disabled; --pill-bg-hover, --pill-bg-press, --pill-disabled. New state class .is-disabled.",
+    "renamed": {},
+    "added": {
+      "tokens": [],
+      "parts": [
+        "tooltip"
+      ],
+      "knobs": {
+        "base": [
+          "--link-pad-y",
+          "--link-pad-x",
+          "--link-radius",
+          "--link-bg-hover",
+          "--link-bg-press",
+          "--link-chip",
+          "--link-disabled"
+        ],
+        "button": [
+          "--icon-btn-disabled"
+        ],
+        "dropdown": [
+          "--menu-item-bg-hover",
+          "--menu-item-bg-press",
+          "--menu-item-disabled"
+        ],
+        "field": [
+          "--check-disabled"
+        ],
+        "pill": [
+          "--pill-bg-hover",
+          "--pill-bg-press",
+          "--pill-disabled"
+        ]
+      },
+      "classes": [
+        ".is-disabled"
+      ]
+    },
+    "removed": {
+      "tokens": [],
+      "parts": []
+    }
+  },
+  {
+    "version": "0.5.1",
+    "notes": "No foundation changes. The designrail CLI is executable once installed: bin/designrail.js ships with mode 0755, so npx designrail no longer fails with Permission denied.",
+    "renamed": {},
+    "added": {
+      "tokens": [],
+      "parts": []
+    },
+    "removed": {
+      "tokens": [],
+      "parts": []
+    }
+  },
+  {
+    "version": "0.5.2",
+    "notes": "Every interactive state has its own look. --fill-hover is 12% (was 10%) and --fill-press 18% (was 14%), so default, hover and focus/active each step lighter. .btn.primary and .btn.danger press to their own deeper shade instead of reusing the hover fill, and a toast's button has its own press fill.",
+    "renamed": {},
+    "added": {
+      "tokens": [],
+      "parts": []
+    },
+    "removed": {
+      "tokens": [],
+      "parts": []
+    }
+  },
+  {
+    "version": "0.5.3",
+    "notes": "interaction-states is an error by default: check fails a hover with no focus-visible or no pressed (active) state, a bare :focus, an outline focus, or a hover that still lights a disabled control. It now also flags a hover whose element has no active state. audit lists every interactive element under States with the states it has and lacks, and the technique line says how many have every state. .input shows its focus rim while pressed. To keep the old severity, set rules['interaction-states'] to 'warn' in designrail.config.json.",
     "renamed": {},
     "added": {
       "tokens": [],

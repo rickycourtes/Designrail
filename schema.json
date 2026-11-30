@@ -97,7 +97,8 @@
         "viewport-vh": {},
         "padding-ratio": {},
         "float-layout": {},
-        "sr-only-copy": {}
+        "sr-only-copy": {},
+        "interaction-states": {}
       }
     },
     "duplicates": {
