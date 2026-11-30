@@ -370,5 +370,18 @@
       "tokens": [],
       "parts": []
     }
+  },
+  {
+    "version": "0.5.4",
+    "notes": "README: drop the line about where the rules came from.",
+    "renamed": {},
+    "added": {
+      "tokens": [],
+      "parts": []
+    },
+    "removed": {
+      "tokens": [],
+      "parts": []
+    }
   }
 ]

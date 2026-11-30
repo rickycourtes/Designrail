@@ -914,8 +914,6 @@ the base doesn't say; one that reuses a base `{id}` fails `check`
 - `audit`: `designrail audit` reports it.
 - `eye`: a person or agent has to look.
 
-The rules came out of Popup's design system.
-
 **Tokens**
 - Read semantic tokens, never a literal. `{tokens.no-hardcoded · check: hardcoded}`
 - Primitives are for token files; the space, radius and font-size steps are

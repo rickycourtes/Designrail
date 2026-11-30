@@ -3,6 +3,10 @@
 Every foundation release also has an entry in `kit/changes.json`, which
 `designrail upgrade` reads to move a project forward.
 
+## 0.5.4
+
+- README: drop the line about where the rules came from.
+
 ## 0.5.3
 
 - `interaction-states` is an **error** by default, not a warning: `check`
