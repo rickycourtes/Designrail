@@ -344,5 +344,18 @@
       "tokens": [],
       "parts": []
     }
+  },
+  {
+    "version": "0.5.2",
+    "notes": "Every interactive state has its own look. --fill-hover is 12% (was 10%) and --fill-press 18% (was 14%), so default, hover and focus/active each step lighter. .btn.primary and .btn.danger press to their own deeper shade instead of reusing the hover fill, and a toast's button has its own press fill.",
+    "renamed": {},
+    "added": {
+      "tokens": [],
+      "parts": []
+    },
+    "removed": {
+      "tokens": [],
+      "parts": []
+    }
   }
 ]

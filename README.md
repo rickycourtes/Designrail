@@ -490,8 +490,8 @@ the project has no value of its own.
 | `--surface-sunken` | colour | A well: code, a tray, an inset field. | `color-mix(in oklab, var(--surface), var(--text) 4%)` |
 | `--surface-scrim` | colour | Dims the page behind a dialog. | `color-mix(in srgb, #000 45%, transparent)` |
 | `--fill` | colour | A control at rest: one shade off what it sits on. | `color-mix(in srgb, var(--text) 6%, transparent)` |
-| `--fill-hover` | colour | The next shade, under the pointer. | `color-mix(in srgb, var(--text) 10%, transparent)` |
-| `--fill-press` | colour | Pressed or selected. | `color-mix(in srgb, var(--text) 14%, transparent)` |
+| `--fill-hover` | colour | The next shade, under the pointer. | `color-mix(in srgb, var(--text) 12%, transparent)` |
+| `--fill-press` | colour | Pressed or selected. | `color-mix(in srgb, var(--text) 18%, transparent)` |
 | `--text` | colour | Body text. | from the project |
 | `--text-muted` | colour | Secondary text: hints, meta. | `color-mix(in oklab, var(--text) 70%, var(--surface))` |
 | `--text-faint` | colour | Placeholders and disabled. | `color-mix(in oklab, var(--text) 45%, var(--surface))` |

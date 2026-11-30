@@ -112,8 +112,8 @@
   }
   @keyframes designrail-spin { to { transform: rotate(1turn); } }
 
-  .btn.primary { --btn-bg: var(--accent); --btn-bg-hover: var(--accent-hover); --btn-bg-press: var(--accent-hover); --btn-fg: var(--text-on-accent); }
-  .btn.danger { --btn-bg: var(--danger); --btn-bg-hover: color-mix(in oklab, var(--danger), var(--text) 12%); --btn-bg-press: var(--btn-bg-hover); --btn-fg: var(--text-on-accent); }
+  .btn.primary { --btn-bg: var(--accent); --btn-bg-hover: var(--accent-hover); --btn-bg-press: color-mix(in oklab, var(--accent), var(--text) 28%); --btn-fg: var(--text-on-accent); }
+  .btn.danger { --btn-bg: var(--danger); --btn-bg-hover: color-mix(in oklab, var(--danger), var(--text) 12%); --btn-bg-press: color-mix(in oklab, var(--danger), var(--text) 24%); --btn-fg: var(--text-on-accent); }
   .btn.outline { --btn-bg: transparent; --btn-rim: var(--border-strong); }
   .btn.quiet { --btn-bg: transparent; --btn-bg-hover: var(--fill); --btn-bg-press: var(--fill-hover); --btn-fg: var(--text-muted); --btn-fg-hover: var(--text); }
   .btn.small { --btn-h: 32px; --btn-line: 16px; --btn-font-size: var(--font-size-small); --btn-hit: var(--control-h); --btn-hit-area: ''; }

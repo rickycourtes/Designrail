@@ -9,8 +9,8 @@ export const CONTRACT = [
   { name: '--surface-sunken', group: 'colour', role: 'bg', about: 'A well: code, a tray, an inset field.', derive: 'color-mix(in oklab, var(--surface), var(--text) 4%)' },
   { name: '--surface-scrim', group: 'colour', role: 'bg', about: 'Dims the page behind a dialog.', derive: 'color-mix(in srgb, #000 45%, transparent)' },
   { name: '--fill', group: 'colour', role: 'bg', about: 'A control at rest: one shade off what it sits on.', derive: 'color-mix(in srgb, var(--text) 6%, transparent)' },
-  { name: '--fill-hover', group: 'colour', role: 'bg', about: 'The next shade, under the pointer.', derive: 'color-mix(in srgb, var(--text) 10%, transparent)' },
-  { name: '--fill-press', group: 'colour', role: 'bg', about: 'Pressed or selected.', derive: 'color-mix(in srgb, var(--text) 14%, transparent)' },
+  { name: '--fill-hover', group: 'colour', role: 'bg', about: 'The next shade, under the pointer.', derive: 'color-mix(in srgb, var(--text) 12%, transparent)' },
+  { name: '--fill-press', group: 'colour', role: 'bg', about: 'Pressed or selected.', derive: 'color-mix(in srgb, var(--text) 18%, transparent)' },
   // colour: text
   { name: '--text', group: 'colour', role: 'text', about: 'Body text.' },
   { name: '--text-muted', group: 'colour', role: 'text', about: 'Secondary text: hints, meta.', derive: 'color-mix(in oklab, var(--text) 70%, var(--surface))' },

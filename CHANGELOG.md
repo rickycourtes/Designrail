@@ -3,6 +3,19 @@
 Every foundation release also has an entry in `kit/changes.json`, which
 `designrail upgrade` reads to move a project forward.
 
+## 0.5.2
+
+- Every interactive state has its own look: default, then hover a step
+  lighter, then focus and active a step lighter again; disabled is the
+  default at low opacity. The fill steps were 4% apart and read as one on a
+  dark page; `--fill-hover` is now 12% (was 10%) and `--fill-press` 18%
+  (was 14%), which every part that steps through them follows.
+- `.btn.primary` and `.btn.danger` press to their own deeper shade (the
+  accent or danger mixed with 28% and 24% of `--text`) instead of reusing
+  the hover fill, so hover and focus/active differ there too.
+- A toast's button gets its own press fill (30% of `--toast-fg`) instead
+  of falling back to the page's `--fill-press`.
+
 ## 0.5.1
 
 - The `designrail` command runs once installed. `bin/designrail.js` was
