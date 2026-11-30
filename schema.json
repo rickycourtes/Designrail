@@ -87,7 +87,17 @@
         "contract": {},
         "part-restyle": {},
         "redundant": {},
-        "rules-override": {}
+        "rules-override": {},
+        "sibling-margin": {},
+        "cancel-margin": {},
+        "margin-math": {},
+        "abs-center": {},
+        "important-override": {},
+        "specificity-hack": {},
+        "viewport-vh": {},
+        "padding-ratio": {},
+        "float-layout": {},
+        "sr-only-copy": {}
       }
     },
     "duplicates": {

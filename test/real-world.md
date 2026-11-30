@@ -117,3 +117,5 @@ hit, for `--orphan`, exactly one `part-restyle` hit, for
 - `unresolved` anywhere.
 - `contract`: `tokens/semantic.css` sets `--font-ui`, the one core token
   the fixture would otherwise leave at the foundation's default.
+- any technique rule (`sibling-margin`, `cancel-margin`, `float-layout` and
+  the rest): the near misses at the end of `styles/app.css` are not hacks.

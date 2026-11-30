@@ -22,6 +22,7 @@ export function auditText(a, model, { limit = 6 } = {}) {
     p('  ', dim(`${plural(a.counted.total, 'design value')}${by ? ` = ${by}` : ''}`));
     if (a.counted.neutral) p('  ', dim(`not counted: ${a.counted.neutral} with no design value (0, auto, inherit, none…)`));
   }
+  if (a.unchecked?.length) p('  ', yellow(`Not checked: ${plural(a.unchecked.length, 'rule')} need a look`), dim(` · ${a.unchecked.join(', ')}`));
   p('');
 
   if (!a.colors.items.length) p(bold('Colours'), dim(' · none hard-coded'));
@@ -51,6 +52,12 @@ export function auditText(a, model, { limit = 6 } = {}) {
     p('  ', bold(r.role), dim(` · ${`${r.families.length} families`} → one part with variants: the foundation's ${{ button: '.btn', field: '.input', card: '.card', pill: '.pill', dialog: '.sheet', toast: '.toast', dropdown: '.menu' }[r.role]}`));
     for (const f of r.families.slice(0, 5)) p('    ', cyan(f.family.padEnd(17) + ' '), dim(`${[...f.classes].slice(0, 4).map((x) => (x[0] === '<' ? x : '.' + x)).join(' ')}  ${f.at[0]}`));
   }
+  p('');
+
+  if (!a.hacks.length) p(bold('Hacks'), dim(' · none'));
+  else p(bold('Hacks'), dim(` · ${plural(a.hacks.length, 'block')} with a better way`));
+  for (const h of a.hacks.slice(0, limit)) p('  ', yellow(h.rule), dim(`  ${h.file}:${h.line}`), '  ', h.msg);
+  if (a.hacks.length > limit) p(dim(`  … ${a.hacks.length - limit} more: designrail check lists them all`));
   p('');
 
   if (!a.markup.exact.length && !a.markup.shape.length) p(bold('Repeated markup'), dim(' · none'));
@@ -101,7 +108,7 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{text-align:left
 .vals{display:flex;flex-wrap:wrap;gap:6px}.val{padding:2px 8px;border-radius:6px;background:var(--rim);font-size:12.5px}.val.off{background:#c98a0033}
 </style></head><body><main>
 <div class="card head"><div class="ring"><b>${a.score}</b></div><div><h1>${name}</h1><p class="mute">${model.files.length} files scanned · ${a.hardcoded} hardcoded design values · ${a.tokenFiles.length ? 'tokens: ' + esc(a.tokenFiles.join(', ')) : 'no token files yet'}</p></div></div>
-<div class="card"><h2>Health</h2><div class="bars">${rows(Object.entries(a.breakdown), ([k, v]) => `<div class="bar"><span>${k}</span><div class="track"><i style="width:${(v.score / v.of) * 100}%"></i></div><span>${v.score}/${v.of}</span></div><div class="mute" style="font-size:12.5px;margin:-4px 0 4px 122px">${esc(v.note)}</div>${(v.top ?? []).length ? `<ul class="top">${rows(v.top, (t) => `<li><code>${esc(t.what)}</code> <span class="mute">×${t.count}${t.at ? ' · ' + esc(t.at) : ''}</span></li>`)}</ul>` : ''}`)}</div>${a.counted.total || a.counted.neutral ? `<p class="mute" style="font-size:12.5px;margin:12px 0 0">${a.counted.total} design values${Object.keys(a.counted.by).length ? ' = ' + Object.entries(a.counted.by).sort((x, y) => y[1] - x[1]).map(([k, n]) => `${n} ${k}`).join(' + ') : ''}${a.counted.neutral ? ` · not counted: ${a.counted.neutral} with no design value (0, auto, inherit, none…)` : ''}</p>` : ''}</div>
+<div class="card"><h2>Health</h2><div class="bars">${rows(Object.entries(a.breakdown), ([k, v]) => `<div class="bar"><span>${k}</span><div class="track"><i style="width:${(v.score / v.of) * 100}%"></i></div><span>${v.score}/${v.of}</span></div><div class="mute" style="font-size:12.5px;margin:-4px 0 4px 122px">${esc(v.note)}</div>${(v.top ?? []).length ? `<ul class="top">${rows(v.top, (t) => `<li><code>${esc(t.what)}</code> <span class="mute">×${t.count}${t.at ? ' · ' + esc(t.at) : ''}</span></li>`)}</ul>` : ''}`)}</div>${a.counted.total || a.counted.neutral ? `<p class="mute" style="font-size:12.5px;margin:12px 0 0">${a.counted.total} design values${Object.keys(a.counted.by).length ? ' = ' + Object.entries(a.counted.by).sort((x, y) => y[1] - x[1]).map(([k, n]) => `${n} ${k}`).join(' + ') : ''}${a.counted.neutral ? ` · not counted: ${a.counted.neutral} with no design value (0, auto, inherit, none…)` : ''}</p>` : ''}${a.unchecked?.length ? `<p style="font-size:12.5px;margin:8px 0 0"><b>Not checked: ${plural(a.unchecked.length, 'rule')} need a look.</b> <span class="mute">The score can't see ${a.unchecked.map((id) => `<code>${esc(id)}</code>`).join(', ')}.</span></p>` : ''}</div>
 ${a.colors.items.length ? `<div class="card"><h2>Colours <span class="mute">· ${a.colors.items.length} distinct hard-coded</span></h2>
 ${a.colors.near.length ? `<p class="mute">Near-identical groups: each could be one token.</p>${rows(a.colors.near, (g) => `<div class="group">${g.members.map((m) => `<span class="chip"><span style="background:${m.value}"></span>${m.value} <span class="mute">×${m.count}</span></span>`).join('')}</div>`)}` : ''}
 <p class="mute">All colours by use</p><div class="sw">${rows(a.colors.items.slice(0, 80), (i) => `<span class="chip"><span style="background:${i.value}"></span>${i.value} <span class="mute">×${i.count}</span></span>`)}</div></div>` : '<div class="card"><h2>Colours <span class="mute">· none hard-coded</span></h2></div>'}
@@ -110,6 +117,7 @@ ${a.blocks.groups.length + a.blocks.near.length ? `<div class="card"><h2>Duplica
 ${rows(a.blocks.groups.slice(0, 40), (g) => `<tr><td><code>${esc(g.rules.map((r) => r.sel).join(' ≡ '))}</code></td><td>${g.decls.length}</td><td class="mute">${esc(g.rules.map((r) => `${r.file}:${r.line}`).join(', '))}</td></tr>`)}
 ${rows(a.blocks.near.slice(0, 40), (n) => `<tr><td><code>${esc(n.a.sel)} ≈ ${esc(n.b.sel)}</code> <span class="mute">${Math.round(n.similarity * 100)}%</span></td><td>${n.shared}</td><td class="mute">${esc(`${n.a.file}:${n.a.line}, ${n.b.file}:${n.b.line}`)}</td></tr>`)}</table></div>` : '<div class="card"><h2>Duplicate rule blocks <span class="mute">· none</span></h2></div>'}
 ${a.parts.length ? `<div class="card"><h2>Parts drawn more than one way</h2><table><tr><th>Part</th><th>Families</th><th>Where</th></tr>${rows(a.parts, (r) => `<tr><td><b>${r.role}</b></td><td>${r.families.map((f) => `<code>${esc(f.family)}</code> <span class="mute">(${[...f.classes].slice(0, 4).map((x) => esc(x[0] === '<' ? x : '.' + x)).join(' ')})</span>`).join('<br>')}</td><td class="mute">${r.families.map((f) => esc(f.at[0])).join('<br>')}</td></tr>`)}</table></div>` : '<div class="card"><h2>Parts drawn more than one way <span class="mute">· none</span></h2></div>'}
+${a.hacks.length ? `<div class="card"><h2>Hacks <span class="mute">· ${plural(a.hacks.length, 'block')} with a better way</span></h2><table><tr><th>Rule</th><th>What, and instead</th><th>Where</th></tr>${rows(a.hacks.slice(0, 60), (h) => `<tr><td><code>${esc(h.rule)}</code></td><td>${esc(h.msg)}</td><td class="mute">${esc(`${h.file}:${h.line}`)}</td></tr>`)}</table></div>` : '<div class="card"><h2>Hacks <span class="mute">· none</span></h2></div>'}
 ${a.markup.exact.length + a.markup.shape.length ? `<div class="card"><h2>Repeated markup</h2><table><tr><th>Block</th><th>Copies</th><th>Where</th></tr>${rows(a.markup.exact.slice(0, 30), (m) => `<tr><td><code>${esc(m.label)}</code> <span class="mute">${m.size} elements: ${esc(m.kids)}</span></td><td>${m.count}</td><td class="mute">${esc(m.at.join(', '))}</td></tr>`)}${rows(a.markup.shape.slice(0, 15), (m) => `<tr><td><code>${esc(m.label)}</code> <span class="mute">same shape, other classes</span></td><td>${m.count}</td><td class="mute">${esc(m.at.join(', '))}</td></tr>`)}</table></div>` : '<div class="card"><h2>Repeated markup <span class="mute">· none</span></h2></div>'}
 <p class="mute" style="text-align:center">Generated by designrail</p>
 </main></body></html>`;

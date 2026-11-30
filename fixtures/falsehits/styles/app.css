@@ -8,3 +8,21 @@
 .tray:not(.card) { color: var(--text); }
 /* The subject is a part: still a restyle. */
 .segment:has(> .count) .btn { color: var(--text); }
+/* Technique: none of these is a hack. */
+/* margin: auto pushes items apart: placement, not spacing. */
+.toolbar .spacer { margin-left: auto; }
+.steps > li + li { margin: 0 auto; }
+/* A margin on a block of its own, not on a sibling. */
+.intro { margin-top: var(--space-12); }
+/* Concentric corners subtract tokens on purpose, outside margins. */
+.well { border-radius: calc(var(--radius-card) - var(--space-4)); }
+/* !important under reduced motion is how motion is switched off. */
+@media (prefers-reduced-motion: reduce) { .btn { transition: none !important; } }
+/* vh kept as the fallback for dvh. */
+.full { height: 100vh; height: 100dvh; }
+/* A float that wraps text around an image. */
+.prose img { float: right; }
+/* A negative margin that doesn't cancel the padding: a bleed. */
+.bleed { padding: var(--space-8); margin-inline: calc(var(--space-12) * -1); }
+/* Exempt with a reason. */
+.legacy-widget { /* designrail-ignore: third-party embed lays itself out with floats */ float: left; }

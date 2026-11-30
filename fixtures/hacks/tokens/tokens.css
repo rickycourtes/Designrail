@@ -1,0 +1,9 @@
+:root {
+  --surface: #ffffff;
+  --text: #18181b;
+  --accent: #2f6bff;
+  --text-on-accent: #ffffff;
+  --font-ui: system-ui, sans-serif;
+  --gutter: 12px;
+  --nudge: 6px;
+}

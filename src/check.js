@@ -1,8 +1,6 @@
 // Check: the drift gate. Every rule's hits on the project; with --staged or
 // --base REF, only the hits the change adds (git is the baseline, there is no
 // baseline file), so a messy codebase can adopt it today and only get cleaner.
-import fs from 'node:fs';
-import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { buildModel, slotOf, pickDef } from './model.js';
 import { analyze, ALL_EXT } from './sources.js';
@@ -13,6 +11,10 @@ import { CONTRACT } from './contract.js';
 import { PARTS } from './kit.js';
 import { splitTop } from './css.js';
 import { normValue } from './values.js';
+import { foundationClasses, techniqueHits, TECHNIQUE } from './technique.js';
+import { ruleIds, baseRuleIds, projectRules } from './rules.js';
+
+export { foundationClasses, ruleIds };
 
 // The tokens that make a project look like itself; the rest derive from them.
 const CORE = ['--surface', '--text', '--accent', '--text-on-accent', '--font-ui'];
@@ -32,22 +34,6 @@ function subjectOf(sel) {
   return out.split(/[\s>+~]+/).filter(Boolean).pop() ?? '';
 }
 const LAYOUT = /^(margin(-[\w-]+)?|grid(-[\w-]+)?|flex(-[\w-]+)?|order|align-self|justify-self|place-self|(min-|max-)?(width|height|inline-size|block-size)|position|inset(-[\w-]+)?|top|right|bottom|left|z-index|display|visibility|opacity|pointer-events|transition(-[\w-]+)?|transform|animation(-[\w-]+)?|view-transition-name|contain|cursor|(-webkit-)?user-select|touch-action|-webkit-tap-highlight-color|-webkit-touch-callout|will-change|overflow(-x|-y)?|overscroll-behavior(-[\w-]+)?|scroll-[\w-]+)$/;
-const HELPERS = new Set(['stack', 'row', 'tight', 'loose', 'muted', 'small', 'dot', 'inset', 'end', 'actions']);
-
-// Classes the foundation's parts own: the first class each selector names
-// (.btn in `.btn.primary`, .field in `.field > .label`).
-export function foundationClasses(foundation) {
-  const out = new Set();
-  for (const f of foundation.files) {
-    if (!/parts\/(?!base)/.test(f.path)) continue;
-    for (const r of f.rules) for (const part of splitTop(r.sel ?? '')) {
-      const c = /\.([\w-]+)/.exec(part.split(/[\s>+~]+/)[0] ?? '')?.[1];
-      if (c && !HELPERS.has(c)) out.add(c);
-    }
-  }
-  return out;
-}
-
 // The foundation's declarations by selector (one compound or complex selector,
 // spacing folded; `:where(a, b)` alone counts as a and b) and context (its
 // @media/@supports, @layer dropped: the foundation is layered, the project
@@ -71,21 +57,6 @@ export function foundationDecls(foundation) {
     }
   }
   return out;
-}
-
-// The `{id · checks}` tags of a rules file, with the line each sits on.
-const BASE_RULES = new URL('../rules/DESIGN.md', import.meta.url);
-export function ruleIds(text) {
-  const out = [];
-  text.split('\n').forEach((l, i) => { for (const m of l.matchAll(/\{([a-z][\w-]*\.[\w.-]+)\s*(?:·[^}]*)?\}/g)) out.push({ id: m[1], line: i + 1 }); });
-  return out;
-}
-let baseIds;
-const baseRuleIds = () => (baseIds ??= new Set(ruleIds(fs.readFileSync(BASE_RULES, 'utf8')).map((r) => r.id)));
-// The project's DESIGN.md: what `baselines` read from git, else the file.
-function projectRules(model) {
-  if (model.designRules !== undefined) return model.designRules;
-  try { return fs.readFileSync(path.join(model.root, 'DESIGN.md'), 'utf8'); } catch { return null; }
 }
 
 const SLOTS = new Set(['color', 'space', 'radius', 'font-size', 'font', 'shadow']);
@@ -216,6 +187,11 @@ export function hits(model) {
       const ls = r.decls.find((d) => d.prop === 'letter-spacing' && (parseFloat(d.value) > 0.04 || /[1-9][\d.]*px/.test(d.value)));
       if (up && ls) hit('tracked-caps', f.path, r.line, `${r.sel}: tracked-out capitals; use sentence case`, r.sel);
     }
+  }
+  const tech = TECHNIQUE.filter(on);
+  if (tech.length) {
+    const parts = model.foundation ? foundationClasses(model.foundation) : new Set();
+    for (const t of techniqueHits(model, { parts })) if (on(t.rule)) hit(t.rule, t.file, t.line, t.msg, t.key);
   }
   return out;
 }

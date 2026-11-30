@@ -28,6 +28,8 @@ a codebase's design values.
   that extend the base rules; `fixtures/loosened` holds configs that
   loosen a foundation rule.
 - `fixtures/foundation` holds variants that set the kit's knobs.
+- `fixtures/hacks` plants one hack per technique rule, each under a comment
+  naming it.
 - Never change files in the repo or under `fixtures/`. When a test needs
   to write (`fix --write`, `init`, `extract`, `applyFix`, `applyUpgrade`),
   do it on a copy in a fresh directory from `mktemp -d`.

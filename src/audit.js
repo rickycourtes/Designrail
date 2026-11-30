@@ -3,6 +3,9 @@
 import { colorFacts, colorDistance } from './values.js';
 import { declSet } from './model.js';
 import { inParts, isSpecimen } from './project.js';
+import { techniqueHits } from './technique.js';
+import { foundationClasses } from './check.js';
+import { uncheckedRules } from './rules.js';
 
 const STYLE_ORIGINS = new Set(['css', 'style', 'css-in-js']);
 
@@ -246,6 +249,11 @@ export function audit(model) {
   const dupScore = blocks.rules ? 1 - Math.min(1, (blocks.duplicated + blocks.near.length) / blocks.rules * 2) : 1;
   const extraFamilies = parts.reduce((a, r) => a + r.families.length - 1, 0);
   const reuseScore = 1 - Math.min(1, extraFamilies / 24 + markup.exact.length / 80);
+  // Hacks with a known better way, against every rule block scanned.
+  const hacks = techniqueHits(model, { parts: model.foundation ? foundationClasses(model.foundation) : new Set() });
+  const ruleBlocks = model.files.filter((f) => !model.tokenFiles.has(f.path)).reduce((n, f) => n + f.rules.filter((r) => ['css', 'style', 'css-in-js'].includes(r.origin) && r.decls.length).length, 0);
+  const techScore = ruleBlocks ? Math.max(0, 1 - (hacks.length / ruleBlocks) * 3) : 1;
+  const hackKinds = tally(hacks, (h) => h.rule);
   // The worst offenders behind each line, most uses first: what to fix first.
   const hardLits = tally(model.occ.filter((o) => o.counted), (o) => o.lit.hex ?? o.lit.raw);
   const offs = [...scales.space.offGrid, ...scales.radius.offGrid].sort((a, b) => b.count - a.count);
@@ -257,20 +265,24 @@ export function audit(model) {
       ...blocks.near.slice(0, 3).map((n) => ({ what: `${n.a.sel} ≈ ${n.b.sel}`, count: 2, at: `${n.a.file}:${n.a.line}` }))].slice(0, 3),
     reuse: [...parts.slice(0, 3).map((r) => ({ what: `${r.role}: ${r.families.map((f) => f.family).slice(0, 3).join(', ')}`, count: r.families.length, at: r.families[0].at[0] })),
       ...markup.exact.slice(0, 3).map((m) => ({ what: m.label, count: m.count, at: m.at[0] }))].slice(0, 3),
+    technique: hackKinds.slice(0, 3).map((k) => ({ what: k.value, count: k.count, at: k.at[0] })),
   };
   const breakdown = {
-    tokens: { score: Math.round(tokenRatio * 40), of: 40, note: `${model.slots - model.tokenized} of ${model.slots} design values hard-coded` },
+    tokens: { score: Math.round(tokenRatio * 30), of: 30, note: `${model.slots - model.tokenized} of ${model.slots} design values hard-coded` },
     colors: { score: Math.round(colorScore * 15), of: 15, note: `${colors.items.length} distinct hard-coded colours, ${pl(colors.near.length, 'near-identical group')}` },
     scale: { score: Math.round(gridScore * 15), of: 15, note: `${offUses} of ${spaceSlots} spacing/radius values off the ${model.cfg.grid}px grid` },
     duplication: { score: Math.round(dupScore * 15), of: 15, note: `${blocks.duplicated} of ${blocks.rules} rules duplicated, ${pl(blocks.near.length, 'near-duplicate pair')}` },
     reuse: { score: Math.round(reuseScore * 15), of: 15, note: `${pl(markup.exact.length, 'repeated markup block')}, ${pl(extraFamilies, 'extra part family', 'extra part families')}` },
+    technique: { score: Math.round(techScore * 10), of: 10, note: `${pl(hacks.length, 'hack')} with a better way, in ${pl(ruleBlocks, 'rule block')}` },
   };
   for (const [k, v] of Object.entries(breakdown)) v.top = v.score < v.of ? top[k] : [];
   const score = Object.values(breakdown).reduce((a, b) => a + b.score, 0);
   return {
     score, breakdown, colors, scales, fonts,
     weights: kinds('weight'), shadows: kinds('shadow'), durations: kinds('time'), z: kinds('z'),
-    blocks, parts, markup,
+    blocks, parts, markup, hacks,
+    // What the score can't see: rules a person or an agent has to look at.
+    unchecked: uncheckedRules(model),
     hardcoded: model.slots - model.tokenized,
     counted: { total: model.slots, by: { ...model.slotsBy }, neutral: model.neutral ?? 0 },
     tokenFiles: [...model.tokenFiles],

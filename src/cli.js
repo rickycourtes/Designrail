@@ -21,7 +21,7 @@ const HELP = `${bold('designrail')} ${VERSION}: a design system for any web proj
   ${bold('designrail audit')} [dir] [--html f]       health score, value sprawl, duplicate CSS and markup, parts drawn twice
   ${bold('designrail scan')} [dir]                   what was read and how fast
   ${bold('designrail extract')} [dir] [--dry]        token files from the values the project already uses
-  ${bold('designrail fix')} [dir] [--write] [--snap]  hardcoded values → the tokens that hold them (a preview unless --write)
+  ${bold('designrail fix')} [dir] [--write] [--snap]  hardcoded values → the tokens that hold them, and hacks → their better way where the CSS settles it (a preview unless --write)
   ${bold('designrail check')} [dir] [--staged | --base REF] [--install-hook]
                                            the drift gate; with git, only what a change adds
   ${bold('designrail trace')} <selector | --token> [-C dir]   a value down its token chain, or a token's reach
@@ -160,17 +160,20 @@ export async function main(argv) {
   if (cmd === 'fix') {
     const plan = planFix(model, { snap: flags['--snap'] });
     const total = [...plan.edits.values()].reduce((a, l) => a + l.length, 0);
-    if (json) return say(JSON.stringify({ edits: Object.fromEntries([...plan.edits].map(([f, l]) => [f, l.map(({ line, from, text }) => ({ line, from, to: text }))])), missed: Object.fromEntries(Object.entries(plan.missed).map(([k, m]) => [k, Object.fromEntries(m)])) }));
-    if (!plan.tokens) { say(`${yellow('no tokens')} to map onto. Run ${bold('designrail extract')} first, or point "tokens" in designrail.config.json at your token files.`); return; }
+    if (json) return say(JSON.stringify({ edits: Object.fromEntries([...plan.edits].map(([f, l]) => [f, l.map(({ line, from, text, rule }) => ({ line, from, to: text, ...(rule ? { rule } : {}) }))])), missed: Object.fromEntries(Object.entries(plan.missed).map(([k, m]) => [k, Object.fromEntries(m)])) }));
+    if (!plan.tokens && !plan.technique) { say(`${yellow('no tokens')} to map onto. Run ${bold('designrail extract')} first, or point "tokens" in designrail.config.json at your token files.`); return; }
     const limit = all ? Infinity : Number(flags['--limit'] ?? 12);
     for (const [f, list] of plan.edits) {
       say(bold(f) + dim(` · ${list.length}`));
-      for (const e of list.slice(0, limit)) say(`  ${dim(String(e.line).padStart(4))}  ${red(e.from)} → ${green(e.text)}${e.exact ? '' : yellow('  snapped')}`);
+      const show = (t) => t.trim().replace(/\s*\n\s*/g, ' ⏎ ') || dim('(removed)');
+      for (const e of list.slice(0, limit)) say(`  ${dim(String(e.line).padStart(4))}  ${e.rule ? cyan(e.rule) + ' ' : ''}${e.from ? red(show(e.from)) + ' → ' : green('+ ')}${e.text ? green(show(e.text)) : dim('(removed)')}${e.exact ? '' : yellow('  snapped')}`);
       if (list.length > limit) say(dim(`        … ${list.length - limit} more`));
     }
     const missed = Object.entries(plan.missed).map(([k, m]) => `${k} ${m.size}`).join(', ');
-    if (flags['--write']) { const n = applyFix(root, plan.edits); say(`\n${green('rewrote')} ${n} values in ${plan.edits.size} files`); }
-    else say(`\n${bold(total)} values in ${plan.edits.size} files map to tokens. ${dim('designrail fix --write applies them.')}`);
+    const techEdits = [...plan.edits.values()].flat().filter((e) => e.rule).length;
+    const what = `${total - techEdits} values${plan.technique ? ` and ${plan.technique} hack fix${plan.technique === 1 ? '' : 'es'}` : ''}`;
+    if (flags['--write']) { const n = applyFix(root, plan.edits); say(`\n${green('rewrote')} ${n} edits (${what}) in ${plan.edits.size} files`); }
+    else say(`\n${bold(what)} in ${plan.edits.size} files. ${dim('designrail fix --write applies them.')}`);
     if (missed) say(dim(`No token holds: ${missed} distinct values${flags['--snap'] ? '' : ' (--snap maps ones within ' + model.cfg.snap + 'px of a step)'}. Add them to the token files, or run designrail extract --out.`));
     return;
   }

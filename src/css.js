@@ -40,6 +40,10 @@ export function blankComments(text, lineComments = false) {
 
 // `/* designrail-ignore */` or `/* measured */` inside a value exempts that declaration.
 export const EXEMPT = /\/\*[^]*?(designrail-ignore|\bmeasured\b)[^]*?\*\//;
+// `/* designrail-ignore: reason */` on its own inside a block (not in a value)
+// exempts the whole block from the technique rules, which judge a block, not
+// one value. The reason is kept: an ignore without one doesn't count there.
+const BLOCK_EXEMPT = /\/\*\s*designrail-ignore\b\s*:?\s*([^]*?)\s*\*\//;
 
 export const splitTop = (s) => {
   const parts = [];
@@ -84,7 +88,7 @@ export function parseCss(text, { base = 0, starts, lineComments = false, inline 
   const stack = [{ sel: inline, media: [], rule: null }];
   const top = () => stack[stack.length - 1];
   const ruleOf = (ctx) => {
-    if (!ctx.rule && ctx.sel) { ctx.rule = { sel: ctx.sel, media: ctx.media.join(' and ') || null, line: ctx.line ?? at(0), decls: [] }; rules.push(ctx.rule); }
+    if (!ctx.rule && ctx.sel) { ctx.rule = { sel: ctx.sel, media: ctx.media.join(' and ') || null, line: ctx.line ?? at(0), start: ctx.start ?? base, decls: [] }; rules.push(ctx.rule); }
     return ctx.rule;
   };
   let start = 0, depth = 0, quote = '';
@@ -93,6 +97,8 @@ export function parseCss(text, { base = 0, starts, lineComments = false, inline 
     const raw = bare.slice(start, end);
     const m = /^(\s*)(-?-?[a-zA-Z][\w-]*|--[\w-]+)(\s*):/.exec(raw);
     if (m && top().sel && !/^\s*@/.test(raw)) {
+      const lead = BLOCK_EXEMPT.exec(text.slice(start, start + m[1].length));
+      if (lead) ruleOf(top()).ignore = { reason: lead[1].trim() };
       const colon = m[0].length;
       let vs = start + colon, ve = end;
       while (vs < ve && /\s/.test(bare[vs])) vs++;
@@ -101,7 +107,8 @@ export function parseCss(text, { base = 0, starts, lineComments = false, inline 
       const imp = /\s*!important\s*$/i.exec(bare.slice(vs, ve));
       if (imp) { ve -= imp[0].length; value = text.slice(vs, ve); }
       if (!value) return;
-      const d = { prop: m[2].toLowerCase(), value, line: at(start + m[1].length), vstart: vs + base, vend: ve + base };
+      const d = { prop: m[2].toLowerCase(), value, line: at(start + m[1].length), pstart: start + m[1].length + base, vstart: vs + base, vend: ve + base };
+      if (imp) d.important = true;
       // An exemption comment inside the value (blanked above, so read from the source).
       if (EXEMPT.test(text.slice(start + colon, end))) d.ignored = true;
       ruleOf(top()).decls.push(d);
@@ -128,12 +135,12 @@ export function parseCss(text, { base = 0, starts, lineComments = false, inline 
       } else if (parent.skip) {
         stack.push({ sel: null, media: parent.media, rule: null, skip: true });
       } else {
-        stack.push({ sel: resolveSelector(header, parent.sel === inline ? null : parent.sel) || inline, media: parent.media, rule: null, line: at(lead) });
+        stack.push({ sel: resolveSelector(header, parent.sel === inline ? null : parent.sel) || inline, media: parent.media, rule: null, line: at(lead), start: lead + base });
       }
       start = i + 1;
     } else if (c === '}') {
       statement(i);
-      if (stack.length > 1) stack.pop();
+      if (stack.length > 1) { const ctx = stack.pop(); if (ctx.rule) { ctx.rule.end = i + 1 + base; ctx.rule.open = bare.indexOf('{', ctx.start - base) + base; } }
       start = i + 1;
     }
   }

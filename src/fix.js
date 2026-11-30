@@ -7,6 +7,7 @@ import path from 'node:path';
 import { colorDistance, colorFacts } from './values.js';
 import { roleOfProp } from './contract.js';
 import { tokenIndex, firstFamily, primitivesOf } from './tokens.js';
+import { techniqueHits, foundationClasses } from './technique.js';
 
 export function matcher(model, { snap = false } = {}) {
   const allowed = (t) => model.cfg.allowPrimitives.some((p) => t.name.startsWith(p));
@@ -59,10 +60,30 @@ function colorFactsOf(hex) {
   return factsCache.get(hex);
 }
 
+// Edits overlap when they touch the same text; an insertion at a deleted
+// range's edge doesn't.
+const overlaps = (a, b) => a.start < b.end && b.start < a.end || (a.start === a.end && a.start > b.start && a.start < b.end) || (b.start === b.end && b.start > a.start && b.start < a.end);
+
 export function planFix(model, opts = {}) {
   const { pick, tokens } = matcher(model, opts);
   const edits = new Map();
   const missed = {};
+  // Technique fixes first, each hit's edits all or none, so a gap never
+  // lands without its margin going. Value fixes then skip what they touch.
+  const taken = new Map();
+  const read = (rel) => { try { return model.root ? fs.readFileSync(path.join(model.root, rel), 'utf8') : null; } catch { return null; } };
+  const parts = model.foundation ? foundationClasses(model.foundation) : new Set();
+  let technique = 0;
+  for (const h of techniqueHits(model, { parts, read })) {
+    if (!h.fix?.length || h.fix.some((e) => !e)) continue;
+    const mine = taken.get(h.file) ?? [];
+    if (h.fix.some((e) => mine.some((t) => overlaps(e, t)))) continue;
+    mine.push(...h.fix);
+    taken.set(h.file, mine);
+    if (!edits.has(h.file)) edits.set(h.file, []);
+    for (const e of h.fix) edits.get(h.file).push({ ...e, line: e.line ?? h.line, exact: true, rule: h.rule });
+    technique++;
+  }
   for (const o of model.occ) {
     if (o.prop.startsWith('--') && o.lit.kind !== 'color') continue;
     if (!['color', 'length', 'font', 'shadow', 'time'].includes(o.lit.kind)) continue;
@@ -74,16 +95,17 @@ export function planFix(model, opts = {}) {
     let start, end, text;
     if (js?.js === 'number') { start = js.vstart; end = js.vend; text = `'${m.negative ? `calc(${ref} * -1)` : ref}'`; }
     else { start = o.vstart + o.lit.at; end = start + o.lit.raw.length; text = m.negative ? `calc(${ref} * -1)` : ref; }
+    if ((taken.get(o.file) ?? []).some((t) => overlaps({ start, end }, t))) continue;
     if (!edits.has(o.file)) edits.set(o.file, []);
     edits.get(o.file).push({ start, end, text, from: o.lit.raw, line: o.line, exact: m.exact, token: m.token.name });
   }
   for (const [f, list] of edits) {
     list.sort((a, b) => a.start - b.start || (b.end - b.start) - (a.end - a.start));
     const kept = [];
-    for (const e of list) if (!kept.length || e.start >= kept[kept.length - 1].end) kept.push(e);
+    for (const e of list) if (!kept.length || e.rule || e.start >= kept[kept.length - 1].end) kept.push(e);
     edits.set(f, kept);
   }
-  return { edits, missed, tokens: tokens.length };
+  return { edits, missed, tokens: tokens.length, technique };
 }
 
 function findDecl(model, o) {

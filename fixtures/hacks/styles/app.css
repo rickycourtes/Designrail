@@ -1,0 +1,45 @@
+/* One planted hack per technique rule; the comment names it. */
+
+/* sibling-margin, fixable: a flex column whose children space themselves. */
+.list {
+  display: flex;
+  flex-direction: column;
+}
+.list > * + * {
+  margin-top: var(--gutter);
+}
+
+/* sibling-margin, suggest only: no parent rule settles it. */
+.nav a:not(.icon) + .icon { margin-left: calc(var(--gutter) - var(--nudge)); }
+
+/* cancel-margin */
+.icon { padding: var(--nudge); margin: calc(var(--nudge) * -1); }
+
+/* abs-center */
+.badge { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); }
+
+/* important-override */
+.toolbar .btn { color: var(--text) !important; }
+
+/* specificity-hack */
+.panel.panel { color: var(--text); }
+
+/* viewport-vh, fixable */
+.screen { min-height: 100vh; }
+
+/* padding-ratio, fixable */
+.video {
+  position: relative;
+  height: 0;
+  padding-top: 56.25%;
+}
+
+/* float-layout */
+.sidebar { float: left; }
+.row::after { content: ""; display: table; clear: both; }
+
+/* sr-only-copy */
+.label-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* An ignore without a reason doesn't count: still a hit. */
+.stage { /* designrail-ignore */ min-height: 100vh; }

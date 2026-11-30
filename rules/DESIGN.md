@@ -65,9 +65,12 @@ and `check` and `audit` refuse a config that lowers one.
 ## Layout
 
 - **Siblings get a gap from their container**, never a margin of their own
-  (`.stack`, `.row`, `.actions`). {layout.gap · eye}
+  (`.stack`, `.row`, `.actions`). Spacing that differs inside one row means
+  two groups: wrap each and let the row's gap sit between them. `margin: auto`
+  to push items apart is placement, not spacing. {layout.gap · check: sibling-margin}
 - **Space is proximity.** Inside a group is tighter than between groups,
-  which is tighter than the box's padding. {layout.proximity · eye}
+  which is tighter than the box's padding: page links and icon buttons in one
+  header are two groups, not one list. {layout.proximity · eye}
 - **A filled box pads every side, ends equal.** Text never sits closer to a
   side than to the top. A label control's side pad is twice its top pad.
   {layout.padding · eye}
@@ -75,6 +78,32 @@ and `check` and `audit` refuse a config that lowers one.
   padding. {layout.concentric · eye}
 - **Touch targets are 44px** (`--control-h`), small buttons included (their
   hit area). {layout.targets · eye}
+
+## Technique
+
+A hack works around something the platform now does directly. Use the
+direct way. An exception says why in a `/* designrail-ignore: reason */`
+on its own in the block; without a reason it doesn't count.
+
+- **A bigger hit area comes from the target**, not from padding cancelled by
+  a negative margin: a `::before` with a negative inset, or a 44px target.
+  {technique.hit-area · check: cancel-margin}
+- **No margin works out a difference of tokens** to undo another rule; fix
+  the rule it undoes. {technique.no-undo · check: margin-math}
+- **Centre with grid** (`display: grid; place-items: center`), not with
+  `position`, `50%` and `translate(-50%)`. {technique.centre · check: abs-center}
+- **No `!important` against a part**: set its knobs on a variant. Reduced
+  motion is the exception. {technique.no-important · check: important-override}
+- **No selector repeated to win** (`.x.x`, `:not(#id)`): use `@layer` or a
+  variant. {technique.specificity · check: specificity-hack}
+- **A full-screen height is `100dvh`**; `100vh` runs under the browser bar on
+  phones (as a fallback before `100dvh` it is fine). {technique.viewport · check: viewport-vh}
+- **A ratio is `aspect-ratio`**, not `height: 0` and a percentage padding.
+  {technique.aspect-ratio · check: padding-ratio}
+- **Lay out with flex or grid.** A float is for wrapping text around an
+  image; a clearfix means floats are doing layout. {technique.no-floats · check: float-layout}
+- **Hide text for screen readers with `.sr-only`**, not a copy of the recipe.
+  {technique.sr-only · check: sr-only-copy}
 
 ## Type and motion
 

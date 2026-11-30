@@ -185,20 +185,24 @@ prints the import lines.
 
 ### `audit [dir] [--html file] [--limit n]`
 
-A 0–100 health score in five parts:
+A 0–100 health score in six parts:
 
 | Part | Points | Measures |
 | --- | --- | --- |
-| tokens | 40 | Design declarations (colour, spacing, radius, font size, family, shadow) that read a token instead of a literal. |
+| tokens | 30 | Design declarations (colour, spacing, radius, font size, family, shadow) that read a token instead of a literal. |
 | colors | 15 | Distinct colours, and how many are near-identical (closer than `colorTolerance`). |
 | scale | 15 | Spacing and radius values off the `grid`, per use. |
 | duplication | 15 | Rules in identical groups, plus near-duplicate pairs. |
 | reuse | 15 | Parts drawn as several class families, plus markup copied across files. |
+| technique | 10 | Hacks with a better way (the technique rules under `check`), per rule block. |
 
 Each line under full score lists up to three worst offenders, most uses
 first, with where the first one is: `→ #3b82f6 ×6  styles/main.css:12`.
 Below the bars, a line says what the design values are made of and how
 many declarations were not counted because they carry no design value.
+Then **Not checked** lists the rules no tool checks (tagged `eye`, in the
+base rules and the project's `DESIGN.md`): the score can't see them, so a
+100 means 100 on what is measured, and those still need a look.
 
 Then the details:
 
@@ -231,6 +235,7 @@ Then the details:
   - Elsewhere, class names say the role and family. For example,
     `.btn`/`.btn-secondary` are one family while `.submit-button` and `.cta`
     are others, so the report suggests one part with variants.
+- **Hacks**: each technique hit, with what to do instead.
 - **Repeated markup**: the same element structure (tags and classes) copied
   in more than one place, and the same structure repeated with different
   classes. Sibling repeats in a list are left out (render those from data).
@@ -295,8 +300,20 @@ whatever is there.
 
 ### `fix [dir] [--write] [--snap] [--limit n]`
 
-Rewrites hardcoded values as the tokens that hold them. It shows a diff
-(`file`, line, `old → new`) unless you pass `--write`.
+Rewrites hardcoded values as the tokens that hold them, and hacks as their
+better way where the CSS alone settles it. It shows a diff (`file`, line,
+`old → new`) unless you pass `--write`.
+
+The hack fixes, each applied whole or not at all:
+
+- `viewport-vh`: `100vh` becomes `100dvh`.
+- `padding-ratio`: `height: 0` and the percentage padding become
+  `aspect-ratio` (`56.25%` is `16 / 9`).
+- `sibling-margin`: `P > * + * { margin-top: x }` (or `P > x + x`,
+  `P > *:not(:first-child)`) goes and `P` gets `gap: x`, when `P` is a flex
+  or grid container in the same file and context, the margin runs along its
+  main axis, and it has no gap yet. Any other sibling margin needs markup, so
+  `check` only names the fix.
 
 - **Colours** match within `colorTolerance`. When several tokens match, the
   pick goes:
@@ -345,6 +362,16 @@ The drift gate. It exits 1 if any rule set to `error` has a hit.
 | `part-restyle` | With the foundation installed: a rule that restyles a foundation part where it is used (`.card { background: … }`) instead of setting its knobs on a variant. Layout properties (margin, grid placement, width, position, display…) and interaction properties (`cursor`, `user-select`, `touch-action`, `-webkit-tap-highlight-color`, `-webkit-touch-callout`, `will-change`, `overflow`, `overscroll-behavior`, `scroll-*`) are allowed. Ejected parts are exempt. | warn |
 | `redundant` | With the foundation installed: a declaration that sets what the foundation already gives the same selector, in the same `@media`, once `var()`s resolve (the part's own knobs first, then the project's `:root`) and `rem` folds to px (`* { box-sizing: border-box }`, `.actions { gap: 0.5rem }`). A whole rule that repeats it is named once. A selector list counts only where every selector matches; a different selector (`.x .card`) is never compared. | warn |
 | `rules-override` | A bullet in the project's `DESIGN.md` tagged with an `{id}` from the base rules (`@rickycourtes/designrail/rules/DESIGN.md`). A project rule adds to the base under its own id; it never restates or overrides one. | error |
+| `sibling-margin` | A margin that spaces siblings: set through `+`, `~`, `:not(:first-child)`, `:not(:last-child)` or `:nth-child(n+2)`. `0` and `auto` are left alone. Instead: a gap on the parent, and a wrapper per group where the spacing differs. | warn |
+| `cancel-margin` | Padding cancelled by the same negative margin on a side, to grow a hit area. Instead: a `::before` with a negative inset, or a 44px target. | warn |
+| `margin-math` | A margin computed by subtracting one token from another (`calc(var(--a) - var(--b))`), undoing some other rule. Instead: fix that rule. | warn |
+| `abs-center` | `position: absolute` or `fixed`, `50%` and `translate(-50%)`. Instead: `display: grid; place-items: center`. | warn |
+| `important-override` | `!important` on a foundation part (not under `prefers-reduced-motion`). Instead: a variant that sets its knobs. | warn |
+| `specificity-hack` | A class repeated in one compound (`.x.x`) or an id inside `:not()`/`:is()`, only to win. Instead: `@layer` or a variant. | warn |
+| `viewport-vh` | `100vh` in a height, unless `100dvh` follows it as the real value. `fix` writes `100dvh`. | warn |
+| `padding-ratio` | `height: 0` with a percentage `padding-top`/`-bottom`. `fix` writes `aspect-ratio`. | warn |
+| `float-layout` | `float` on anything but an image or other media, and the clearfix (`clear: both` with `content`). Instead: flex or grid. | warn |
+| `sr-only-copy` | The visually-hidden recipe (absolute, 1px, `overflow: hidden`, `clip`) written out again. Instead: the foundation's `.sr-only`. | warn |
 
 `check` and `audit` refuse a config that loosens a foundation rule: they
 exit 2 with one line such as
@@ -529,6 +556,7 @@ The page (`body` background, text, font), heading resets, and layout helpers:
 - `.stack`: a column with one gap (`--gap`, default `--space-12`)
 - `.row`: a wrapping line (default `--space-8`)
 - `.tight` / `.loose` change the gap; `.muted` and `.small` adjust text
+- `.sr-only` hides text from sight and keeps it for screen readers
 - a keyboard-only focus mark (`:focus-visible`): `--focus-ring` as the
   outline and `--focus-glow` as a box-shadow, both theme tokens
 - state classes `.is-hover`, `.is-active` and `.is-focus`, honoured by every
@@ -781,12 +809,27 @@ The rules came out of Popup's design system.
 - An icon button is a 1:1 circle with an `aria-label`. `{parts.icon-button · eye}`
 
 **Layout**
-- Siblings get their gap from the container. `{layout.gap · eye}`
-- Space is proximity: inside a group < between groups < padding. `{layout.proximity · eye}`
+- Siblings get their gap from the container; `margin: auto` is placement. `{layout.gap · check: sibling-margin}`
+- Space is proximity: inside a group < between groups < padding. Links and
+  icon buttons in one header are two groups. `{layout.proximity · eye}`
 - A filled box pads every side, ends equal; a labelled control's side pad is
   twice its top pad. `{layout.padding · eye}`
 - Concentric corners: inner radius = outer radius − padding. `{layout.concentric · eye}`
 - 44px touch targets. `{layout.targets · eye}`
+
+**Technique**
+- A bigger hit area comes from the target, not cancelled padding. `{technique.hit-area · check: cancel-margin}`
+- No margin works out a difference of tokens. `{technique.no-undo · check: margin-math}`
+- Centre with grid. `{technique.centre · check: abs-center}`
+- No `!important` against a part. `{technique.no-important · check: important-override}`
+- No selector repeated to win. `{technique.specificity · check: specificity-hack}`
+- A full-screen height is `100dvh`. `{technique.viewport · check: viewport-vh}`
+- A ratio is `aspect-ratio`. `{technique.aspect-ratio · check: padding-ratio}`
+- Lay out with flex or grid. `{technique.no-floats · check: float-layout}`
+- Hide text for screen readers with `.sr-only`. `{technique.sr-only · check: sr-only-copy}`
+
+An exception says why: `/* designrail-ignore: reason */` on its own in the
+block. Without a reason it doesn't count.
 
 **Type and motion**
 - Sentence case, no tracked-out capitals. `{type.case · check: tracked-caps}`
@@ -864,6 +907,11 @@ To exempt a single declaration, put `/* designrail-ignore */` (or
 `/* measured */`) inside its value, before the `;`, for example
 `margin-top: -3px /* measured */;`. It is then left out of the hardcoded,
 scale and duplicate counts, and `fix` leaves it alone.
+
+The technique rules judge a whole block, so their exemption is a comment on
+its own inside the block, with the reason:
+`.embed { /* designrail-ignore: third-party widget floats itself */ float: left; }`.
+An ignore with no reason still reports the hit, saying it needs one.
 
 ## What it reads
 

@@ -1,0 +1,69 @@
+# Technique
+
+The technique rules: hacks with a known better way. `fixtures/hacks` plants
+one of each in `styles/app.css`, each under a comment naming it.
+
+## check names every planted hack
+
+`node bin/designrail.js check fixtures/hacks --no-cache --json` exits 0 (the
+technique rules are `warn`) and its hits include, in `styles/app.css`:
+
+- `sibling-margin` at line 9 (`.list > * + *`) and line 13
+  (`.nav a:not(.icon) + .icon`)
+- `margin-math` at line 13
+- `cancel-margin` at line 16 (`.icon`)
+- `abs-center` at line 19 (`.badge`)
+- `important-override` at line 22 (`.toolbar .btn`)
+- `specificity-hack` at line 25 (`.panel.panel`)
+- `viewport-vh` at lines 28 (`.screen`) and 45 (`.stage`)
+- `padding-ratio` at line 34 (`.video`), naming `aspect-ratio: 16 / 9`
+- `float-layout` at lines 38 (`.sidebar`) and 39 (`.row::after`, a clearfix)
+- `sr-only-copy` at line 42 (`.label-hidden`)
+
+Every one of those messages contains `instead:`. The `.stage` hit, whose
+block holds `/* designrail-ignore */` with no reason, says the ignore needs
+a reason. There are 13 technique hits in all.
+
+## the false hits stay quiet
+
+`hits(model)` from `src/check.js` on `fixtures/falsehits` has no hit from
+any rule in `TECHNIQUE` (`src/technique.js`). The fixture's last block holds
+each near miss: `margin-left: auto` and `margin: 0 auto` on siblings, a
+margin on a block of its own, a radius that subtracts tokens, `!important`
+under `prefers-reduced-motion`, `100vh` followed by `100dvh`, a float on an
+image, a negative margin that differs from the padding, and a float exempted
+with `/* designrail-ignore: reason */`.
+
+## fix rewrites what the CSS settles, and only that
+
+On a copy of `fixtures/hacks` in a fresh `mktemp -d` directory,
+`node bin/designrail.js fix <copy> --no-cache` previews edits tagged
+`sibling-margin`, `viewport-vh` and `padding-ratio` and says `4 hack fixes`.
+After `fix <copy> --no-cache --write`, `styles/app.css`:
+
+- has `gap: var(--gutter);` inside `.list`, and no `.list > * + *` rule;
+- has `min-height: 100dvh` for `.screen` and `.stage`, and no `100vh`;
+- has `aspect-ratio: 16 / 9;` in `.video`, with no `height: 0` and no
+  `padding-top`;
+- still has the `.nav a:not(.icon) + .icon` margin, the `.icon` padding and
+  margin, the `.badge`, `.sidebar`, `.row::after` and `.label-hidden` blocks
+  exactly as before (those need markup or judgment).
+
+`check` on the copy then has no `viewport-vh` or `padding-ratio` hit, and one
+`sibling-margin` hit (line of `.nav a:not(.icon) + .icon`).
+
+## audit scores technique and says what it doesn't check
+
+`node bin/designrail.js audit fixtures/hacks --no-cache` shows a `technique`
+line out of `10` below 10, a `tokens` line out of `30`, a `Hacks` section
+listing the planted hacks, and a `Not checked:` line that names
+`layout.proximity` and does not name `layout.gap` (now checked by
+`sibling-margin`). `audit(model)` from `src/audit.js` returns `unchecked` as
+exactly the ids tagged `{… · eye}` in `rules/DESIGN.md`, nine of them.
+`--html <file>` writes a page containing `Not checked` and `Hacks`.
+
+## the base rules tag every technique rule
+
+Every rule in `TECHNIQUE` appears as `check: <rule>` in exactly one tag in
+`rules/DESIGN.md`, is a key of `rules` in `schema.json`, has a row in the
+README's `check` rule table, and defaults to `warn` in `src/project.js`.

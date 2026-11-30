@@ -3,6 +3,32 @@
 Every foundation release also has an entry in `kit/changes.json`, which
 `designrail upgrade` reads to move a project forward.
 
+## 0.4.0
+
+- `audit` no longer claims more than it checks. Under the score, **Not
+  checked** lists the rules tagged `eye` (in the base rules and the project's
+  `DESIGN.md`): no tool sees them, so a 100 means 100 on what is measured.
+  The HTML report says the same.
+- New score part, **technique** (10 points): hacks with a better way, per
+  rule block. `tokens` drops from 40 to 30 points to make room, so scores
+  move a little.
+- `check` has ten technique rules, all `warn`: `sibling-margin`,
+  `cancel-margin`, `margin-math`, `abs-center`, `important-override`,
+  `specificity-hack`, `viewport-vh`, `padding-ratio`, `float-layout` and
+  `sr-only-copy`. Each hit says what to do instead. A **Hacks** section in
+  `audit` lists them.
+- `fix` rewrites the hacks the CSS alone settles: `100vh` → `100dvh`,
+  `height: 0` and a percentage padding → `aspect-ratio`, and a sibling
+  margin in a flex or grid container → `gap` on the container. Each is
+  applied whole or not at all, before value fixes.
+- `layout.gap` is now checked (`check: sibling-margin`) and says that
+  `margin: auto` is placement. `layout.proximity` gives the header example.
+  A new **Technique** section in `rules/DESIGN.md` holds one rule per check.
+- The technique rules judge a whole block, so a block is exempt with
+  `/* designrail-ignore: reason */` on its own inside it. An ignore with no
+  reason still reports the hit.
+- Foundation: `.sr-only` in base.
+
 ## 0.3.8
 
 - Foundation: `.icon-btn` sizes its icon to the circle, 0.4 of it (18px in

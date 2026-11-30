@@ -1,0 +1,246 @@
+// Technique: hacks with a known better way. Each rule names a pattern a CSS
+// scan can see for sure, and every hit says what to do instead. Where the
+// better way follows from the CSS alone, the hit carries `fix`: edits that
+// `designrail fix` previews and `--write` applies. The rest need markup or
+// judgment, so they only suggest.
+//
+// A block is exempt with `/* designrail-ignore: reason */` on its own inside
+// it; an ignore with no reason doesn't count here.
+import { splitTop } from './css.js';
+
+// Classes the foundation's parts own: the first class each selector names
+// (.btn in `.btn.primary`, .field in `.field > .label`). Layout helpers aren't parts.
+const HELPERS = new Set(['stack', 'row', 'tight', 'loose', 'muted', 'small', 'dot', 'inset', 'end', 'actions', 'sr-only']);
+export function foundationClasses(foundation) {
+  const out = new Set();
+  for (const f of foundation.files) {
+    if (!/parts\/(?!base)/.test(f.path)) continue;
+    for (const r of f.rules) for (const part of splitTop(r.sel ?? '')) {
+      const c = /\.([\w-]+)/.exec(part.split(/[\s>+~]+/)[0] ?? '')?.[1];
+      if (c && !HELPERS.has(c)) out.add(c);
+    }
+  }
+  return out;
+}
+
+export const TECHNIQUE = ['sibling-margin', 'cancel-margin', 'margin-math', 'abs-center', 'important-override', 'specificity-hack', 'viewport-vh', 'padding-ratio', 'float-layout', 'sr-only-copy'];
+
+const MARGIN = /^margin(-(top|right|bottom|left|inline|block|inline-start|inline-end|block-start|block-end))?$/;
+const NEUTRAL = new Set(['0', '0px', '0rem', 'auto', 'inherit', 'initial', 'unset', 'revert', 'revert-layer']);
+// Top-level words of a value: `calc(a - b) auto` is two.
+const words = (v) => {
+  const out = [];
+  let depth = 0, cur = '';
+  for (const ch of v.trim()) {
+    if (ch === '(') depth++;
+    if (ch === ')') depth--;
+    if (/\s/.test(ch) && !depth) { if (cur) out.push(cur); cur = ''; } else cur += ch;
+  }
+  if (cur) out.push(cur);
+  return out;
+};
+// A margin that spaces something: any part that isn't 0 or auto.
+const spaces = (v) => words(v).some((w) => !NEUTRAL.has(w.toLowerCase()));
+const squash = (v) => v.replace(/\s+/g, '');
+
+// The compound a selector styles, and the combinator that reaches it.
+function lastStep(sel) {
+  let depth = 0;
+  for (let i = sel.length - 1; i >= 0; i--) {
+    const c = sel[i];
+    if (c === ')' || c === ']') depth++;
+    else if (c === '(' || c === '[') depth--;
+    else if (!depth && /[\s>+~]/.test(c)) {
+      let j = i;
+      while (j >= 0 && /[\s>+~]/.test(sel[j])) j--;
+      const comb = sel.slice(j + 1, i + 1).trim() || ' ';
+      return { subject: sel.slice(i + 1), comb, before: sel.slice(0, j + 1) };
+    }
+  }
+  return { subject: sel, comb: null, before: '' };
+}
+const NOT_FIRST = /:not\(\s*:(first|last)-(child|of-type)\s*\)|:nth-(child|of-type)\(\s*n\s*\+\s*2\s*\)/;
+
+// The four sides of a box shorthand or longhand, as written.
+const SIDES = ['top', 'right', 'bottom', 'left'];
+const LOGICAL = { 'inline-start': 'left', 'inline-end': 'right', 'block-start': 'top', 'block-end': 'bottom' };
+function box(decls, prop) {
+  const out = {};
+  for (const d of decls) {
+    if (d.prop === prop) {
+      const w = words(d.value);
+      const [t, r = t, b = t, l = r] = w;
+      Object.assign(out, { top: t, right: r, bottom: b, left: l });
+    } else if (d.prop === `${prop}-inline` || d.prop === `${prop}-block`) {
+      const [a, z = a] = words(d.value);
+      if (d.prop.endsWith('inline')) Object.assign(out, { left: a, right: z }); else Object.assign(out, { top: a, bottom: z });
+    } else if (d.prop.startsWith(`${prop}-`)) {
+      const side = d.prop.slice(prop.length + 1);
+      out[LOGICAL[side] ?? side] = d.value.trim();
+    }
+  }
+  return out;
+}
+// `-x`, `calc(x * -1)`, `calc(-1 * x)` → x.
+function negated(v) {
+  const s = squash(v);
+  return /^-(?!-)(.+)$/.exec(s)?.[1] ?? /^calc\((.+)\*-1\)$/.exec(s)?.[1] ?? /^calc\(-1\*(.+)\)$/.exec(s)?.[1] ?? null;
+}
+
+// The ratio a percentage padding stands for: 56.25% → 16 / 9.
+const RATIOS = [[16, 9], [4, 3], [3, 2], [16, 10], [21, 9], [1, 1], [9, 16], [3, 4], [2, 3]];
+function ratioOf(pct) {
+  const r = RATIOS.find(([w, h]) => Math.abs((h / w) * 100 - pct) < 0.01);
+  if (r) return r[0] === r[1] ? '1' : `${r[0]} / ${r[1]}`;
+  return `100 / ${+pct.toFixed(4)}`;
+}
+
+const PROSE = /^(img|svg|picture|figure|video|canvas|iframe|object)\b/;
+
+// → [{ rule, file, line, msg, key, fix? }]; fix = [{ start, end, text, from }].
+// `read(path)` gives a file's source; without it (check, audit) hits carry no fix.
+export function techniqueHits(model, { parts = new Set(), read = null } = {}) {
+  const out = [];
+  for (const f of model.files) {
+    if (model.tokenFiles?.has(f.path)) continue;
+    const src = read ? read(f.path) : null;
+    for (const r of f.rules) {
+      if (!['css', 'style', 'css-in-js'].includes(r.origin) || !r.sel || r.sel === '@font-face') continue;
+      if (r.ignore?.reason) continue;
+      const note = r.ignore ? ' (designrail-ignore needs a reason to count)' : '';
+      const hit = (rule, line, msg, key, fix) => out.push({ rule, file: f.path, line, msg: msg + note, key: `${r.sel}|${key}`, ...(fix ? { fix } : {}) });
+      const decls = r.decls.filter((d) => !d.ignored && !d.prop.startsWith('--'));
+      const get = (p) => [...decls].reverse().find((d) => d.prop === p);
+      const sels = splitTop(r.sel);
+
+      // sibling-margin: spacing set on an item instead of a gap on its parent.
+      const margins = decls.filter((d) => MARGIN.test(d.prop) && spaces(d.value));
+      for (const sel of sels) {
+        const { subject, comb } = lastStep(sel.trim());
+        if (!(comb === '+' || comb === '~' || NOT_FIRST.test(subject))) continue;
+        for (const d of margins) hit('sibling-margin', d.line, `${sel.trim()} { ${d.prop}: ${d.value} } spaces siblings with their own margin; instead: gap on the parent, and a wrapper per group where the spacing differs`, `${sel.trim()}|${d.prop}`, src && gapFix(model, f, src, r, sel.trim(), d));
+        break;
+      }
+
+      // cancel-margin: padding P with margin -P on the same side.
+      const pad = box(decls, 'padding'), mar = box(decls, 'margin');
+      const cancelled = SIDES.filter((s) => pad[s] && mar[s] && negated(mar[s]) === squash(pad[s]));
+      if (cancelled.length) {
+        const d = decls.find((x) => x.prop.startsWith('margin'));
+        hit('cancel-margin', d.line, `${r.sel}: margin cancels padding (${cancelled.join(', ')}) to grow the hit area without moving it; instead: a ::before with a negative inset, or a real 44px target (--control-h)`, 'cancel');
+      }
+
+      // margin-math: a margin worked out by subtracting tokens, undoing another rule.
+      for (const d of decls) if (MARGIN.test(d.prop) && /calc\([^]*var\(--[\w-]+\)\s*-\s*var\(--[\w-]+\)/.test(d.value)) {
+        hit('margin-math', d.line, `${r.sel} { ${d.prop}: ${d.value} } subtracts one token from another to undo some other rule; instead: fix the rule being undone, so a scale step is enough`, d.prop);
+      }
+
+      // abs-center: centring by offset and pull-back.
+      const pos = get('position')?.value.trim();
+      const half = ['top', 'left', 'inset-block-start', 'inset-inline-start'].some((p) => squash(get(p)?.value ?? '') === '50%');
+      const pull = /translate[XY]?\(\s*-50%/.test(get('transform')?.value ?? '') || /^-50%/.test(get('translate')?.value.trim() ?? '');
+      if ((pos === 'absolute' || pos === 'fixed') && half && pull) {
+        hit('abs-center', get('position').line, `${r.sel}: centred with position, 50% and translate(-50%); instead: display: grid; place-items: center on the container`, 'center');
+      }
+
+      // important-override: !important to beat a foundation part.
+      if (parts.size && !/prefers-reduced-motion/.test(r.media ?? '')) {
+        const imp = decls.filter((d) => d.important);
+        const part = imp.length && sels.map((s) => [...lastStep(s.trim()).subject.matchAll(/\.([\w-]+)/g)].map((m) => m[1]).find((c) => parts.has(c))).find(Boolean);
+        if (part) hit('important-override', imp[0].line, `${r.sel} forces .${part} with !important (${imp.map((d) => d.prop).slice(0, 3).join(', ')}); instead: a variant that sets its knobs (--${part.split('-')[0]}-…)`, 'important');
+      }
+
+      // specificity-hack: a selector repeated or bumped only to win.
+      for (const sel of sels) {
+        const compounds = sel.split(/[\s>+~]+/);
+        const doubled = compounds.some((c) => { const cls = [...c.matchAll(/\.([\w-]+)/g)].map((m) => m[1]); return new Set(cls).size < cls.length; });
+        const bumped = /:(not|is)\(\s*#[\w-]+\s*\)/.test(sel);
+        if (doubled || bumped) { hit('specificity-hack', r.line, `${sel.trim()} ${doubled ? 'repeats a class' : 'adds an id inside :not()/:is()'} only to win on specificity; instead: @layer, or a variant class`, `${sel.trim()}|spec`); break; }
+      }
+
+      // viewport-vh: 100vh is taller than the screen on mobile.
+      const sizes = decls.filter((d) => /^(min-|max-)?(height|block-size)$/.test(d.prop));
+      for (const d of sizes) {
+        if (!/\b100vh\b/.test(d.value)) continue;
+        if (sizes.some((x) => x !== d && x.prop === d.prop && /\b100dvh\b/.test(x.value))) continue; // vh kept as a fallback
+        const at = src && src.slice(d.vstart, d.vend) === d.value ? d.vstart : null;
+        hit('viewport-vh', d.line, `${r.sel} { ${d.prop}: ${d.value} } is taller than the visible screen on phones; instead: 100dvh`, d.prop,
+          at != null ? [{ start: at, end: d.vend, text: d.value.replace(/\b100vh\b/g, '100dvh'), from: d.value }] : null);
+      }
+
+      // padding-ratio: the old aspect-ratio box.
+      const h0 = get('height');
+      const pr = get('padding-top') ?? get('padding-bottom');
+      if (h0 && /^0(px)?$/.test(h0.value.trim()) && pr && /^\d*\.?\d+%$/.test(pr.value.trim())) {
+        const ratio = ratioOf(parseFloat(pr.value));
+        hit('padding-ratio', pr.line, `${r.sel}: height 0 with ${pr.prop}: ${pr.value} draws an aspect-ratio box; instead: aspect-ratio: ${ratio}`, 'ratio',
+          src && [{ start: h0.pstart, end: h0.vend, text: `aspect-ratio: ${ratio}`, from: src.slice(h0.pstart, h0.vend) }, removeDecl(src, pr)]);
+      }
+
+      // float-layout: floats for layout, and the clearfix that comes with them.
+      const fl = get('float');
+      const clearfix = get('clear')?.value.trim() === 'both' && get('content');
+      if (fl && /^(left|right|inline-start|inline-end)$/.test(fl.value.trim()) && !sels.every((s) => PROSE.test(lastStep(s.trim()).subject))) {
+        hit('float-layout', fl.line, `${r.sel} { float: ${fl.value} } lays out with floats; instead: flex or grid (a float is for wrapping text around an image)`, 'float');
+      } else if (clearfix) {
+        hit('float-layout', r.line, `${r.sel} is a clearfix; instead: flex or grid on the container, and no floats to clear`, 'clearfix');
+      }
+
+      // sr-only-copy: the visually-hidden recipe written out again.
+      const isHidden = pos === 'absolute' && squash(get('width')?.value ?? '') === '1px' && squash(get('height')?.value ?? '') === '1px' && get('overflow')?.value.trim() === 'hidden' && (get('clip') || get('clip-path'));
+      if (isHidden && !sels.every((s) => /\.sr-only\b/.test(s))) {
+        hit('sr-only-copy', r.line, `${r.sel} writes out the visually-hidden recipe; instead: the foundation's .sr-only class on the element`, 'sr-only');
+      }
+    }
+  }
+  return out;
+}
+
+// The edit that removes one declaration, its `;` and its line when it has one to itself.
+function removeDecl(src, d) {
+  let start = d.pstart, end = d.vend;
+  while (/[ \t]/.test(src[end] ?? '')) end++;
+  if (src[end] === ';') end++;
+  const ls = src.lastIndexOf('\n', start - 1) + 1;
+  const le = src.indexOf('\n', end);
+  if (/^\s*$/.test(src.slice(ls, start)) && /^\s*$/.test(src.slice(end, le < 0 ? src.length : le))) { start = ls; end = le < 0 ? src.length : le + 1; }
+  else while (/[ \t]/.test(src[end] ?? '')) end++;
+  return { start, end, text: '', from: src.slice(start, end) };
+}
+
+// sibling-margin's fix, only where the CSS alone settles it: `P > * + *`
+// (or `P > x + x`, `P > *:not(:first-child)`) where P is a flex or grid
+// container in the same file and context, the margin runs along P's main
+// axis, and P has no gap yet. The margin goes; P gets it as a gap.
+function gapFix(model, f, src, r, sel, d) {
+  const m = /^(.+?)\s*>\s*(\*|[\w.-]+)\s*(?:\+\s*\2|:not\(\s*:first-child\s*\))$/.exec(sel);
+  if (!m || r.decls.some((x) => x.prop.startsWith('margin') && x !== d)) return null;
+  const parent = f.rules.find((x) => x !== r && x.sel?.trim() === m[1].trim() && (x.media ?? null) === (r.media ?? null) && x.end != null);
+  if (!parent) return null;
+  const pd = (p) => [...parent.decls].reverse().find((x) => x.prop === p)?.value.trim();
+  const display = pd('display') ?? '';
+  if (!/^(inline-)?(flex|grid)$/.test(display) || pd('gap') || pd('row-gap') || pd('column-gap')) return null;
+  const column = /grid/.test(display) ? !/column/.test(pd('grid-auto-flow') ?? '') : /^column/.test(pd('flex-direction') ?? '');
+  const along = column ? /^margin-(top|block-start)$/ : /^margin-(left|inline-start)$/;
+  if (!along.test(d.prop) || words(d.value).length !== 1) return null;
+  const last = parent.decls[parent.decls.length - 1];
+  let at = last.vend;
+  while (/[ \t]/.test(src[at] ?? '')) at++;
+  const semi = src[at] === ';';
+  if (semi) at++;
+  const lineStart = src.lastIndexOf('\n', last.pstart - 1) + 1;
+  const indent = /^[ \t]*/.exec(src.slice(lineStart))[0];
+  const ownLine = /^\s*$/.test(src.slice(lineStart, last.pstart)) && src[at] === '\n';
+  const text = `${semi ? '' : ';'}${ownLine ? `\n${indent}` : ' '}gap: ${d.value.trim()};`;
+  const edits = [{ start: at, end: at, text, from: '', line: last.line }];
+  // The whole rule goes when the margin was all it held.
+  const only = r.decls.length === 1 && r.end != null && !r.ignore;
+  if (only) {
+    let s = r.start, e = r.end;
+    const ls = src.lastIndexOf('\n', s - 1) + 1;
+    if (/^\s*$/.test(src.slice(ls, s))) s = ls;
+    if (src[e] === '\n') e++;
+    edits.push({ start: s, end: e, text: '', from: src.slice(s, e) });
+  } else edits.push(removeDecl(src, d));
+  return edits;
+}
