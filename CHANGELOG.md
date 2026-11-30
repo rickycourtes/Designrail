@@ -3,6 +3,14 @@
 Every foundation release also has an entry in `kit/changes.json`, which
 `designrail upgrade` reads to move a project forward.
 
+## 0.5.1
+
+- The `designrail` command runs once installed. `bin/designrail.js` was
+  published without its executable bit, so `npx designrail` (and
+  `node_modules/.bin/designrail`) failed with "Permission denied" on npm
+  versions that don't add it at install. It now ships as `0755`, and a
+  release test keeps it that way. No foundation changes.
+
 ## 0.5.0
 
 - New part, **tooltip** (`parts/tooltip.css`, `parts/tooltip.js`). Call
