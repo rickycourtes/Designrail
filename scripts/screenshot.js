@@ -1,13 +1,14 @@
-// Regenerates assets/screenshot.jpg (the README image) from demo/theme.html.
+// Regenerates assets/screenshot.webp (the README image) from demo/theme.html.
 // Uses the installed Google Chrome through playwright-core; set CHROME_PATH
 // to use another Chromium build.
 import { chromium } from 'playwright-core';
+import sharp from 'sharp';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, join } from 'node:path';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const page_url = pathToFileURL(join(root, 'demo/theme.html')).href;
-const out = process.argv[2] ?? join(root, 'assets/screenshot.jpg');
+const out = process.argv[2] ?? join(root, 'assets/screenshot.webp');
 
 const browser = await chromium.launch(
   process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' });
@@ -21,7 +22,8 @@ try {
     [...document.getElementById('five-tokens').sheet.cssRules].flatMap(r => [...r.style]));
   if (set.length !== FIVE.length || !FIVE.every(p => set.includes(p)))
     throw new Error(`demo/panel.html #five-tokens must set exactly ${FIVE.join(', ')}; it sets ${set.join(', ')}`);
-  await page.screenshot({ path: out, type: 'jpeg', quality: 85 });
+  const png = await page.screenshot({ type: 'png' });
+  await sharp(png).webp({ quality: 80, effort: 6 }).toFile(out);
   console.log(`wrote ${out}`);
 } finally {
   await browser.close();

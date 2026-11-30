@@ -55,6 +55,7 @@
   },
   "devDependencies": {
     "@rickycourtes/mdtest": "^0.1.0",
-    "playwright-core": "^1.65.1"
+    "playwright-core": "^1.65.1",
+    "sharp": "^0.34.5"
   }
 }

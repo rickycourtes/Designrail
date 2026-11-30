@@ -1,6 +1,6 @@
 # The README screenshot
 
-`assets/screenshot.jpg` is generated from `demo/theme.html` by
+`assets/screenshot.webp` is generated from `demo/theme.html` by
 `npm run screenshot`. It shows `demo/panel.html` twice: the left one as is,
 the right one with the theme in `<style id="five-tokens">` switched on.
 
