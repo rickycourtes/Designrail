@@ -67,8 +67,9 @@
     --success: var(--green-500);
     --warning: var(--amber-500);
     --focus: var(--accent);
-    /* The keyboard focus mark: an outline, and a glow beside or instead of it. */
-    --focus-ring: 2px solid var(--focus);
+    /* Keyboard focus shows each control's pressed look. A ring (an outline)
+       and a glow (a box-shadow) are opt-in, for a theme that wants one. */
+    --focus-ring: none;
     --focus-glow: none;
 
     /* --- semantic: type ---------------------------------------------------- */

@@ -26,3 +26,20 @@
 .bleed { padding: var(--space-8); margin-inline: calc(var(--space-12) * -1); }
 /* Exempt with a reason. */
 .legacy-widget { /* designrail-ignore: third-party embed lays itself out with floats */ float: left; }
+/* Interaction states, all five present: none of these is a hit. */
+.chip:hover, .chip:focus-visible { color: var(--text); }
+.tab:is(:hover, .is-hover)::before { background: var(--surface); }
+.tab:is(:active, :focus-visible, .is-focus)::before { background: var(--surface); }
+.copy-row:hover .copy { opacity: 1; }
+.copy-row .copy:focus-visible { opacity: 1; }
+.tile:hover { transform: none; }
+.tile:has(a:focus-visible) { transform: none; }
+.menu-trigger:hover { color: var(--text); }
+.menu-trigger:focus-within { color: var(--text); }
+.toggle:not(:disabled, [aria-disabled='true']):hover { color: var(--text); }
+.toggle:focus-visible { color: var(--text); }
+.toggle:disabled { opacity: 0.5; }
+.field-box:focus-within { border-color: var(--text); }
+.reset:focus:not(:focus-visible) { outline: none; }
+.reset:focus-visible { outline: none; background: var(--surface); }
+.row-hover:hover { /* designrail-ignore: a table row, not a control: it takes no focus */ background: var(--surface); }

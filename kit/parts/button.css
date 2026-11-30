@@ -23,6 +23,13 @@
    --btn-busy-ring ('' draws it, none draws none: a page with its own)
    --btn-shadow (a box-shadow, none; keyboard focus shows --focus-glow
    instead).
+   Keyboard focus (:focus-visible, .is-focus) shows the pressed fill
+   (--btn-bg-press, --icon-btn-bg-press) without the press transform, inside
+   the button's own padding: no ring. The pressed fill also stays while the
+   button is on: [aria-pressed='true'], [aria-expanded='true'] (its menu is
+   open) or [aria-current]. Disabled (:disabled, [aria-disabled='true'],
+   .is-disabled) drops hover and press, keeps focus. On .icon-btn:
+   --icon-btn-disabled (opacity, 0.45).
    .btn.small: --btn-hit (the hit area's height, --control-h) --btn-hit-area
    ('' draws it, none draws none).
    The height is a min-height, so a two-line option grows. Disabled and
@@ -85,9 +92,10 @@
   }
   .btn:hover, .btn.is-hover { background: var(--btn-bg-hover); color: var(--btn-fg-hover); filter: var(--btn-lift); }
   .btn:active, .btn.is-active { background: var(--btn-bg-press); transform: var(--btn-press); }
-  .btn:focus-visible, .btn.is-focus { box-shadow: var(--focus-glow); }
-  .btn:disabled, .btn[aria-disabled='true'] { opacity: var(--btn-disabled); cursor: default; }
-  .btn:disabled:is(:hover, :active, .is-hover, .is-active), .btn[aria-disabled='true']:is(:hover, :active, .is-hover, .is-active) { background: var(--btn-bg); color: var(--btn-fg); filter: none; transform: none; }
+  .btn:is([aria-pressed='true'], [aria-expanded='true'], [aria-current]:not([aria-current='false'])) { background: var(--btn-bg-press); }
+  .btn:focus-visible, .btn.is-focus { background: var(--btn-bg-press); color: var(--btn-fg-hover); box-shadow: var(--focus-glow); }
+  .btn:disabled, .btn[aria-disabled='true'], .btn.is-disabled { opacity: var(--btn-disabled); cursor: default; }
+  .btn:is(:disabled, [aria-disabled='true'], .is-disabled):is(:hover, :active, .is-hover, .is-active) { background: var(--btn-bg); color: var(--btn-fg); filter: none; transform: none; }
   /* Busy: the label stays for its width, a ring turns over it. */
   .btn[aria-busy='true'] { color: transparent; cursor: progress; }
   .btn[aria-busy='true']::before {
@@ -135,6 +143,7 @@
     --icon-btn-icon: var(--icon-size, calc(var(--icon-btn-size) * 0.4));
     --icon-btn-glyph: calc(var(--icon-btn-icon) * 1.25);
     --icon-btn-glyph-lift: 0.08em;
+    --icon-btn-disabled: 0.45;
     display: inline-grid;
     place-items: center;
     box-sizing: border-box;
@@ -150,6 +159,8 @@
     transition: background-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
   }
   .icon-btn:has(> svg, > img) { --icon-btn-glyph-lift: 0px; }
-  .icon-btn:hover, .icon-btn.is-hover { background: var(--icon-btn-bg-hover); color: var(--text); }
-  .icon-btn:active, .icon-btn.is-active, .icon-btn[aria-pressed='true'] { background: var(--icon-btn-bg-press); color: var(--text); }
+  .icon-btn:is(:hover, .is-hover):not(:disabled, [aria-disabled='true'], .is-disabled) { background: var(--icon-btn-bg-hover); color: var(--text); }
+  .icon-btn:is(:active, .is-active, [aria-pressed='true'], [aria-expanded='true'], [aria-current]:not([aria-current='false'])):not(:disabled, [aria-disabled='true'], .is-disabled),
+  .icon-btn:focus-visible, .icon-btn.is-focus { background: var(--icon-btn-bg-press); color: var(--text); }
+  .icon-btn:is(:disabled, [aria-disabled='true'], .is-disabled) { opacity: var(--icon-btn-disabled); cursor: default; }
 }

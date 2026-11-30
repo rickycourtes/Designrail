@@ -10,7 +10,7 @@ builds on top of it, and one update to designrail reaches all of them.
 designrail has two halves:
 
 - **The foundation**: a set of token names (the contract), a default theme,
-  and a kit of parts (button, field, card, pill, dropdown, toast, sheet) that
+  and a kit of parts (button, field, card, pill, dropdown, toast, sheet, tooltip) that
   every project imports. Each project brings only its theme (its own values for
   those token names) and the parts no other project has. Each part has knobs
   (custom properties) for restyling it without editing it, and sits in a CSS
@@ -80,8 +80,9 @@ Load the foundation first, then your theme, then your own parts:
 ```
 
 ```js
-import { dropdowns, toast } from '@rickycourtes/designrail/foundation.js';
+import { dropdowns, toast, tips } from '@rickycourtes/designrail/foundation.js';
 dropdowns();
+tips();
 ```
 
 How the layers work:
@@ -372,6 +373,7 @@ The drift gate. It exits 1 if any rule set to `error` has a hit.
 | `padding-ratio` | `height: 0` with a percentage `padding-top`/`-bottom`. `fix` writes `aspect-ratio`. | warn |
 | `float-layout` | `float` on anything but an image or other media, and the clearfix (`clear: both` with `content`). Instead: flex or grid. | warn |
 | `sr-only-copy` | The visually-hidden recipe (absolute, 1px, `overflow: hidden`, `clip`) written out again. Instead: the foundation's `.sr-only`. | warn |
+| `interaction-states` | A state missing or drawn wrong: a bare `:focus` selector (instead: `:focus-visible`; `:focus:not(:focus-visible)` resets pass), `outline` as the focus look on a `:focus-visible` rule (instead: the active fill; `none` and `var(--focus-ring)` pass), a `:hover` whose element has no `:focus-visible` (or `:focus-within`, or `:has(:focus-visible)`) rule in the same file, and a `:hover` or `:active` that still lights a disabled control (the file styles it `:disabled`, or it is a native `button`, `input`, `select` or `textarea`; instead: `:not(:disabled, [aria-disabled='true'])`). | warn |
 
 `check` and `audit` refuse a config that loosens a foundation rule: they
 exit 2 with one line such as
@@ -501,8 +503,8 @@ the project has no value of its own.
 | `--danger` | colour | Something went wrong or will be lost. | `#dc2626` |
 | `--success` | colour | Something worked. | `#16a34a` |
 | `--warning` | colour | Careful. | `#d97706` |
-| `--focus` | colour | The keyboard focus ring. | `var(--accent)` |
-| `--focus-ring` | colour | The focus outline (`none` for a glow only). | `2px solid var(--focus)` |
+| `--focus` | colour | The colour of an opt-in focus ring. | `var(--accent)` |
+| `--focus-ring` | colour | An opt-in focus outline (`none` by default: focus shows the control's pressed look). | `none` |
 | `--focus-glow` | colour | A focus glow, as a box-shadow. | `none` |
 | `--font-ui` | type | Every label and paragraph. | `system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif` |
 | `--font-display` | type | Headings. | `var(--font-ui)` |
@@ -557,13 +559,42 @@ The page (`body` background, text, font), heading resets, and layout helpers:
 - `.row`: a wrapping line (default `--space-8`)
 - `.tight` / `.loose` change the gap; `.muted` and `.small` adjust text
 - `.sr-only` hides text from sight and keeps it for screen readers
-- a keyboard-only focus mark (`:focus-visible`): `--focus-ring` as the
-  outline and `--focus-glow` as a box-shadow, both theme tokens
-- state classes `.is-hover`, `.is-active` and `.is-focus`, honoured by every
-  part beside the pseudo-classes, so a specimen page can pin a state
+- five states on every interactive part (`{parts.states}`, checked by
+  `interaction-states`):
+  - **default**, the resting look;
+  - **hover** (`:hover`);
+  - **focus-visible**, keyboard only (`:focus-visible`; the kit has no bare
+    `:focus` rule), drawn as the control's active look, never a ring
+    hugging it: a button its press fill inside its padding, a menu item and
+    a button pill their press fill, a field its accent rim, a `.check` box a
+    pressed halo, and a text link its chip (below);
+  - **active**, the pressed look on `:active`, which stays while the
+    element is current or on: `[aria-current]`, `[aria-pressed='true']`,
+    `[aria-expanded='true']` (a button whose menu is open),
+    `[aria-selected='true']`, `[aria-checked='true']`, where they apply;
+  - **disabled** (`:disabled`, `[aria-disabled='true']`): dimmed, with no
+    hover or active change. An aria-disabled control stays focusable, so it
+    keeps its focus look.
+
+  `--focus-ring` (an outline) and `--focus-glow` (a box-shadow) are opt-in
+  theme tokens, both `none` by default
+- a chip on every text link (an `a[href]` that is no `.btn`, `.icon-btn`,
+  `.menu-item`, `.pill` or `.card`) on hover, press and keyboard focus: a
+  fill drawn by `::before` outside the text, padded wider than tall and
+  slightly rounded, so the text never moves. The link is `position:
+  relative` for it; a link stretched over a card sets `--link-chip: none`
+  and `position: static`. `aria-current` keeps the chip (the current page
+  in a nav); `aria-disabled='true'` dims the link and drops its hover
+- state classes `.is-hover`, `.is-active`, `.is-focus` and `.is-disabled`,
+  honoured by every part beside the pseudo-classes, so a specimen page can
+  pin a state
 - motion stops under `prefers-reduced-motion`
 
-Knob: `--gap` on `.stack` and `.row`.
+Knobs: `--gap` on `.stack` and `.row`; on a text link: `--link-pad-y`
+(`--space-2`), `--link-pad-x` (`--space-6`), `--link-radius`
+(`--radius-control`), `--link-bg-hover` (`--fill`), `--link-bg-press`
+(`--fill-hover`, also the focus and current fill), `--link-chip` (`''`;
+`none` draws none) and `--link-disabled` (an opacity, `0.45`).
 
 ### button
 
@@ -583,7 +614,7 @@ Knob: `--gap` on `.stack` and `.row`.
 | `.btn.danger` | Loses something. |
 | `.btn.quiet` | The third choice, beside a default or primary, never alone. |
 | `.btn.small` | A denser row; it keeps a 44px hit area. |
-| `.icon-btn` | A 1:1 circle, clear at rest. Needs `aria-label`. |
+| `.icon-btn` | A 1:1 circle, clear at rest. Needs `aria-label`, which `tips()` shows as its [tooltip](#tooltip). |
 | `.actions` | A row of buttons, `--space-8` apart, end-aligned. |
 
 | `.btn.outline` | A rim instead of a fill. |
@@ -607,8 +638,13 @@ text-align, for a label that wraps), `--btn-disabled` (`0.45`),
 (`''`; `none` draws no ring, for a page with its own); on `.btn.small`:
 `--btn-hit` (the hit area's height, `--control-h`), `--btn-hit-area` (`''`;
 `none` draws none), `--btn-shadow` (a box-shadow, `none`; keyboard focus
-shows `--focus-glow` instead); on `.icon-btn`: `--icon-btn-size`,
+shows `--focus-glow` instead). Keyboard focus shows the pressed fill
+(`--btn-bg-press`, `--icon-btn-bg-press`) inside the button's own padding,
+without the press transform, and the pressed fill stays while the button is
+on (`aria-pressed='true'`, `aria-expanded='true'`, `aria-current`); disabled
+drops hover and press and keeps focus; on `.icon-btn`: `--icon-btn-size`,
 `--icon-btn-fg`, `--icon-btn-bg-hover`, `--icon-btn-bg-press`,
+`--icon-btn-disabled` (an opacity, `0.45`),
 `--icon-btn-icon` (the icon's box, 0.4 of the circle), `--icon-btn-glyph`
 (the font size for a text glyph like `×`, 1.25× the box, so its ink matches
 an svg's) and `--icon-btn-glyph-lift` (`0.08em`: raises a glyph to the
@@ -635,7 +671,10 @@ icon button's box).
 - `.input` styles `input`, `textarea` and `select` (`appearance: none` with
   a drawn caret).
 - `.field.invalid` turns the rim and hint `--danger`.
-- Focus turns the rim to the accent; the ring is for the keyboard only.
+- Keyboard focus (`:focus-visible`, which a text field matches on any focus,
+  or `:focus-within` for a wrapper) turns the rim to the accent, and that is
+  the whole focus look: no ring. Disabled (`:disabled`,
+  `aria-disabled='true'`) sinks the field and drops its hover. A `.check` box shows a pressed halo (`--fill-press`) on keyboard focus.
 - `.check` puts the tick at the top of a label, centred on its first line,
   so a long label wraps under itself.
 
@@ -649,7 +688,8 @@ Knobs: `--input-h`, `--input-line`, `--input-rim-w`, `--input-radius`,
 rim, so a 0-width rim computes as no border), `--input-align` (align-items,
 `normal`) and `--input-gap` (gap, `normal`) for a wrapper laid out as a row; `--field-gap` on `.field` (a `<fieldset>` works: its margin,
 padding and border reset); `--check-gap`, `--check-pad-y`, `--check-fg`,
-`--check-font`, `--check-line` on `.check`; `--tick` on a `.check` input.
+`--check-font`, `--check-line`, `--check-disabled` (an opacity, `0.45`,
+when its box is disabled) on `.check`; `--tick` on a `.check` input.
 
 ### card
 
@@ -692,7 +732,11 @@ background from it), `--pill-bg`, `--pill-fg`, `--pill-pad-y`, `--pill-pad-x`,
 `--pill-radius`, `--pill-font`, `--pill-blur` (a backdrop-filter, `none`),
 `--pill-text-shadow` (`none`); on `.count`: `--count-bg`, `--count-fg`,
 `--count-font`, `--count-pad-x`, `--count-h`, `--count-radius`. A
-`button.pill` draws no browser border.
+`button.pill` draws no browser border. A pill that is a `<button>` or a link
+has the five states: `--pill-bg-hover` (`--fill-hover`) on hover,
+`--pill-bg-press` (`--fill-press`) on press, keyboard focus and while
+`aria-pressed`, `aria-selected` or `aria-current`, and `--pill-disabled`
+(`0.45`) when disabled; the tinted variants mix both fills from their tone.
 
 ### dropdown
 
@@ -716,14 +760,18 @@ dropdowns(); // once; it delegates, so dropdowns added later work too
 - Arrow keys, Home and End move between items; Escape closes the menu and
   returns focus; Tab and an outside click close it.
 - `.menu.end` aligns the menu to the right edge.
-- `[aria-checked='true']` marks the current item.
+- `[aria-checked='true']` marks the current item. It, `aria-selected` and
+  `aria-current` keep the item's press fill, which keyboard focus also
+  shows; a disabled item dims and drops its hover.
 
 Knobs: `--menu-pad`, `--menu-radius`, `--menu-bg`, `--menu-shadow`,
 `--menu-min-w`, `--menu-item-h`, `--menu-gap` (between rows, `0`),
 `--menu-rim` (an inside rim that takes no room, `transparent`), `--menu-fg`
 (the text colour, `inherit`), `--menu-origin` (where it grows from,
 `top left`; `.end` sets `top right`). A `.menu` that is a `[popover]` draws
-no browser rim: its rim is `--menu-rim`.
+no browser rim: its rim is `--menu-rim`. On `.menu-item`:
+`--menu-item-bg-hover` (`--fill`), `--menu-item-bg-press` (`--fill-hover`)
+and `--menu-item-disabled` (an opacity, `0.45`).
 
 ### toast
 
@@ -770,6 +818,83 @@ foot; set `--sheet-rim-w: 0` beside it), `--sheet-align-content`
 (`normal`). The gap applies to any sheet laid out as flex or grid, open or
 not.
 
+### tooltip
+
+```html
+<button class="icon-btn" aria-label="Share">…</button>      <!-- shows "Share" -->
+<a class="nav-icon" href="/rss" data-tip aria-label="RSS">…</a>   <!-- shows "RSS" -->
+<button class="btn" data-tip="Saves a copy">Duplicate</button>
+<a href="/docs" title="Read the docs">Docs</a>              <!-- taken over -->
+```
+
+```js
+import { tips } from '@rickycourtes/designrail/foundation.js';
+tips(); // once; it delegates, so controls added later get one too
+```
+
+- Every `.icon-btn` with an `aria-label` gets a tooltip with no extra markup.
+- `data-tip="Text"` shows Text; an empty `data-tip` shows the `aria-label`.
+  `data-tip="off"` opts an element out. Long descriptions are fine: the tip
+  wraps in balanced lines and keeps the text's own line breaks.
+- A `title` is taken over: it moves to `data-tip`, and to `aria-label` when
+  it was the element's only name (or `aria-description` when the element
+  already has a different one), so the browser's slow, unstyled tooltip
+  never shows. `tips({ titles: false })` leaves titles alone.
+- It shows on mouse hover and on keyboard focus at once (`--tip-delay`
+  makes it wait), and never on touch. Escape, a press or leaving hides it.
+- It looks and moves like the control it belongs to. Its background is the
+  colour the control shows (its own background, or a hover chip drawn in
+  `::before`/`::after`, blended with the page behind it when see-through),
+  so a gray chip gets a gray tip and a green button a green one. `--tip-bg`
+  on the control picks another. Its text is black or white, whichever
+  contrasts more with that background: never under 4.5:1. It fades in and
+  out on the control's own hover transition, with the same duration, easing
+  and delay, so a hover with no transition gets an instant tip. It follows the control through scrolling, resizing and
+  zoom, and hides once the control is out of sight or removed.
+
+Where it goes, for any control in any view:
+
+1. **From the drawn box.** The gap (`--tip-offset`, 4px) is measured from
+   what you see: the control's box grown by `--tip-outset`, set on the
+   control when it draws a hover chip or ring outside itself. A link that
+   wraps onto two lines uses the line under the pointer.
+2. **Inside the page and the screen.** The tip keeps to the page column:
+   the content box of the outermost ancestor inset from the screen (side
+   padding or a max-width), so it lines up with the page's text and never
+   runs into the gutter. `data-tip-bound` on an ancestor names a different
+   column. Within that, the visual viewport (pinch zoom, the on-screen
+   keyboard, the scrollbar) less `--tip-edge-*` (8px, or the safe-area
+   inset where that is larger). A control fixed outside any column uses
+   the screen alone.
+3. **Below first.** Then above, then right, then left. `data-tip-side`
+   (`top`, `left`, `right`) changes which comes first. While the tip is up,
+   the side it is on is kept as long as it fits, so it never flickers.
+   On each side the tip may wrap narrower to fit the room there, but never
+   under 96px.
+4. **Then wider.** A long description that fits nowhere at `--tip-max-w`
+   tries each side again as wide as it allows. Still nothing: the side with
+   the most room, the tip cut to fit. Only a control that fills the whole
+   screen has no free side, so only then does the tip cover it.
+5. **Centred, then slid.** Along its side it centres on the control and
+   slides to stay inside, so a control in a corner keeps its tip on screen.
+- It is one `[popover]` in the top layer, so no `overflow` clips it, and it
+  uses no pseudo-element on the control. It is `aria-hidden`: the control's
+  own name is what a screen reader hears. Phones never hover, so a tooltip
+  only repeats what the control already says.
+
+Knobs, set in a `.tip` rule of your own (the script builds the element, so
+it takes no variant class): `--tip-bg` (the control's colour, else
+`--text`; setting it here turns the matching off), `--tip-fg` (black or
+white by contrast), `--tip-duration` and `--tip-ease` (the fade; the
+control's hover transition, else instant),
+`--tip-radius`, `--tip-pad-y`, `--tip-pad-x`, `--tip-font`, `--tip-max-w`
+(`280px`), `--tip-shadow`, `--tip-offset` (the gap, `--space-4`),
+`--tip-delay` (`0ms`), `--tip-edge-top`, `--tip-edge-right`,
+`--tip-edge-bottom`, `--tip-edge-left` (`--space-8` or the safe-area inset).
+On the control: `--tip-bg` (the tip's colour), `--tip-outset` (how far its drawn box reaches past its own,
+`0`); an icon with a hover chip 6px outside it sets
+`--tip-outset: var(--space-6)`.
+
 ## Design rules
 
 These are the base rules. They ship in the package as
@@ -807,6 +932,7 @@ The rules came out of Popup's design system.
 - A button is a choice with a shape and a label naming its result; quiet is
   the third choice. `{parts.buttons · eye}`
 - An icon button is a 1:1 circle with an `aria-label`. `{parts.icon-button · eye}`
+- Every interactive element has five states: default, hover, focus-visible (its active fill, never an outline or bare `:focus`), active (which stays while current or on) and disabled (no hover or active). `{parts.states · check: interaction-states}`
 
 **Layout**
 - Siblings get their gap from the container; `margin: auto` is placement. `{layout.gap · check: sibling-margin}`
@@ -833,7 +959,6 @@ block. Without a reason it doesn't count.
 
 **Type and motion**
 - Sentence case, no tracked-out capitals. `{type.case · check: tracked-caps}`
-- Focus glow for the keyboard only. `{motion.focus · eye}`
 - Motion uses the duration and easing tokens and stops under reduced motion. `{motion.tokens · eye}`
 
 A project can turn a rule up, never down: `rules` can raise a `warn` to

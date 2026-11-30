@@ -22,6 +22,7 @@ export const PARTS = {
   dropdown: ['dropdown.css', 'dropdown.js'],
   toast: ['toast.css', 'toast.js'],
   sheet: ['sheet.css'],
+  tooltip: ['tooltip.css', 'tooltip.js'],
 };
 
 export function partAbout(name) {

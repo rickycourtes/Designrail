@@ -43,3 +43,12 @@
 
 /* An ignore without a reason doesn't count: still a hit. */
 .stage { /* designrail-ignore */ min-height: 100vh; }
+
+/* interaction-states: bare :focus, focus drawn as an outline, a hover with
+   no focus-visible, and a hover that still lights a disabled control. */
+.search:focus { border-color: var(--text); }
+.tab:focus-visible { outline: 2px solid var(--text); }
+.chip:hover { color: var(--text); }
+.toggle:hover { color: var(--text); }
+.toggle:focus-visible { color: var(--text); }
+.toggle:disabled { opacity: 0.5; }

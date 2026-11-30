@@ -6,6 +6,10 @@
    (--radius-full) --pill-font (--weight-strong --font-size-small / 16px
    --font-ui) --pill-blur (a backdrop-filter, none) --pill-text-shadow
    (none). A pill may be a <button>: it draws no browser border.
+   A pill that is a <button> or a link has the five states: hover
+   (--pill-bg-hover), press, keyboard focus and on (aria-pressed,
+   aria-selected, aria-current: --pill-bg-press), and disabled
+   (--pill-disabled, opacity 0.45, with no hover or press).
    .count knobs: --count-bg (--fill-hover) --count-fg (--text)
    --count-font (--weight-strong --font-size-small / 1 --font-ui)
    --count-pad-x (--space-6) --count-h (20px) --count-radius (--radius-full) */
@@ -21,6 +25,9 @@
     --pill-font: var(--weight-strong) var(--font-size-small) / 16px var(--font-ui);
     --pill-blur: none;
     --pill-text-shadow: none;
+    --pill-bg-hover: var(--fill-hover);
+    --pill-bg-press: var(--fill-press);
+    --pill-disabled: 0.45;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -37,7 +44,12 @@
     white-space: nowrap;
   }
   .pill > .dot { width: 6px; height: 6px; border-radius: var(--radius-full); background: currentColor; }
-  .pill:is(.accent, .danger, .success, .warning) { --pill-bg: color-mix(in srgb, var(--pill-tone) 14%, transparent); }
+  .pill:is(.accent, .danger, .success, .warning) { --pill-bg: color-mix(in srgb, var(--pill-tone) 14%, transparent); --pill-bg-hover: color-mix(in srgb, var(--pill-tone) 20%, transparent); --pill-bg-press: color-mix(in srgb, var(--pill-tone) 26%, transparent); }
+  :is(button, a[href]).pill { cursor: pointer; transition: background-color var(--duration-fast) var(--ease-out); }
+  :is(button, a[href]).pill:is(:hover, .is-hover):not(:disabled, [aria-disabled='true'], .is-disabled) { background: var(--pill-bg-hover); }
+  :is(button, a[href]).pill:is(:active, .is-active, [aria-pressed='true'], [aria-selected='true'], [aria-current]:not([aria-current='false'])):not(:disabled, [aria-disabled='true'], .is-disabled),
+  :is(button, a[href]).pill:is(:focus-visible, .is-focus) { background: var(--pill-bg-press); }
+  :is(button, a[href]).pill:is(:disabled, [aria-disabled='true'], .is-disabled) { opacity: var(--pill-disabled); cursor: default; }
   .pill.accent { --pill-tone: var(--accent); }
   .pill.danger { --pill-tone: var(--danger); }
   .pill.success { --pill-tone: var(--success); }

@@ -23,7 +23,7 @@ export function foundationClasses(foundation) {
   return out;
 }
 
-export const TECHNIQUE = ['sibling-margin', 'cancel-margin', 'margin-math', 'abs-center', 'important-override', 'specificity-hack', 'viewport-vh', 'padding-ratio', 'float-layout', 'sr-only-copy'];
+export const TECHNIQUE = ['sibling-margin', 'cancel-margin', 'margin-math', 'abs-center', 'important-override', 'specificity-hack', 'viewport-vh', 'padding-ratio', 'float-layout', 'sr-only-copy', 'interaction-states'];
 
 const MARGIN = /^margin(-(top|right|bottom|left|inline|block|inline-start|inline-end|block-start|block-end))?$/;
 const NEUTRAL = new Set(['0', '0px', '0rem', 'auto', 'inherit', 'initial', 'unset', 'revert', 'revert-layer']);
@@ -97,6 +97,67 @@ function ratioOf(pct) {
 
 const PROSE = /^(img|svg|picture|figure|video|canvas|iframe|object)\b/;
 
+// interaction-states: an interactive element has five looks: default,
+// :hover, :focus-visible (looking like its active fill, never an outline),
+// :active (which stays while it is current or on), and disabled. A selector
+// reduced to the element it styles: every state, every disabled guard and
+// any :has() that only asks for focus taken out, so `.a:hover .b`,
+// `.a .b:focus-visible` and `.a:has(:focus-visible) .b` all read `.a .b`.
+const groups = (s, name) => {
+  const out = [];
+  const re = new RegExp(`:${name}\\(`, 'g');
+  let m;
+  while ((m = re.exec(s))) {
+    let depth = 1, i = m.index + m[0].length;
+    for (; i < s.length && depth; i++) { if (s[i] === '(') depth++; else if (s[i] === ')') depth--; }
+    out.push(s.slice(m.index, i));
+    re.lastIndex = i;
+  }
+  return out;
+};
+const DISABLED = /:disabled\b|\[aria-disabled[^\]]*\]|\.is-disabled\b|:enabled\b/;
+const GUARD = (sel) => groups(sel, 'not').some((g) => DISABLED.test(g));
+function element(sel) {
+  let s = sel;
+  for (const g of groups(s, 'has')) if (/:focus-(visible|within)|\.is-focus\b/.test(g)) s = s.replace(g, '');
+  for (const g of groups(s, 'not')) if (DISABLED.test(g)) s = s.replace(g, '');
+  s = s.replace(/:(hover|focus-visible|focus-within|active|disabled|enabled)\b|\.is-(hover|focus|active|disabled)\b|\[aria-disabled[^\]]*\]/g, '');
+  let prev;
+  do { prev = s; s = s.replace(/:(is|where)\(\s*(,\s*)*\)/g, ''); } while (s !== prev);
+  return s.replace(/\s*([>+~])\s*/g, ' $1 ').replace(/\s+/g, ' ').trim();
+}
+const HOVER = /:hover\b/, PRESS = /:active\b/, FOCUSED = /:focus-(visible|within)\b/;
+const BARE_FOCUS = /:focus(?![\w-])(?!:not\(\s*:focus-visible\s*\))/;
+const NO_LINE = /^(none|0|0px|hidden)$/;
+const NATIVE = /^(button|input|select|textarea)\b/;
+function stateHits(f) {
+  const own = f.rules.filter((r) => r.sel && r.sel !== '@font-face' && ['css', 'style', 'css-in-js'].includes(r.origin));
+  const focused = new Set(), disabled = new Set(), reset = new Set();
+  for (const r of own) for (const sel of splitTop(r.sel)) {
+    if (FOCUSED.test(sel) || groups(sel, 'has').some((g) => FOCUSED.test(g))) focused.add(element(sel));
+    if (DISABLED.test(sel.replace(/:not\(.*?\)/g, ''))) {
+      disabled.add(element(sel));
+      if (HOVER.test(sel) || PRESS.test(sel) || /\.is-(hover|active)\b/.test(sel)) reset.add(element(sel));
+    }
+  }
+  return (r, sels, decls, hit) => {
+    for (const raw of sels) {
+      const sel = raw.trim();
+      if (BARE_FOCUS.test(sel)) { hit('interaction-states', r.line, `${sel} styles :focus, which a pointer press also sets; instead: :focus-visible, with the active fill`, `${sel}|focus`); continue; }
+      const out = decls.find((d) => /^outline(-style)?$/.test(d.prop) && !NO_LINE.test(d.value.trim()) && !/^var\(--focus-ring\)$/.test(squash(d.value)));
+      if (out && (FOCUSED.test(sel) || /\.is-focus\b/.test(sel))) hit('interaction-states', out.line, `${sel} { ${out.prop}: ${out.value} } draws focus as an outline; instead: the active fill (the control's pressed background), padded around its text`, `${sel}|outline`);
+      const lit = HOVER.test(sel) || PRESS.test(sel);
+      if (!lit) continue;
+      const el = element(sel);
+      if (HOVER.test(sel) && !FOCUSED.test(sel) && !focused.has(el)) hit('interaction-states', r.line, `${sel} has a hover state but ${el} has no :focus-visible one in this file (missing: focus-visible); instead: give ${el}:focus-visible its active look`, `${sel}|hover`);
+      const subject = lastStep(sel).subject;
+      if (!GUARD(sel) && !DISABLED.test(sel) && !reset.has(el) && (disabled.has(el) || NATIVE.test(subject))) {
+        hit('interaction-states', r.line, `${sel} still lights ${el} when it is disabled (missing: disabled)${disabled.has(el) ? '' : ', and a native control can be'}; instead: ${el}:not(:disabled, [aria-disabled='true']) for the state, or a disabled rule that resets it`, `${sel}|disabled`);
+      }
+    }
+  };
+}
+
 // → [{ rule, file, line, msg, key, fix? }]; fix = [{ start, end, text, from }].
 // `read(path)` gives a file's source; without it (check, audit) hits carry no fix.
 export function techniqueHits(model, { parts = new Set(), read = null } = {}) {
@@ -104,6 +165,7 @@ export function techniqueHits(model, { parts = new Set(), read = null } = {}) {
   for (const f of model.files) {
     if (model.tokenFiles?.has(f.path)) continue;
     const src = read ? read(f.path) : null;
+    const states = stateHits(f);
     for (const r of f.rules) {
       if (!['css', 'style', 'css-in-js'].includes(r.origin) || !r.sel || r.sel === '@font-face') continue;
       if (r.ignore?.reason) continue;
@@ -191,6 +253,10 @@ export function techniqueHits(model, { parts = new Set(), read = null } = {}) {
       if (isHidden && !sels.every((s) => /\.sr-only\b/.test(s))) {
         hit('sr-only-copy', r.line, `${r.sel} writes out the visually-hidden recipe; instead: the foundation's .sr-only class on the element`, 'sr-only');
       }
+
+      // interaction-states: no bare :focus, no outline for focus, hover
+      // paired with focus-visible, and hover/active guarded when disabled.
+      states(r, sels, decls, hit);
     }
   }
   return out;

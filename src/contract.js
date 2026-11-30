@@ -24,8 +24,8 @@ export const CONTRACT = [
   { name: '--danger', group: 'colour', role: 'any', about: 'Something went wrong or will be lost.', derive: '#dc2626' },
   { name: '--success', group: 'colour', role: 'any', about: 'Something worked.', derive: '#16a34a' },
   { name: '--warning', group: 'colour', role: 'any', about: 'Careful.', derive: '#d97706' },
-  { name: '--focus', group: 'colour', role: 'any', about: 'The keyboard focus ring.', derive: 'var(--accent)' },
-  { name: '--focus-ring', group: 'colour', role: 'border', about: 'The focus outline (`none` for a glow only).', derive: '2px solid var(--focus)' },
+  { name: '--focus', group: 'colour', role: 'any', about: 'The colour of an opt-in focus ring.', derive: 'var(--accent)' },
+  { name: '--focus-ring', group: 'colour', role: 'border', about: 'An opt-in focus outline (`none` by default: focus shows the control\'s pressed look).', derive: 'none' },
   { name: '--focus-glow', group: 'colour', role: 'any', about: 'A focus glow, as a box-shadow (`none` by default).', derive: 'none' },
   // type
   { name: '--font-ui', group: 'type', about: 'Every label and paragraph.', derive: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" },

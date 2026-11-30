@@ -286,5 +286,50 @@
       "tokens": [],
       "parts": []
     }
+  },
+  {
+    "version": "0.5.0",
+    "notes": "New part: tooltip. tips() in foundation.js shows a styled tooltip on hover and keyboard focus for every .icon-btn with an aria-label, every [data-tip], and every [title], which it takes over so the browser's own never shows. It goes below the control's drawn box, 4px off, and moves to another side, wraps narrower or widens only when it must, staying inside the visible area at any size; long descriptions wrap in balanced lines. It wears the control's hover colour with black or white text (at least 4.5:1), and fades with the control's own hover transition. Knobs: --tip-bg, --tip-fg, --tip-duration, --tip-ease, --tip-radius, --tip-pad-y, --tip-pad-x, --tip-font, --tip-max-w, --tip-shadow, --tip-offset, --tip-delay, --tip-edge-top/right/bottom/left, and --tip-bg and --tip-outset on the control. Focus is no longer a ring: keyboard focus shows each control's pressed look (.btn and .icon-btn their press fill, .menu-item its hover fill, .input its accent rim, a .check box a halo), and every text link gets a chip on hover, press and focus, drawn by ::before outside the text so nothing moves. --focus-ring now defaults to none; it and --focus-glow stay opt-in (set --focus-ring: 2px solid var(--focus) for the old ring). New knobs on a text link: --link-pad-y, --link-pad-x, --link-radius, --link-bg-hover, --link-bg-press, --link-chip; a link stretched over a card sets --link-chip: none and position: static. Five states for every interactive element, a new base rule {parts.states · check: interaction-states} replacing {motion.focus}: default, hover, focus-visible (the active fill, never an outline or bare :focus), active (which stays while current or on: aria-current, aria-pressed, aria-expanded, aria-selected, aria-checked) and disabled (:disabled, aria-disabled='true', .is-disabled: no hover or active, focus kept). The kit drops its :focus:not(:focus-visible) reset and .input's bare :focus; .btn, .icon-btn, text links, .menu-item and button pills keep the press fill while on, and dim without hover or press when disabled. New check rule interaction-states (warn): bare :focus, outline as a focus look, a hover with no focus-visible rule in its file, and a hover or active that still lights a disabled control. New knobs: --link-disabled; --icon-btn-disabled; --menu-item-bg-hover, --menu-item-bg-press, --menu-item-disabled; --check-disabled; --pill-bg-hover, --pill-bg-press, --pill-disabled. New state class .is-disabled.",
+    "renamed": {},
+    "added": {
+      "tokens": [],
+      "parts": [
+        "tooltip"
+      ],
+      "knobs": {
+        "base": [
+          "--link-pad-y",
+          "--link-pad-x",
+          "--link-radius",
+          "--link-bg-hover",
+          "--link-bg-press",
+          "--link-chip",
+          "--link-disabled"
+        ],
+        "button": [
+          "--icon-btn-disabled"
+        ],
+        "dropdown": [
+          "--menu-item-bg-hover",
+          "--menu-item-bg-press",
+          "--menu-item-disabled"
+        ],
+        "field": [
+          "--check-disabled"
+        ],
+        "pill": [
+          "--pill-bg-hover",
+          "--pill-bg-press",
+          "--pill-disabled"
+        ]
+      },
+      "classes": [
+        ".is-disabled"
+      ]
+    },
+    "removed": {
+      "tokens": [],
+      "parts": []
+    }
   }
 ]
