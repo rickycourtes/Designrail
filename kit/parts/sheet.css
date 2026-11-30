@@ -1,7 +1,7 @@
 /* sheet: a dialog over the page, on the native <dialog> (focus trap, Escape
    and inert background come free). On a phone it rises from the bottom.
    <dialog class="sheet">
-     <header class="sheet-head"><h2>Title</h2><button class="icon-btn sheet-close" aria-label="Close">×</button></header>
+     <header class="sheet-head"><h2>Title</h2><button class="icon-btn sheet-close" aria-label="Close"><svg …>(an ×)</svg></button></header>
      …
      <footer class="actions"><button class="btn quiet">Cancel</button><button class="btn primary">Save</button></footer>
    </dialog>

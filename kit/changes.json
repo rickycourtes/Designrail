@@ -260,5 +260,18 @@
       "tokens": [],
       "parts": []
     }
+  },
+  {
+    "version": "0.3.8",
+    "notes": "Icon buttons size their icon to the circle (0.4 of it) and give a text glyph like × the same ink as an svg, vertically centred. New knobs on .icon-btn: --icon-btn-icon, --icon-btn-glyph, --icon-btn-glyph-lift. The kit's close buttons use an svg ×.",
+    "renamed": {},
+    "added": {
+      "tokens": [],
+      "parts": []
+    },
+    "removed": {
+      "tokens": [],
+      "parts": []
+    }
   }
 ]

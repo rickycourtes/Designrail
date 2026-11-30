@@ -54,7 +54,13 @@ and `check` and `audit` refuse a config that lowers one.
 - **A button is a choice, not a word on a surface.** It has a shape (fill,
   rim or tint) and a label that names its result. `.btn.quiet` is the third
   choice, beside a default or primary, never alone. {parts.buttons · eye}
-- **An icon button is a 1:1 circle**, clear at rest, with an `aria-label`. {parts.icon-button · eye}
+- **An icon button is a 1:1 circle**, clear at rest, with an `aria-label`.
+  Its icon scales with the circle, not with the text around it: an 18px
+  icon in a 44px circle (0.4), a text glyph like `×` at the same ink.
+  The icon sits in the optical middle of the circle. Prefer an svg: a
+  glyph's ink sits where its font puts it, so a theme with its own
+  `--font-ui` tunes `--icon-btn-glyph-lift` until `×` is centred.
+  {parts.icon-button · eye}
 
 ## Layout
 

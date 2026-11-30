@@ -6,7 +6,8 @@
    .btn.outline         a rim instead of a fill
    .btn.quiet           the third choice, beside a default or primary, never alone
    .btn.small           a denser row (still a full touch target via its hit area)
-   .icon-btn            a 1:1 circle, clear at rest; needs aria-label
+   .icon-btn            a 1:1 circle, clear at rest; needs aria-label. Its
+                        icon (svg or a glyph like ×) scales with the circle
    .actions             a row of buttons, --space-8 apart
    Knobs (set them on a variant of your own, never restyle .btn where it is used):
    --btn-h --btn-line --btn-radius --btn-bg --btn-bg-hover --btn-bg-press
@@ -111,27 +112,44 @@
   /* A small button keeps a 44px hit area. */
   .btn.small::after { content: var(--btn-hit-area); position: absolute; inset: calc((var(--btn-h) - var(--btn-hit)) / 2) 0; }
 
-  .btn > svg, .icon-btn > svg { width: var(--icon-size, 18px); height: var(--icon-size, 18px); flex: none; }
+  .btn > svg { width: var(--icon-size, 18px); height: var(--icon-size, 18px); flex: none; }
+  .icon-btn > svg { width: var(--icon-btn-icon); height: var(--icon-btn-icon); flex: none; }
 
   .actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-8); }
 
+  /* The icon scales with the circle, not with the text around it: its box
+     is 0.4 of the circle (18px in 44px). A text glyph (×, ‹, +) gets the
+     same ink as an svg in that box: a glyph's ink is a little under half
+     its em, so the font size is 1.25× the box. A line box centres the
+     font's ascent and descent, not the ink, which leaves ×, +, − and ‹ low
+     (they sit on the maths axis, about 0.28em up); --icon-btn-glyph-lift
+     raises a glyph back to the middle. The lift is tuned for the default
+     system font; fonts place × differently (Arial and Times need 0,
+     Helvetica Neue 0.12em), so a theme with its own --font-ui sets it.
+     An svg is centred as it is, in any font: prefer one. */
   .icon-btn {
     --icon-btn-size: var(--control-h);
     --icon-btn-fg: var(--text-muted);
     --icon-btn-bg-hover: var(--fill);
     --icon-btn-bg-press: var(--fill-hover);
+    --icon-btn-icon: var(--icon-size, calc(var(--icon-btn-size) * 0.4));
+    --icon-btn-glyph: calc(var(--icon-btn-icon) * 1.25);
+    --icon-btn-glyph-lift: 0.08em;
     display: inline-grid;
     place-items: center;
+    box-sizing: border-box;
     width: var(--icon-btn-size);
     height: var(--icon-btn-size);
-    padding: 0;
+    padding: 0 0 calc(var(--icon-btn-glyph-lift) * 2);
     border: 0;
     border-radius: var(--radius-full);
     background: transparent;
     color: var(--icon-btn-fg);
+    font: 400 var(--icon-btn-glyph) / 1 var(--font-ui);
     cursor: pointer;
     transition: background-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
   }
+  .icon-btn:has(> svg, > img) { --icon-btn-glyph-lift: 0px; }
   .icon-btn:hover, .icon-btn.is-hover { background: var(--icon-btn-bg-hover); color: var(--text); }
   .icon-btn:active, .icon-btn.is-active, .icon-btn[aria-pressed='true'] { background: var(--icon-btn-bg-press); color: var(--text); }
 }

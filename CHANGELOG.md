@@ -3,6 +3,21 @@
 Every foundation release also has an entry in `kit/changes.json`, which
 `designrail upgrade` reads to move a project forward.
 
+## 0.3.8
+
+- Foundation: `.icon-btn` sizes its icon to the circle, 0.4 of it (18px in
+  44px), so a smaller or larger icon button keeps its proportions. New knob
+  `--icon-btn-icon`; `--icon-size` still overrides it.
+- Foundation: a text glyph in an icon button (`×`, `+`, `‹`) no longer takes
+  the browser's 13px button font. It is set in `--font-ui` at
+  `--icon-btn-glyph` (1.25× the icon box), so its ink matches an svg's, and
+  lifted by `--icon-btn-glyph-lift` (`0.08em`) to the middle of the circle.
+  The lift is tuned for the default system font; a theme with its own
+  `--font-ui` adjusts it (`0` for Arial or Times). An svg is not lifted.
+- The sheet example, the specimens page and the README use an svg `×` for
+  the close button, and `rules/DESIGN.md` says an icon scales with its circle
+  and sits in its middle.
+
 ## 0.3.7
 
 - `audit --html` ends the Health card with what the design values are made

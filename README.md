@@ -580,8 +580,14 @@ text-align, for a label that wraps), `--btn-disabled` (`0.45`),
 `--btn-hit` (the hit area's height, `--control-h`), `--btn-hit-area` (`''`;
 `none` draws none), `--btn-shadow` (a box-shadow, `none`; keyboard focus
 shows `--focus-glow` instead); on `.icon-btn`: `--icon-btn-size`,
-`--icon-btn-fg`, `--icon-btn-bg-hover`, `--icon-btn-bg-press`; `--icon-size` for
-an svg inside either.
+`--icon-btn-fg`, `--icon-btn-bg-hover`, `--icon-btn-bg-press`,
+`--icon-btn-icon` (the icon's box, 0.4 of the circle), `--icon-btn-glyph`
+(the font size for a text glyph like `×`, 1.25× the box, so its ink matches
+an svg's) and `--icon-btn-glyph-lift` (`0.08em`: raises a glyph to the
+middle of the circle; tuned for the default system font, so a theme with its
+own `--font-ui` adjusts it, `0` for Arial or Times; an svg needs none);
+`--icon-size` for an svg inside either (it overrides the
+icon button's box).
 
 ```css
 .btn.ink { --btn-bg: var(--text); --btn-bg-hover: color-mix(in oklab, var(--text), var(--surface) 20%); --btn-fg: var(--surface); }
@@ -714,7 +720,7 @@ shorthand, `initial` so the font inherits; set `--toast-font` to its size).
 ```html
 <dialog class="sheet" id="rename">
   <header class="sheet-head"><h2>Rename project</h2>
-    <button class="icon-btn sheet-close" aria-label="Close" onclick="this.closest('dialog').close()">×</button></header>
+    <button class="icon-btn sheet-close" aria-label="Close" onclick="this.closest('dialog').close()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></header>
   …
   <footer class="actions"><button class="btn quiet">Cancel</button><button class="btn primary">Rename</button></footer>
 </dialog>
