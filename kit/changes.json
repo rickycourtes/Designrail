@@ -602,5 +602,23 @@
       "tokens": [],
       "parts": []
     }
+  },
+  {
+    "version": "0.13.0",
+    "notes": "Code colours are contract roles: --code-bg (the sunken well), --code-cmd and --code-arg, with light and dark values. A project that defined them keeps its own as theme values; one whose values match can delete them. No tokens or classes renamed or removed.",
+    "renamed": {},
+    "added": {
+      "tokens": [
+        "--code-bg",
+        "--code-cmd",
+        "--code-arg"
+      ],
+      "parts": [],
+      "classes": []
+    },
+    "removed": {
+      "tokens": [],
+      "parts": []
+    }
   }
 ]

@@ -72,3 +72,12 @@ line is not touched and is named as kept.
 Using the fixture check in `fixtures/foundation`: `node bin/designrail.js scope
 fixtures/foundation --no-cache --json` exits 0 and its `tokens` array has no
 entry with verdict `redundant`, `shadows` or `misnamed`.
+
+## code colours are contract roles with a light and a dark value
+
+`kit/tokens.css` defines `--code-bg` as `var(--surface-sunken)`, `--code-cmd` as
+`#2563eb` and `--code-arg` as `#15803d`, and both dark blocks (the
+`data-theme='dark'` one and the `prefers-color-scheme` one) set `--code-cmd` to
+`#7aa2f7` and `--code-arg` to `#9ece6a`. All three names are in `CONTRACT`
+(`src/contract.js`) and in the README's token contract table. With a theme that
+sets none of them, `hits(model)` has no `unresolved` hit for them.

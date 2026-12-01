@@ -533,6 +533,9 @@ the project has no value of its own.
 | `--text-muted` | colour | Secondary text: hints, meta. | `color-mix(in oklab, var(--text) 70%, var(--surface))` |
 | `--text-faint` | colour | Placeholders and disabled. | `color-mix(in oklab, var(--text) 45%, var(--surface))` |
 | `--text-on-accent` | colour | Text on an accent fill. | from the project |
+| `--code-bg` | colour | A code block's well. | `var(--surface-sunken)` |
+| `--code-cmd` | colour | A command or keyword in code. | `#2563eb` |
+| `--code-arg` | colour | A value or argument in code. | `#15803d` |
 | `--border` | colour | A quiet rim or divider. | `color-mix(in oklab, var(--text) 13%, var(--surface))` |
 | `--border-strong` | colour | A field rim, a rim that must read. | `color-mix(in oklab, var(--text) 25%, var(--surface))` |
 | `--accent` | colour | The one accent: go, selected, primary. | from the project |

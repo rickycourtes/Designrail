@@ -3,6 +3,13 @@
 Every foundation release also has an entry in `kit/changes.json`, which
 `designrail upgrade` reads to move a project forward.
 
+## 0.13.0
+
+- Code colours are contract roles: `--code-bg` (the sunken well), `--code-cmd`
+  (a command or keyword) and `--code-arg` (a value), with light and dark values
+  that follow the theme. A project's own code colours are theme values; one that
+  matches the defaults can drop them.
+
 ## 0.12.0
 
 - The scales no longer have holes a project fills itself. Added `--space-20`,

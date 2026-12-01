@@ -77,6 +77,10 @@
     --border: color-mix(in oklab, var(--text) 13%, var(--surface));
     --border-strong: color-mix(in oklab, var(--text) 25%, var(--surface));
     --accent-hover: color-mix(in oklab, var(--accent), var(--text) 14%);
+    /* Code: a block's well and its two syntax colours (a command, a value). */
+    --code-bg: var(--surface-sunken);
+    --code-cmd: #2563eb;
+    --code-arg: #15803d;
     --danger: var(--red-500);
     --success: var(--green-500);
     --warning: var(--amber-500);
@@ -116,6 +120,8 @@
     --accent: var(--blue-400);
     --shadow-raised: 0 1px 2px rgb(0 0 0 / 0.4);
     --shadow-overlay: 0 12px 40px rgb(0 0 0 / 0.5);
+    --code-cmd: #7aa2f7;
+    --code-arg: #9ece6a;
   }
 
   @media (prefers-color-scheme: dark) {
@@ -125,6 +131,8 @@
       --accent: var(--blue-400);
       --shadow-raised: 0 1px 2px rgb(0 0 0 / 0.4);
       --shadow-overlay: 0 12px 40px rgb(0 0 0 / 0.5);
+      --code-cmd: #7aa2f7;
+      --code-arg: #9ece6a;
     }
   }
 }

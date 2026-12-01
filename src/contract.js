@@ -27,6 +27,9 @@ export const CONTRACT = [
   { name: '--focus', group: 'colour', role: 'any', about: 'The colour of an opt-in focus ring.', derive: 'var(--accent)' },
   { name: '--focus-ring', group: 'colour', role: 'border', about: 'An opt-in focus outline (`none` by default: focus shows the control\'s pressed look).', derive: 'none' },
   { name: '--focus-glow', group: 'colour', role: 'any', about: 'A focus glow, as a box-shadow (`none` by default).', derive: 'none' },
+  { name: '--code-bg', group: 'colour', role: 'bg', about: 'A code block\'s well.', derive: 'var(--surface-sunken)' },
+  { name: '--code-cmd', group: 'colour', role: 'text', about: 'A command or keyword in code.', derive: '#2563eb' },
+  { name: '--code-arg', group: 'colour', role: 'text', about: 'A value or argument in code.', derive: '#15803d' },
   // type
   { name: '--font-ui', group: 'type', about: 'Every label and paragraph.', derive: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" },
   { name: '--font-display', group: 'type', about: 'Headings.', derive: 'var(--font-ui)' },
