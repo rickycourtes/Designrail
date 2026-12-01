@@ -34,7 +34,7 @@ export const DEFAULT_CONFIG = {
   allowPrimitives: ['--space-', '--radius-', '--font-size-'],
   // Custom properties set from JS at runtime (resolve without a CSS definition).
   runtimeTokens: [],
-  rules: { hardcoded: 'error', unresolved: 'error', 'primitive-direct': 'warn', 'duplicate-block': 'error', unused: 'warn', 'tracked-caps': 'warn', contract: 'warn', 'part-restyle': 'warn', redundant: 'warn', 'rules-override': 'error',
+  rules: { hardcoded: 'error', unresolved: 'error', 'primitive-direct': 'warn', 'duplicate-block': 'error', unused: 'warn', 'tracked-caps': 'warn', contract: 'warn', 'part-restyle': 'warn', redundant: 'warn', 'token-scope': 'warn', 'rules-override': 'error',
     // Technique: hacks with a known better way (src/technique.js).
     'sibling-margin': 'warn', 'cancel-margin': 'warn', 'margin-math': 'warn', 'abs-center': 'warn', 'important-override': 'warn', 'specificity-hack': 'warn', 'viewport-vh': 'warn', 'padding-ratio': 'warn', 'float-layout': 'warn', 'sr-only-copy': 'warn',
     // The five interaction states are a hard rule, not a judgment call.

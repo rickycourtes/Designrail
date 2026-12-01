@@ -3,6 +3,26 @@
 Every foundation release also has an entry in `kit/changes.json`, which
 `designrail upgrade` reads to move a project forward.
 
+## 0.12.0
+
+- The scales no longer have holes a project fills itself. Added `--space-20`,
+  `--space-40`, `--space-64`, `--radius-4`, `--radius-6`, `--radius-12`,
+  `--font-size-14`, `--font-size-16`, `--font-size-18`, `--font-size-32` and
+  `--font-size-48`, plus two contract roles, `--font-size-heading` (32px) and
+  `--font-size-display` (48px). No part reads them yet: nothing changes in how
+  a part looks.
+- New command `scope` and rule `token-scope` (a **warn**): every token a project
+  defines gets one verdict, by the same three questions in order. The
+  foundation defines the name: `redundant` (same value: delete it), `shadows`
+  (another value for a scale step) or `theme` (a contract role, the project's
+  look). Else the name is a scale step: `gap` (exactly N px: add it to the
+  foundation) or `misnamed`. Else it is `custom`, the project's own.
+  `scope --write` deletes the redundant declarations that sit alone on a line.
+- The base rule `{tokens.scope}` states the decision, so a new token is
+  classified, not argued.
+- After upgrading, a project's own `--space-20` and friends turn `redundant`:
+  run `designrail scope --write`.
+
 ## 0.11.1
 
 - Fix: a closing `dialog.sheet` no longer reflows. Its `flex-direction: column`

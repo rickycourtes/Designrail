@@ -24,6 +24,14 @@ and `check` and `audit` refuse a config that lowers one.
   {tokens.semantic-only · check: primitive-direct}
 - **Every var() resolves.** A token read anywhere is defined in a token file,
   or listed in `runtimeTokens` when JS sets it. {tokens.resolves · check: unresolved}
+- **Every token is the foundation's or the project's, never both.** Ask in
+  order: (1) the foundation defines the name → it is theirs; set a contract
+  role's value in the theme, never copy a step. (2) The name is a scale step
+  (`--space-N`, `--radius-N`, `--font-size-N`) and the value is exactly N px →
+  add the step to the foundation, don't mint it. (3) Anything else is the
+  project's: a palette colour (`--ink-950`) or a role (`--nav-gap: 20px`), named
+  for what it is for, never in a scale's namespace. `designrail scope` lists
+  every token with its answer. {tokens.scope · check: token-scope}
 - **A token nobody reads goes.** {tokens.used · check: unused}
 - **One accent.** `--accent` is go, selected and primary; nothing else is
   coloured except a state (`--danger`, `--success`, `--warning`). {tokens.one-accent · eye}

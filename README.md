@@ -369,6 +369,7 @@ The drift gate. It exits 1 if any rule set to `error` has a hit.
 | `contract` | With the foundation installed: a core token (`--surface`, `--text`, `--accent`, `--text-on-accent`, `--font-ui`) the project never sets, so it shows the foundation's default. | warn |
 | `part-restyle` | With the foundation installed: a rule that restyles a foundation part where it is used (`.card { background: … }`) instead of setting its knobs on a variant. Layout properties (margin, grid placement, width, position, display…) and interaction properties (`cursor`, `user-select`, `touch-action`, `-webkit-tap-highlight-color`, `-webkit-touch-callout`, `will-change`, `overflow`, `overscroll-behavior`, `scroll-*`) are allowed. Ejected parts are exempt. | warn |
 | `redundant` | With the foundation installed: a declaration that sets what the foundation already gives the same selector, in the same `@media`, once `var()`s resolve (the part's own knobs first, then the project's `:root`) and `rem` folds to px (`* { box-sizing: border-box }`, `.actions { gap: 0.5rem }`). A whole rule that repeats it is named once. A selector list counts only where every selector matches; a different selector (`.x .card`) is never compared. | warn |
+| `token-scope` | With the foundation installed: a project token that belongs to the foundation or is named like it. **redundant**: the foundation defines the name with the same value (delete yours). **shadows**: the same step name with another value, so every part that reads the step changes (use a role token instead). **misnamed**: a `--space-N`, `--radius-N` or `--font-size-N` whose value is not N px. **gap**: a scale step the foundation lacks (add it to the foundation, or name the value as a role: `--nav-gap: 20px`). `designrail scope` lists every token with its verdict. | warn |
 | `rules-override` | A bullet in the project's `DESIGN.md` tagged with an `{id}` from the base rules (`@rickycourtes/designrail/rules/DESIGN.md`). A project rule adds to the base under its own id; it never restates or overrides one. | error |
 | `sibling-margin` | A margin that spaces siblings: set through `+`, `~`, `:not(:first-child)`, `:not(:last-child)` or `:nth-child(n+2)`. `0` and `auto` are left alone. Instead: a gap on the parent, and a wrapper per group where the spacing differs. | warn |
 | `cancel-margin` | Padding cancelled by the same negative margin on a side, to grow a hit area. Instead: a `::before` with a negative inset, or a 44px target. | warn |
@@ -444,6 +445,28 @@ its parts as copies.
 A light/dark toggle appears when the token files define a dark theme. With
 no token files of its own, the project is shown in the foundation's default
 theme.
+
+### `scope [dir] [--write]`
+
+Which of the project's tokens are the foundation's and which are its own, one
+verdict per token, decided the same way every time:
+
+| Verdict | Meaning | What to do |
+| --- | --- | --- |
+| `redundant` | The foundation already defines the name with this value. | Delete it (`--write` does). |
+| `shadows` | The foundation's step name with another value: every part that reads the step changes too. | Use a role token (`--card-gap`) or the foundation's step. |
+| `misnamed` | `--space-N`, `--radius-N` or `--font-size-N` whose value is not N px. | Rename it or fix the value. |
+| `gap` | A scale step in the foundation's namespace that the foundation lacks. | Add it to the foundation, or name it as a role (`--nav-gap: 20px`). |
+| `theme` | A foundation role (`--surface`, `--accent`, …) set to the project's look. | Yours. |
+| `custom` | The project's own palette, role or knob. | Yours. |
+
+The decision for a new token is the same three questions in order: does the
+foundation define the name (it is theirs; set it in the theme, never copy it);
+is the name a scale step with exactly that many px (it belongs in the
+foundation: add it there); else it is the project's, named for what it is for
+and never in a scale's namespace. `check` runs them as the `token-scope` rule.
+`--write` deletes the `redundant` declarations that sit alone on their line and
+names the others.
 
 ### `upgrade [dir] [--write]`
 
@@ -526,6 +549,8 @@ the project has no value of its own.
 | `--font-size-small` | type | Hints, captions, pills. | `13px` |
 | `--font-size-body` | type | Body and controls. | `15px` |
 | `--font-size-title` | type | A card or sheet title. | `20px` |
+| `--font-size-heading` | type | A page or section heading. | `32px` |
+| `--font-size-display` | type | A hero line, bigger than a heading. | `48px` |
 | `--weight-strong` | type | Labels on buttons, titles. | `600` |
 | `--radius-control` | shape | Buttons and fields. | `8px` |
 | `--radius-card` | shape | Cards, menus, sheets. Inner radius = this − padding. | `12px` |
@@ -1071,6 +1096,7 @@ optional, and `schema.json` validates it.
     "contract": "warn",
     "part-restyle": "warn",
     "redundant": "warn",
+    "token-scope": "warn",
     "rules-override": "error"
   },
   "duplicates": { "minDeclarations": 3 },
@@ -1190,6 +1216,7 @@ The package also exports:
 - `baselines` and `added` (the git diff mode)
 - `traceSelector`, `traceToken`, `specimens`
 - `findFoundation`, `planUpgrade`, `applyUpgrade`, `ejectParts`
+- `scopeOf`, `planScopeFix`, `applyScopeFix`
 - `PARTS`, `CONTRACT`
 - the low-level readers `analyze`, `parseCss`, `parseColor` and `literals`
 

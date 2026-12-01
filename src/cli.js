@@ -13,6 +13,7 @@ import { PARTS, partAbout, ejectParts } from './kit.js';
 import { planUpgrade, applyUpgrade } from './upgrade.js';
 import { saveConfig } from './project.js';
 import { init } from './init.js';
+import { scopeOf, planScopeFix, applyScopeFix, VERDICTS, ADVICE } from './scope.js';
 import { auditText, auditHtml, hitsText, bold, dim, green, red, yellow, cyan } from './report.js';
 
 const HELP = `${bold('designrail')} ${VERSION}: a design system for any web project, from what it already has.
@@ -26,6 +27,7 @@ const HELP = `${bold('designrail')} ${VERSION}: a design system for any web proj
                                            the drift gate; with git, only what a change adds
   ${bold('designrail trace')} <selector | --token> [-C dir]   a value down its token chain, or a token's reach
   ${bold('designrail specimens')} [dir] [--out f]    one page with every token and part
+  ${bold('designrail scope')} [dir] [--write]       which tokens are the foundation's and which are yours; --write deletes the redundant ones
   ${bold('designrail upgrade')} [dir] [--write]     move to the installed foundation: renames rewritten, changes listed
   ${bold('designrail eject')} <part…> [-C dir]       copy a foundation part in to own it (it stops getting updates)
   ${bold('designrail kit')}                          list the foundation's parts
@@ -43,6 +45,7 @@ const FLAGS = {
   trace: { '-C': 1 },
   specimens: { '--out': 1 },
   eject: { '-C': 1, '--force': 0, '--dry': 0 },
+  scope: { '--write': 0 },
   upgrade: { '--write': 0 },
   kit: {},
 };
@@ -249,6 +252,28 @@ export async function main(argv) {
     for (const f of r.skipped) say(`${yellow('kept')} ${f} ${dim('(exists; --force replaces)')}`);
     if (r.missing.length) say(`${green(flags['--dry'] ? 'would add' : 'added')} ${r.missing.length} tokens to ${r.tokenFile}: ${dim(r.missing.map(([n]) => n).join(' '))}`);
     say(dim(model.foundation ? 'Import the copy after @rickycourtes/designrail/foundation.css. It no longer follows foundation updates; designrail upgrade names it when the foundation\'s version moves on.' : 'Import the CSS once (and the .js where there is one).'));
+    return;
+  }
+
+  if (cmd === 'scope') {
+    if (!model.foundation) fail('no foundation here: npm i -D @rickycourtes/designrail, then designrail init');
+    const items = scopeOf(model);
+    const plan = planScopeFix(model, items);
+    if (json) return say(JSON.stringify({ tokens: items, deletable: Object.fromEntries([...plan.edits].map(([f, e]) => [f, e.drop])) }));
+    for (const v of VERDICTS) {
+      const list = items.filter((t) => t.verdict === v);
+      if (!list.length) continue;
+      say(`${bold(v)} ${dim(`· ${list.length} · ${ADVICE[v]}`)}`);
+      for (const t of list.slice(0, all || v !== 'custom' ? Infinity : 8)) say(`  ${cyan(t.name.padEnd(24))} ${t.value.length > 40 ? t.value.slice(0, 37) + '…' : t.value.padEnd(40)} ${dim(`${t.uses} read${t.uses === 1 ? '' : 's'}${t.kind ? ' · ' + t.kind : ''}`)}`);
+      if (v === 'custom' && !all && list.length > 8) say(dim(`  … ${list.length - 8} more (--all)`));
+    }
+    const mine = items.filter((t) => ['theme', 'custom'].includes(t.verdict)).length;
+    say(`\n${bold(items.length)} tokens: ${mine} are the project's own, ${items.length - mine} should move or go.`);
+    const drop = [...plan.edits.values()].reduce((n, e) => n + e.drop.length, 0);
+    if (flags['--write']) {
+      say(`${green('removed')} ${applyScopeFix(model, plan)} redundant declarations`);
+      for (const t of plan.skipped) say(`${yellow('kept')} ${t.name} ${dim(`${t.file}:${t.line} (not alone on its line: delete it by hand)`)}`);
+    } else if (drop) say(dim(`designrail scope --write deletes the ${drop} redundant declaration${drop === 1 ? '' : 's'}.`));
     return;
   }
 

@@ -34,6 +34,8 @@ export const CONTRACT = [
   { name: '--font-size-small', group: 'type', about: 'Hints, captions, pills.', derive: '13px' },
   { name: '--font-size-body', group: 'type', about: 'Body and controls.', derive: '15px' },
   { name: '--font-size-title', group: 'type', about: 'A card or sheet title.', derive: '20px' },
+  { name: '--font-size-heading', group: 'type', about: 'A page or section heading.', derive: '32px' },
+  { name: '--font-size-display', group: 'type', about: 'A hero line, bigger than a heading.', derive: '48px' },
   { name: '--weight-strong', group: 'type', about: 'Labels on buttons, titles.', derive: '600' },
   // shape
   { name: '--radius-control', group: 'shape', about: 'Buttons and fields.', derive: '8px' },

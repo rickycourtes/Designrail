@@ -33,15 +33,26 @@
     --space-8: 8px;
     --space-12: 12px;
     --space-16: 16px;
+    --space-20: 20px;
     --space-24: 24px;
     --space-32: 32px;
+    --space-40: 40px;
     --space-48: 48px;
+    --space-64: 64px;
+    --radius-4: 4px;
+    --radius-6: 6px;
     --radius-8: 8px;
+    --radius-12: 12px;
     --radius-14: 14px;
     --radius-full: 999px;
     --font-size-13: 13px;
+    --font-size-14: 14px;
     --font-size-15: 15px;
+    --font-size-16: 16px;
+    --font-size-18: 18px;
     --font-size-20: 20px;
+    --font-size-32: 32px;
+    --font-size-48: 48px;
 
     /* --- semantic: colour -------------------------------------------------- */
     /* Core: the values that make a project look like itself. A theme sets
@@ -82,6 +93,8 @@
     --font-size-small: var(--font-size-13);
     --font-size-body: var(--font-size-15);
     --font-size-title: var(--font-size-20);
+    --font-size-heading: var(--font-size-32);
+    --font-size-display: var(--font-size-48);
     --weight-strong: 600;
 
     /* --- semantic: shape and motion --------------------------------------- */

@@ -13,6 +13,7 @@ import { splitTop } from './css.js';
 import { normValue } from './values.js';
 import { foundationClasses, techniqueHits, TECHNIQUE } from './technique.js';
 import { ruleIds, baseRuleIds, projectRules } from './rules.js';
+import { scopeOf, ADVICE } from './scope.js';
 
 export { foundationClasses, ruleIds };
 
@@ -173,6 +174,13 @@ export function hits(model) {
           hit('redundant', f.path, d.line, `${r.sel} { ${d.prop} } repeats the foundation (${where.file.replace(/^designrail:/, '')}:${where.line}); delete the declaration`, `${r.sel}|${d.prop}`);
         }
       }
+    }
+  }
+  if (on('token-scope') && model.foundation) {
+    // Which tokens are the foundation's and which are the project's (src/scope.js).
+    for (const t of scopeOf(model)) {
+      if (!['redundant', 'shadows', 'misnamed', 'gap'].includes(t.verdict)) continue;
+      hit('token-scope', t.file, t.line, `${t.name}: ${t.value} is ${t.verdict === 'gap' ? 'a gap' : t.verdict}: ${t.note}; ${ADVICE[t.verdict]}`, t.name);
     }
   }
   if (on('rules-override') && model.root) {

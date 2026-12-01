@@ -11,6 +11,7 @@ export { ejectParts, PARTS } from './kit.js';
 export { planUpgrade, applyUpgrade } from './upgrade.js';
 export { findFoundation } from './project.js';
 export { CONTRACT } from './contract.js';
+export { scopeOf, planScopeFix, applyScopeFix } from './scope.js';
 export { analyze } from './sources.js';
 export { parseCss } from './css.js';
 export { parseColor, literals } from './values.js';
