@@ -3,6 +3,14 @@
 Every foundation release also has an entry in `kit/changes.json`, which
 `designrail upgrade` reads to move a project forward.
 
+## 0.11.1
+
+- Fix: a closing `dialog.sheet` no longer reflows. Its `flex-direction: column`
+  was set only on `[open]`, so for the length of the exit (display held open by
+  `allow-discrete`) it fell back to a row and the title, text and fields
+  jumped sideways. The direction now sits on `dialog.sheet`, open or closed.
+  A part's layout must never depend on the state its exit leaves.
+
 ## 0.11.0
 
 - New rule `animate-out` (`{motion.exit}`, a **warn**, scored by `audit`): what

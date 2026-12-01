@@ -58,7 +58,10 @@
   /* In and out are one transition on the native dialog: closed is faded and
      shifted, and display and overlay are held (allow-discrete) until the exit
      has finished, so closing is never cut off. */
+  /* Layout lives on the dialog, open or closed: the exit keeps the open
+     display (flex) while [open] is already gone, and a row there reflows it. */
   dialog.sheet {
+    flex-direction: column;
     opacity: 0;
     transform: translateY(8px) scale(0.98);
     transition: opacity var(--duration-base) var(--ease-out), transform var(--duration-base) var(--ease-out), overlay var(--duration-base) allow-discrete, display var(--duration-base) allow-discrete;

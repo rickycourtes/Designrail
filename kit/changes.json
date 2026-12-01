@@ -560,5 +560,19 @@
       "tokens": [],
       "parts": []
     }
+  },
+  {
+    "version": "0.11.1",
+    "notes": "Fix: a closing dialog.sheet no longer reflows during its exit (flex-direction: column was set only on [open], so the exit fell back to a row). The direction now sits on dialog.sheet, open or closed. No tokens or classes renamed, added or removed.",
+    "renamed": {},
+    "added": {
+      "tokens": [],
+      "parts": [],
+      "classes": []
+    },
+    "removed": {
+      "tokens": [],
+      "parts": []
+    }
   }
 ]
