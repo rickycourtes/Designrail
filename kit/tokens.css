@@ -51,8 +51,11 @@
     --accent: var(--blue-500);
     --text-on-accent: var(--white);
     /* A raised box steps lighter by how dark the page is: nothing on a white
-       page (a card lifts with its shadow), a visible step on a dark one. */
-    --surface-raised: oklch(from var(--surface) calc(l + (1 - l) * (1 - l) * 0.12) c h);
+       page (a card lifts with its shadow), a visible step on a dark one.
+       oklab, not oklch: browsers drop the hue of a near-grey colour in
+       oklch(from …), which tints a cream or dark-green page's cards pink;
+       oklab carries the tint in a and b, so it survives. */
+    --surface-raised: oklab(from var(--surface) calc(l + (1 - l) * (1 - l) * 0.12) a b);
     --surface-sunken: color-mix(in oklab, var(--surface), var(--text) 4%);
     --surface-scrim: color-mix(in srgb, #000 45%, transparent);
     --fill: color-mix(in srgb, var(--text) 6%, transparent);

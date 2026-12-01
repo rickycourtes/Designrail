@@ -534,8 +534,8 @@ Parts also read the spacing steps `--space-4`, `-6`, `-8`, `-12`, `-16` and
 `kit/tokens.css` is the foundation's default theme. It sets the core tokens
 and derives everything else from them, exactly as in the table, except
 `--surface-raised`, which steps lighter by how dark `--surface` is
-(`oklch(from var(--surface) …)`): nothing on a white page, a visible step on a
-dark one. Dark mode (`:root[data-theme='dark']`, or `prefers-color-scheme:
+(`oklab(from var(--surface) …)`, which keeps a tinted surface's hue): nothing
+on a white page, a visible step on a dark one. Dark mode (`:root[data-theme='dark']`, or `prefers-color-scheme:
 dark` unless `data-theme='light'`) changes only the core tokens and shadows,
 so a project that sets its own core keeps its own look in both.
 
