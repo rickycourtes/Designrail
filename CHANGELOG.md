@@ -3,6 +3,14 @@
 Every foundation release also has an entry in `kit/changes.json`, which
 `designrail upgrade` reads to move a project forward.
 
+## 0.6.2
+
+- `--surface-raised` is derived in oklab (`oklab(from var(--surface) … a b)`)
+  instead of oklch. Browsers drop the hue of a near-grey colour in
+  `oklch(from …)`, so on a tinted surface (cream, dark green, warm brown)
+  cards and other raised boxes turned pink. The lightness curve is the same.
+- The README screenshot is regenerated: its dark card was slightly purple.
+
 ## 0.6.1
 
 - README: the screenshot is WebP (34 KB, was 89 KB JPG), and
