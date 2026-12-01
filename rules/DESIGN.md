@@ -86,6 +86,11 @@ and `check` and `audit` refuse a config that lowers one.
   (`.btn`, `.menu-item`, a `.card`), not a styled link. `links()`
   (foundation.js) finds the cases on the live page.
   {parts.link-inline · check: link-inline}
+- **A stretched link needs a z-index.** A title link covered over its card
+  (a `::after` with `inset: 0`) gets `z-index: 1`; a sibling that is a stacking
+  context (a masked `.card-body`, a transform) would otherwise paint over it
+  and take the press. Controls that stay pressable above it take `z-index: 2`.
+  {parts.link-cover · check: link-cover}
 - **What you press is one target.** Inside a button, a link, a pill or menu
   item that is one, or a `.card` that is an `a` or `button`, no child takes
   pointer events: a press on the icon, label or image lands on the control,

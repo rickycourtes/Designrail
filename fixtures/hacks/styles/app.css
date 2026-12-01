@@ -71,3 +71,5 @@ body { padding: var(--gutter); }
 a.more { border-bottom: 1px solid var(--text); }
 /* link-inline: a text link made a full-width bar. */
 .next-link a { display: block; width: 100%; }
+/* link-cover: a link stretched over its card with no z-index. */
+.tile a::after { content: ''; position: absolute; inset: 0; }

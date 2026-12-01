@@ -3,6 +3,16 @@
 Every foundation release also has an entry in `kit/changes.json`, which
 `designrail upgrade` reads to move a project forward.
 
+## 0.10.1
+
+- New rule `link-cover` (`{parts.link-cover}`, an **error**): a link stretched
+  over its card (an `a` `::before` or `::after`, absolute, `inset: 0`) needs a
+  `z-index`. Without one a later sibling that is a stacking context, such as
+  the fade mask on a `.card-body` or `.scroll`, paints over the cover: a press
+  on the card's text misses the link and the text stays selectable. `check`
+  reports it; instead: `z-index: 1` on the cover, `z-index: 2` on what stays
+  pressable above it.
+
 ## 0.10.0
 
 - New `.btn.util`: a control for the surface it sits on, not a choice. A

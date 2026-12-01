@@ -42,7 +42,9 @@ export const DEFAULT_CONFIG = {
     // A cut-off scroll view, or a page that scrolls sideways, is a broken layout.
     'scroll-inset': 'error', 'no-bleed': 'error',
     // A link is words in a line: never underlined, never a full-width bar.
-    'link-underline': 'error', 'link-inline': 'error' },
+    'link-underline': 'error', 'link-inline': 'error',
+    // A link stretched over a card needs a z-index, or a masked sibling takes the press.
+    'link-cover': 'error' },
   maxFileBytes: 1_500_000,
   // Rule blocks count as duplicates only when they share this many declarations.
   duplicates: { minDeclarations: 3 },

@@ -532,5 +532,19 @@
       "tokens": [],
       "parts": []
     }
+  },
+  {
+    "version": "0.10.1",
+    "notes": "New check rule link-cover (parts.link-cover, error): a link stretched over its card (an a ::before or ::after, absolute, inset 0) needs a z-index, or a later sibling that is a stacking context (the fade mask on .card-body or .scroll) paints over it and takes the press. Foundation CSS unchanged. No tokens or classes renamed, added or removed.",
+    "renamed": {},
+    "added": {
+      "tokens": [],
+      "parts": [],
+      "classes": []
+    },
+    "removed": {
+      "tokens": [],
+      "parts": []
+    }
   }
 ]

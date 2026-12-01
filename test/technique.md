@@ -6,8 +6,8 @@ one of each in `styles/app.css`, each under a comment naming it.
 ## check names every planted hack
 
 `node bin/designrail.js check fixtures/hacks --no-cache --json` exits 1
-(`interaction-states`, `scroll-inset`, `no-bleed`, `link-underline` and
-`link-inline` are `error`s; the other
+(`interaction-states`, `scroll-inset`, `no-bleed`, `link-underline`,
+`link-inline` and `link-cover` are `error`s; the other
 technique rules are `warn`)
 and its hits include, in `styles/app.css`:
 
@@ -39,10 +39,11 @@ and its hits include, in `styles/app.css`:
 - `link-underline` at line 70 (`.nav a`, `text-decoration: underline`) and
   line 71 (`a.more`, a `border-bottom` drawn as an underline)
 - `link-inline` at line 73 (`.next-link a`, `display: block`), once
+- `link-cover` at line 75 (`.tile a::after`, a stretched link with no `z-index`)
 
 Every one of those messages contains `instead:`. The `.stage` hit, whose
 block holds `/* designrail-ignore */` with no reason, says the ignore needs
-a reason. There are 30 technique hits in all.
+a reason. There are 31 technique hits in all.
 
 ## the false hits stay quiet
 
@@ -123,5 +124,5 @@ says how many interactive elements have every state.
 Every rule in `TECHNIQUE` appears as `check: <rule>` in exactly one tag in
 `rules/DESIGN.md`, is a key of `rules` in `schema.json`, has a row in the
 README's `check` rule table, and defaults to `warn` in `src/project.js`,
-except `interaction-states`, `scroll-inset`, `no-bleed`, `link-underline`
-and `link-inline`, which default to `error`.
+except `interaction-states`, `scroll-inset`, `no-bleed`, `link-underline`,
+`link-inline` and `link-cover`, which default to `error`.

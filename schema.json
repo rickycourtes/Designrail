@@ -102,6 +102,7 @@
         "no-bleed": {},
         "link-underline": {},
         "link-inline": {},
+        "link-cover": {},
         "interaction-states": {}
       }
     },

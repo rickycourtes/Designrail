@@ -23,7 +23,7 @@ export function foundationClasses(foundation) {
   return out;
 }
 
-export const TECHNIQUE = ['sibling-margin', 'cancel-margin', 'margin-math', 'abs-center', 'important-override', 'specificity-hack', 'viewport-vh', 'padding-ratio', 'float-layout', 'sr-only-copy', 'interaction-states', 'scroll-inset', 'no-bleed', 'link-underline', 'link-inline'];
+export const TECHNIQUE = ['sibling-margin', 'cancel-margin', 'margin-math', 'abs-center', 'important-override', 'specificity-hack', 'viewport-vh', 'padding-ratio', 'float-layout', 'sr-only-copy', 'interaction-states', 'scroll-inset', 'no-bleed', 'link-underline', 'link-inline', 'link-cover'];
 
 const MARGIN = /^margin(-(top|right|bottom|left|inline|block|inline-start|inline-end|block-start|block-end))?$/;
 const NEUTRAL = new Set(['0', '0px', '0rem', 'auto', 'inherit', 'initial', 'unset', 'revert', 'revert-layer']);
@@ -442,6 +442,20 @@ export function techniqueHits(model, { parts = new Set(), read = null } = {}) {
         if (bar) hit('link-inline', bar.line, `${r.sel} { ${bar.prop}: ${bar.value} } makes a text link a full-width bar; a link is words in a line, as wide as its words; instead: leave it inline, and use a part (.btn, .menu-item, a .card) for a row to tap`, `${bar.prop}|bar`);
         const rule = decls.find((d) => /^border-bottom(-(style|width))?$/.test(d.prop) && !/^(none|0(px)?|hidden)$/.test(d.value.trim()));
         if (rule) hit('link-underline', rule.line, `${r.sel} { ${rule.prop}: ${rule.value} } draws an underline under a link with a border; instead: no line (the foundation draws a link's hover as its chip)`, `${rule.prop}|border`);
+      }
+
+      // link-cover: a link stretched over its box (a ::before or ::after on a
+      // link, absolute, all four sides 0) needs a z-index. Without one it is
+      // painted in tree order, so a later sibling that is a stacking context
+      // (a mask, transform, opacity, filter: a scroll view's fade) paints over
+      // it and takes the press, and the text under it stays selectable.
+      const covers = subjects.filter((x) => /::?(before|after)\b/.test(x) && LINK.test(x.replace(/::?(before|after)\b.*$/, '')));
+      if (covers.length && pos === 'absolute' && !decls.some((d) => d.prop === 'z-index')) {
+        const at = (side) => decls.some((d) => d.prop === side && /^0(px|rem)?$/.test(d.value.trim()));
+        const inset = decls.find((d) => d.prop === 'inset' && words(d.value).every((w) => /^0(px|rem)?$/.test(w)));
+        if (inset || ['top', 'right', 'bottom', 'left'].every(at)) {
+          hit('link-cover', (inset ?? decls.find((d) => d.prop === 'position')).line, `${r.sel} stretches a link over its box with no z-index, so a later sibling that is a stacking context (a .card-body or .scroll fade mask, a transform, an opacity) paints over it and takes the press; instead: z-index: 1, and z-index: 2 on what must stay pressable above the cover`, 'cover|z');
+        }
       }
 
       // interaction-states: no bare :focus, no outline for focus, hover
