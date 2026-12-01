@@ -488,5 +488,19 @@
       "tokens": [],
       "parts": []
     }
+  },
+  {
+    "version": "0.9.0",
+    "notes": "One target: base sets pointer-events: none on every descendant of a pressable element (button, a[href], summary, or a pressable role), so a press on its icon, label or image lands on the control; a control nested on purpose (link, button, field, label, summary, focusable tabindex, contenteditable) takes pointer events back. New rule parts.one-target (eye). A child that relied on its own clicks or hover inside a control stops getting them. No tokens or classes renamed, added or removed.",
+    "renamed": {},
+    "added": {
+      "tokens": [],
+      "parts": [],
+      "classes": []
+    },
+    "removed": {
+      "tokens": [],
+      "parts": []
+    }
   }
 ]

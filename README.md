@@ -619,6 +619,13 @@ The page (`body` background, text, font), heading resets, and layout helpers:
 - no underline on a text link (`text-decoration: none`) and `width:
   fit-content`, so a `.stack` or grid never stretches one into a full-width
   bar: a link is words in a line
+- one target: inside anything pressable (a `button`, an `a[href]`, a
+  `summary`, or an element with a pressable role such as `button`,
+  `menuitem`, `option` or `tab`) every child takes `pointer-events: none`,
+  so a press on an icon, label or image lands on the control and
+  `event.target` is the control. A control nested on purpose (`a[href]`,
+  `button`, a field, a `label`, `summary`, a `[tabindex]`) takes pointer
+  events back
 - state classes `.is-hover`, `.is-active`, `.is-focus` and `.is-disabled`,
   honoured by every part beside the pseudo-classes, so a specimen page can
   pin a state

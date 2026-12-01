@@ -3,6 +3,25 @@
 Every foundation release also has an entry in `kit/changes.json`, which
 `designrail upgrade` reads to move a project forward.
 
+## 0.9.0
+
+Check before upgrading: children of anything pressable no longer take
+pointer events. A child that relied on its own clicks or hover (a
+`title` tooltip on an icon inside a button, a handler on a `<span>` in a
+link) stops getting them; put that on the control instead.
+
+- One target (base): inside a `button`, an `a[href]`, a `summary` or an
+  element with a pressable role (`button`, `link`, `menuitem`,
+  `menuitemcheckbox`, `menuitemradio`, `option`, `tab`, `switch`,
+  `checkbox`, `radio`), every descendant gets `pointer-events: none`, so a
+  press lands on the control: `event.target` is the control, a long press
+  on an image in a link card presses the card, and hover never flickers
+  between children. A control nested on purpose (`a[href]`, `button`,
+  `input`, `select`, `textarea`, `label`, `summary`, a focusable
+  `[tabindex]`, `[contenteditable]`) takes them back. Both rules use
+  `:where()`, so they carry no specificity.
+- New rule `{parts.one-target}` (eye): what you press is one target.
+
 ## 0.8.0
 
 Check before upgrading: two new rules are **errors**, so `check` can fail

@@ -14,6 +14,13 @@
    --link-bg-press (--fill-hover, also the focus fill) --link-chip ('' draws
    it, none draws none: for a link stretched over a card, which must then
    say position: static).
+   One target: what you press is one element. Inside a pressable element
+   (a button, a link, a summary, or anything with a pressable role) every
+   descendant takes no pointer events, so a press on its icon or label
+   lands on the control itself: event.target is the control, a long press
+   on its image presses the control, and hover never flickers between its
+   children. A control nested on purpose (a field, a link or a button
+   inside one) takes them back; its own children stay inert.
    A text link is words in a line: never underlined (its chip is its hover)
    and never a full-width bar. It sits in its text, and where a flex or grid
    container would stretch it, it stays as wide as its words (width:
@@ -124,6 +131,11 @@
   /* Keyboard focus only (:focus-visible: browsers draw nothing on a pointer
      press). Each part shows its pressed look; the ring and glow are opt-in. */
   :focus-visible, .is-focus { outline: var(--focus-ring); outline-offset: 2px; box-shadow: var(--focus-glow); }
+
+  /* One target: a pressable element's children are not targets; a
+     control nested in one is. */
+  :where(button, a[href], summary, [role='button'], [role='link'], [role='menuitem'], [role='menuitemcheckbox'], [role='menuitemradio'], [role='option'], [role='tab'], [role='switch'], [role='checkbox'], [role='radio']) :where(*) { pointer-events: none; }
+  :where(button, a[href], summary, [role='button'], [role='link'], [role='menuitem'], [role='menuitemcheckbox'], [role='menuitemradio'], [role='option'], [role='tab'], [role='switch'], [role='checkbox'], [role='radio']) :where(a[href], button, input, select, textarea, label, summary, [tabindex]:not([tabindex='-1']), [contenteditable]:not([contenteditable='false'])) { pointer-events: auto; }
 
   /* A text link's chip: padded wider than tall, slightly rounded, behind
      the text, and it takes no room. */

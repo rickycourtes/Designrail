@@ -84,6 +84,16 @@ and `check` and `audit` refuse a config that lowers one.
   (`.btn`, `.menu-item`, a `.card`), not a styled link. `links()`
   (foundation.js) finds the cases on the live page.
   {parts.link-inline · check: link-inline}
+- **What you press is one target.** Inside a button, a link, a pill or menu
+  item that is one, or a `.card` that is an `a` or `button`, no child takes
+  pointer events: a press on the icon, label or image lands on the control,
+  so `event.target` is the control and a long press never grabs the image.
+  The foundation does this for every pressable element; never turn it back
+  on for a child. The one exception is a control nested on purpose, which
+  takes them back: a card whose title link is stretched over it keeps its
+  own buttons pressable above that link. Never a button inside a button.
+  Handlers still read `event.currentTarget` or `target.closest()`.
+  {parts.one-target · eye}
 
 ## Layout
 

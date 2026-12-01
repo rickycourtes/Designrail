@@ -194,6 +194,21 @@ In `kit/`:
   makes it return those two, `why` `underline` and `full-width`. A link
   with `display: block` and no width of its own is not one: the base
   `width: fit-content` keeps it as wide as its words.
+- In `parts/base.css`, one rule sets `pointer-events: none` on every
+  descendant (`:where(*)`) of a pressable element, selected with
+  `:where(button, a[href], summary, [role='button'], …)`, and a later rule
+  sets `pointer-events: auto` on a nested `a[href]`, `button`, `input`,
+  `select`, `textarea`, `label`, `summary`, focusable `[tabindex]` and
+  `[contenteditable]` inside one. Both have no specificity. On a page
+  (playwright-core) with `foundation.css` loaded,
+  `<button class="btn"><svg width="16" height="16"><rect width="16" height="16"/></svg><span>Save</span></button>`:
+  `document.elementFromPoint` at the centre of the svg, and at the centre
+  of the span, is the button. In
+  `<a href="#" class="card"><img alt="" width="40" height="40" src="data:image/gif;base64,R0lGODlhAQABAAAAACw="><p>Title</p></a>`
+  it is the link over the image and over the paragraph. In
+  `<div role="option"><span>Row</span><button>Edit</button></div>` it is
+  the option over the span and the button over the button. Text in a
+  plain `.card` (a `div`) is still its own target.
 - Every one of the six `--link-*` knobs is named in `parts/base.css`'s
   header comment, in the README's `### base` section and in the `0.5.0`
   entry of `kit/changes.json` (under `added.knobs.base`).
