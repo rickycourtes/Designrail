@@ -3,6 +3,26 @@
 Every foundation release also has an entry in `kit/changes.json`, which
 `designrail upgrade` reads to move a project forward.
 
+## 0.8.0
+
+Check before upgrading: two new rules are **errors**, so `check` can fail
+code that passed on 0.7.x, and text links change look: the base no longer
+leaves the browser's underline on them, and a `.stack` or grid no longer
+stretches one across its box.
+
+- New rule `link-underline` (`{parts.link-underline}`, an **error**): a text
+  link is never underlined. `check` reports any `text-decoration` with
+  `underline` (`abbr`, `ins`, `u` and the spelling and grammar error marks
+  pass) and a `border-bottom` on a link; `fix` drops the underline.
+- New rule `link-inline` (`{parts.link-inline}`, an **error**): a text link
+  is words in a line, never a full-width bar. `check` reports a link (`a`,
+  `:link`, `:any-link`; parts like `.btn`, `.menu-item` and `.card` pass)
+  set to `display: block`, `flex`, `grid`, `table`, `list-item` or
+  `flow-root`, or to a `width` or `min-width` of `100%`.
+- Text links (base) set `text-decoration: none` and `width: fit-content`.
+- `links()` (foundation.js): finds every text link on the live page that
+  is underlined or as wide as its container.
+
 ## 0.7.2
 
 - `.scroll` and `.card-body` no longer hold vertical swipes. They had

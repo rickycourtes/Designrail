@@ -474,5 +474,19 @@
       "tokens": [],
       "parts": []
     }
+  },
+  {
+    "version": "0.8.0",
+    "notes": "Text links are words in a line: base sets text-decoration: none and width: fit-content on them, and two new error rules, link-underline (no underline, on a link or anything that would read as one) and link-inline (no link made a full-width bar), fail check. links() in foundation.js finds both on the live page. No tokens or classes renamed, added or removed.",
+    "renamed": {},
+    "added": {
+      "tokens": [],
+      "parts": [],
+      "classes": []
+    },
+    "removed": {
+      "tokens": [],
+      "parts": []
+    }
   }
 ]

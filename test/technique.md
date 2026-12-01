@@ -6,7 +6,8 @@ one of each in `styles/app.css`, each under a comment naming it.
 ## check names every planted hack
 
 `node bin/designrail.js check fixtures/hacks --no-cache --json` exits 1
-(`interaction-states`, `scroll-inset` and `no-bleed` are `error`s; the other
+(`interaction-states`, `scroll-inset`, `no-bleed`, `link-underline` and
+`link-inline` are `error`s; the other
 technique rules are `warn`)
 and its hits include, in `styles/app.css`:
 
@@ -35,10 +36,13 @@ and its hits include, in `styles/app.css`:
   (`.shell .main .strip`, a scroller two boxes inside `.shell`'s padding)
 - `no-bleed` at line 67 (`.gallery`, naming `minmax(min(20rem, 100%), …)`)
   and line 68 (`.hero-band`, a `100vw` width)
+- `link-underline` at line 70 (`.nav a`, `text-decoration: underline`) and
+  line 71 (`a.more`, a `border-bottom` drawn as an underline)
+- `link-inline` at line 73 (`.next-link a`, `display: block`), once
 
 Every one of those messages contains `instead:`. The `.stage` hit, whose
 block holds `/* designrail-ignore */` with no reason, says the ignore needs
-a reason. There are 27 technique hits in all.
+a reason. There are 30 technique hits in all.
 
 ## the false hits stay quiet
 
@@ -62,14 +66,17 @@ scroller with a block margin and inline padding of its own, the same
 scroller inside a box that pads only top and bottom, an `overflow: hidden`
 box with a margin (it clips, it doesn't scroll), and `body { margin: 0 }`. Its grids cap their track minimums
 (`minmax(min(16rem, 100%), 1fr)`, `minmax(0, 1fr)`), and its `100vw`
-widths are on a `position: fixed` box or inside `min()`.
+widths are on a `position: fixed` box or inside `min()`. Its links stay in
+their line: `text-decoration: none` with `display: inline-flex`, a
+full-width `a.btn` (a part, not a text link), a dotted underline on
+`abbr[title]`, and a block `a::after` (a pseudo-element, not the link).
 
 ## fix rewrites what the CSS settles, and only that
 
 On a copy of `fixtures/hacks` in a fresh `mktemp -d` directory,
 `node bin/designrail.js fix <copy> --no-cache` previews edits tagged
-`sibling-margin`, `viewport-vh`, `padding-ratio` and `no-bleed` and says
-`5 hack fixes`.
+`sibling-margin`, `viewport-vh`, `padding-ratio`, `no-bleed` and
+`link-underline` and says `6 hack fixes`.
 After `fix <copy> --no-cache --write`, `styles/app.css`:
 
 - has `gap: var(--gutter);` inside `.list`, and no `.list > * + *` rule;
@@ -77,8 +84,10 @@ After `fix <copy> --no-cache --write`, `styles/app.css`:
 - has `aspect-ratio: 16 / 9;` in `.video`, with no `height: 0` and no
   `padding-top`;
 - has `minmax(min(20rem, 100%), 1fr)` in `.gallery`;
+- has no `.nav a` rule (it held only the underline) and no `underline`;
 - still has the `.nav a:not(.icon) + .icon` margin, the `.icon` padding and
-  margin, the `.badge`, `.sidebar`, `.row::after` and `.label-hidden` blocks
+  margin, the `.badge`, `.sidebar`, `.row::after`, `.label-hidden`,
+  `a.more` and `.next-link a` blocks
   exactly as before (those need markup or judgment).
 
 `check` on the copy then has no `viewport-vh` or `padding-ratio` hit, and one
@@ -114,5 +123,5 @@ says how many interactive elements have every state.
 Every rule in `TECHNIQUE` appears as `check: <rule>` in exactly one tag in
 `rules/DESIGN.md`, is a key of `rules` in `schema.json`, has a row in the
 README's `check` rule table, and defaults to `warn` in `src/project.js`,
-except `interaction-states`, `scroll-inset` and `no-bleed`, which default to
-`error`.
+except `interaction-states`, `scroll-inset`, `no-bleed`, `link-underline`
+and `link-inline`, which default to `error`.

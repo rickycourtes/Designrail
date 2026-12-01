@@ -80,11 +80,11 @@ Load the foundation first, then your theme, then your own parts:
 ```
 
 ```js
-import { dropdowns, toast, tips, scrollInsets, bleeds } from '@rickycourtes/designrail/foundation.js';
+import { dropdowns, toast, tips, scrollInsets, bleeds, links } from '@rickycourtes/designrail/foundation.js';
 dropdowns();
 tips();
-// Dev only: warn about a scroll view with padding around it, and anything wider than the screen.
-if (import.meta.env?.DEV) addEventListener('load', () => { scrollInsets(); bleeds(); });
+// Dev only: warn about a scroll view with padding around it, anything wider than the screen, and a link drawn underlined or full-width.
+if (import.meta.env?.DEV) addEventListener('load', () => { scrollInsets(); bleeds(); links(); });
 ```
 
 How the layers work:
@@ -382,6 +382,8 @@ The drift gate. It exits 1 if any rule set to `error` has a hit.
 | `sr-only-copy` | The visually-hidden recipe (absolute, 1px, `overflow: hidden`, `clip`) written out again. Instead: the foundation's `.sr-only`. | warn |
 | `scroll-inset` | Space outside a scroll view (`overflow: auto` or `scroll` on an axis), which cuts its content short of where it is seen: a margin on the scroller along its scroll axis, a scroller selected inside a box the same file pads on that axis, any box its selector names (`.card .tags`, `.panel > .list`, `.shell .main .strip`), and padding on `html`, `body` or `:root` (or a margin on `body`): the page is the outermost scroll view. Instead: the scroll view reaches its container's edges and pads its content itself (`.scroll`, `--inset`); the box around it splits into sections that each pad, half the gap where two meet. | error |
 | `no-bleed` | Something that pushes a box, and so the page, wider than the screen: a responsive grid track whose minimum isn't capped by its container (`repeat(auto-fill, minmax(16rem, 1fr))`; `fix` writes `minmax(min(16rem, 100%), 1fr)`), and a `width` or `min-width` of `100vw` in flow (it adds the scrollbar; `position: fixed`/`absolute`, a `dialog` and `min(100vw, …)` pass). Instead: cap the size, or hold the wide content in a scroll view. | error |
+| `link-underline` | An underline: `text-decoration` or `text-decoration-line` with `underline` on any selector (`abbr`, `ins`, `u` and the spelling and grammar error marks pass), and a `border-bottom` on a link. A link is never underlined, and anything else underlined reads as one. `fix` drops the declaration. | error |
+| `link-inline` | A text link (a selector whose subject is `a`, `:link` or `:any-link`, and no part like `.btn`, `.menu-item` or `.card`) made a full-width bar: `display: block`, `flex`, `grid`, `table`, `list-item` or `flow-root`, or a `width`/`min-width` of `100%` or `stretch`. Instead: leave it inline, as wide as its words; a row to tap is a part. | error |
 | `interaction-states` | A state missing or drawn wrong: a bare `:focus` selector (instead: `:focus-visible`; `:focus:not(:focus-visible)` resets pass), `outline` as the focus look on a `:focus-visible` rule (instead: the active fill; `none` and `var(--focus-ring)` pass), a `:hover` whose element has no `:focus-visible` (or `:focus-within`, or `:has(:focus-visible)`) rule in the same file, a `:hover` whose element has no pressed state (`:active`, `:has(:active)`, or one that stays on: `[aria-current]`, `[aria-pressed='true']`, `[aria-expanded='true']`, `[aria-selected='true']`, `[aria-checked='true']`, `:checked`), and a `:hover` or `:active` that still lights a disabled control (the file styles it `:disabled`, or it is a native `button`, `input`, `select` or `textarea`; instead: `:not(:disabled, [aria-disabled='true'])`). | error |
 
 `check` and `audit` refuse a config that loosens a foundation rule: they
@@ -614,6 +616,9 @@ The page (`body` background, text, font), heading resets, and layout helpers:
   relative` for it; a link stretched over a card sets `--link-chip: none`
   and `position: static`. `aria-current` keeps the chip (the current page
   in a nav); `aria-disabled='true'` dims the link and drops its hover
+- no underline on a text link (`text-decoration: none`) and `width:
+  fit-content`, so a `.stack` or grid never stretches one into a full-width
+  bar: a link is words in a line
 - state classes `.is-hover`, `.is-active`, `.is-focus` and `.is-disabled`,
   honoured by every part beside the pseudo-classes, so a specimen page can
   pin a state
@@ -978,6 +983,9 @@ the base doesn't say; one that reuses a base `{id}` fails `check`
   the third choice. `{parts.buttons · eye}`
 - An icon button is a 1:1 circle with an `aria-label`. `{parts.icon-button · eye}`
 - Every interactive element has five states: default, hover, focus-visible (its active fill, never an outline or bare `:focus`), active (which stays while current or on) and disabled (no hover or active). `{parts.states · check: interaction-states}`
+- A text link is never underlined; its hover is its chip. `{parts.link-underline · check: link-underline}`
+- A text link is words in a line, never a full-width bar; a row to tap is a
+  part. `links()` checks the live page. `{parts.link-inline · check: link-inline}`
 
 **Layout**
 - Siblings get their gap from the container; `margin: auto` is placement. `{layout.gap · check: sibling-margin}`

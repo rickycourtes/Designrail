@@ -57,3 +57,8 @@ body { margin: 0; }
 .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); }
 .drawer { position: fixed; width: 100vw; }
 .wide { width: min(100vw, 40rem); }
+/* Links in their line: no underline, inline, a part link may be a block, and an abbr keeps its dotted underline. */
+.prose a { text-decoration: none; display: inline-flex; }
+a.btn { display: flex; width: 100%; }
+abbr[title] { text-decoration: underline dotted; }
+a::after { content: ''; display: block; }

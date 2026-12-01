@@ -66,3 +66,8 @@ body { padding: var(--gutter); }
 /* no-bleed: a grid track minimum wider than a phone, and a 100vw width in flow. */
 .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr)); }
 .hero-band { width: 100vw; }
+/* link-underline: an underlined link, and a link underlined with a border. */
+.nav a { text-decoration: underline; }
+a.more { border-bottom: 1px solid var(--text); }
+/* link-inline: a text link made a full-width bar. */
+.next-link a { display: block; width: 100%; }

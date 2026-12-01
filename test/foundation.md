@@ -174,7 +174,9 @@ In `kit/`:
   specificity). They declare `--link-pad-y: var(--space-2)`,
   `--link-pad-x: var(--space-6)`, `--link-radius: var(--radius-control)`,
   `--link-bg-hover: var(--fill)`, `--link-bg-press: var(--fill-hover)` and
-  `--link-chip: ''`, and set `position: relative`. Their `::before` has
+  `--link-chip: ''`, and set `position: relative`, `text-decoration: none`
+  and `width: fit-content` (so a flex or grid container never stretches one
+  into a full-width bar). Their `::before` has
   `content: var(--link-chip)`, `position: absolute`, a negative `inset` of
   `--link-pad-y` by `--link-pad-x`, `border-radius: var(--link-radius)`, a
   `z-index` below the text and `pointer-events: none`; it never sets
@@ -182,6 +184,16 @@ In `kit/`:
   `--link-bg-hover`; `:active`, `.is-active`, `:focus-visible` and
   `.is-focus` fill it with `--link-bg-press`, and so does
   `[aria-current]` (not `[aria-current='false']`).
+- `links()` from `kit/foundation.js` is exported and typed in
+  `kit/foundation.d.ts`. On a page (playwright-core) with
+  `foundation.css` loaded, `<p>Read <a href="#">this</a>.</p>`, a
+  `<div class="stack"><a href="#">Next</a></div>` and a
+  `<a href="#" class="btn">Go</a>`, `links(document, { warn: false })`
+  returns `[]`. Adding `<a href="#" style="text-decoration: underline">u</a>`
+  and `<div><a href="#" style="display: block; width: 100%">Next: Snaplet</a></div>`
+  makes it return those two, `why` `underline` and `full-width`. A link
+  with `display: block` and no width of its own is not one: the base
+  `width: fit-content` keeps it as wide as its words.
 - Every one of the six `--link-*` knobs is named in `parts/base.css`'s
   header comment, in the README's `### base` section and in the `0.5.0`
   entry of `kit/changes.json` (under `added.knobs.base`).

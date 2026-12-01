@@ -14,6 +14,10 @@
    --link-bg-press (--fill-hover, also the focus fill) --link-chip ('' draws
    it, none draws none: for a link stretched over a card, which must then
    say position: static).
+   A text link is words in a line: never underlined (its chip is its hover)
+   and never a full-width bar. It sits in its text, and where a flex or grid
+   container would stretch it, it stays as wide as its words (width:
+   fit-content). A row to tap that spans its box is a part, not a link.
    States: every interactive part has five looks. Default; :hover;
    :focus-visible (keyboard only, never bare :focus), drawn as its active
    fill; :active, which also stays while it is current or on
@@ -133,6 +137,8 @@
     --link-disabled: 0.45;
     position: relative;
     isolation: isolate;
+    text-decoration: none;
+    width: fit-content;
   }
   :where(a[href]:not(.btn, .icon-btn, .menu-item, .pill, .card))::before {
     content: var(--link-chip);

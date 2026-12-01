@@ -94,3 +94,30 @@ export function bleeds(root = document, { warn = true } = {}) {
   if (warn) for (const h of out) console.warn(`designrail no-bleed: ${label(h.el)} reaches ${h.by}px past the screen's edge (${h.left}→${h.right} on a ${vw}px page), so the page scrolls sideways. Cap what sets its size (a grid track: minmax(min(X, 100%), 1fr); a width: 100%, not 100vw), or put it in a scroll view (.scroll).`, h.el);
   return out;
 }
+
+// links: a text link is words in a line ({parts.link-underline},
+// {parts.link-inline}). Returns every a[href] that is no part and is drawn
+// underlined, or laid out as a box as wide as its container.
+//   links();                    // warns once per link in the console
+//   links(el, { warn: false }); // → [{ el, why: 'underline' | 'full-width' }]
+const LINK_PARTS = '.btn, .icon-btn, .menu-item, .pill, .card';
+export function links(root = document, { warn = true } = {}) {
+  const out = [];
+  for (const el of (root.documentElement ?? root).querySelectorAll(`a[href]:not(${LINK_PARTS})`)) {
+    const s = getComputedStyle(el);
+    if (s.display === 'none' || s.display === 'contents') continue;
+    if (/underline/.test(s.textDecorationLine)) out.push({ el, why: 'underline' });
+    if (!s.display.startsWith('inline') && el.parentElement) {
+      const ps = getComputedStyle(el.parentElement);
+      const inner = el.parentElement.clientWidth - parseFloat(ps.paddingLeft) - parseFloat(ps.paddingRight);
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const words = range.getBoundingClientRect().width;
+      if (inner > 0 && el.getBoundingClientRect().width >= inner - 1 && words < inner - 1) out.push({ el, why: 'full-width' });
+    }
+  }
+  if (warn) for (const h of out) console.warn(h.why === 'underline'
+    ? `designrail link-underline: ${label(h.el)} is underlined; a link never is. Drop its text-decoration: its hover is its chip.`
+    : `designrail link-inline: ${label(h.el)} is a full-width bar; a link is as wide as its words. Leave it inline (or width: fit-content), or make the row a part (.btn, .menu-item, a .card).`, h.el);
+  return out;
+}

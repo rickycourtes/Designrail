@@ -23,7 +23,7 @@ export function foundationClasses(foundation) {
   return out;
 }
 
-export const TECHNIQUE = ['sibling-margin', 'cancel-margin', 'margin-math', 'abs-center', 'important-override', 'specificity-hack', 'viewport-vh', 'padding-ratio', 'float-layout', 'sr-only-copy', 'interaction-states', 'scroll-inset', 'no-bleed'];
+export const TECHNIQUE = ['sibling-margin', 'cancel-margin', 'margin-math', 'abs-center', 'important-override', 'specificity-hack', 'viewport-vh', 'padding-ratio', 'float-layout', 'sr-only-copy', 'interaction-states', 'scroll-inset', 'no-bleed', 'link-underline', 'link-inline'];
 
 const MARGIN = /^margin(-(top|right|bottom|left|inline|block|inline-start|inline-end|block-start|block-end))?$/;
 const NEUTRAL = new Set(['0', '0px', '0rem', 'auto', 'inherit', 'initial', 'unset', 'revert', 'revert-layer']);
@@ -112,6 +112,16 @@ const spaced = (b, sides) => sides.filter((s) => b[s] && spaces(b[s]));
 const DOCUMENT = /^(html|body|:root)$/;
 
 const PROSE = /^(img|svg|picture|figure|video|canvas|iframe|object)\b/;
+
+// link-underline, link-inline: a text link is words in a line, never
+// underlined and never a full-width bar. A link is a selector whose subject
+// is an `a` (or :link / :any-link) that no part class claims.
+const LINK = /^(?::(?:where|is)\(\s*)?a(?![\w-])|:(?:any-)?link\b/;
+const LINK_PARTS = ['btn', 'icon-btn', 'menu-item', 'pill', 'card'];
+// Underlines that mean something other than a link.
+const MARKS = /^(abbr|ins|u)\b|::(spelling|grammar)-error/;
+const BLOCK = /^(block|flex|grid|table|list-item|flow-root)$/;
+const FULL = /^(100%|stretch|-webkit-fill-available|-moz-available|100vw)$/;
 
 // interaction-states: an interactive element has five looks: default,
 // :hover, :focus-visible (looking like its active fill, never an outline),
@@ -419,12 +429,40 @@ export function techniqueHits(model, { parts = new Set(), read = null } = {}) {
         if (pads.length || body.length) hit('scroll-inset', decls.find((x) => /^(padding|margin)/.test(x.prop)).line, `${r.sel} ${pads.length ? `pads the page (${pads.join(', ')})` : `gives the page a margin (${body.join(', ')})`}, the outermost scroll view, so anything that scrolls sideways in it is cut short of the screen's edge; instead: no space around the page, and each section pads itself with the inset`, 'document');
       }
 
+      // link-underline: no underline, on a link or anything that would read as one.
+      const subjects = sels.map((x) => lastStep(x.trim()).subject);
+      for (const d of decls) {
+        if (!/^(-webkit-)?text-decoration(-line)?$/.test(d.prop) || !/\bunderline\b/.test(d.value) || subjects.every((x) => MARKS.test(x))) continue;
+        hit('link-underline', d.line, `${r.sel} { ${d.prop}: ${d.value} } underlines text; a link is never underlined, and anything else underlined reads as one; instead: no text-decoration (the foundation draws a link's hover as its chip)`, `${d.prop}|underline`, src && underlineFix(src, r, decls, d));
+      }
+      // link-inline: a text link stays in its line, as wide as its words.
+      const links = subjects.filter((x) => { const own = x.replace(/::?(before|after)\b.*$/, ''); return own === x && LINK.test(x) && ![...groups(x, 'not').reduce((a, g) => a.replace(g, ''), x).matchAll(/\.([\w-]+)/g)].some((m) => LINK_PARTS.includes(m[1]) || parts.has(m[1])); });
+      if (links.length) {
+        const bar = decls.find((d) => (d.prop === 'display' && BLOCK.test(d.value.trim())) || (/^(width|inline-size|min-width|min-inline-size)$/.test(d.prop) && FULL.test(squash(d.value))));
+        if (bar) hit('link-inline', bar.line, `${r.sel} { ${bar.prop}: ${bar.value} } makes a text link a full-width bar; a link is words in a line, as wide as its words; instead: leave it inline, and use a part (.btn, .menu-item, a .card) for a row to tap`, `${bar.prop}|bar`);
+        const rule = decls.find((d) => /^border-bottom(-(style|width))?$/.test(d.prop) && !/^(none|0(px)?|hidden)$/.test(d.value.trim()));
+        if (rule) hit('link-underline', rule.line, `${r.sel} { ${rule.prop}: ${rule.value} } draws an underline under a link with a border; instead: no line (the foundation draws a link's hover as its chip)`, `${rule.prop}|border`);
+      }
+
       // interaction-states: no bare :focus, no outline for focus, hover
       // paired with focus-visible, and hover/active guarded when disabled.
       states(r, sels, decls, hit);
     }
   }
   return out;
+}
+
+// link-underline's fix: the declaration goes, and the whole rule when it was all it held.
+function underlineFix(src, r, decls, d) {
+  if (src.slice(d.vstart, d.vend) !== d.value) return null;
+  if (r.decls.length === 1 && r.end != null && !r.ignore) {
+    let s = r.start, e = r.end;
+    const ls = src.lastIndexOf('\n', s - 1) + 1;
+    if (/^\s*$/.test(src.slice(ls, s))) s = ls;
+    if (src[e] === '\n') e++;
+    return [{ start: s, end: e, text: '', from: src.slice(s, e) }];
+  }
+  return [removeDecl(src, d)];
 }
 
 // The edit that removes one declaration, its `;` and its line when it has one to itself.

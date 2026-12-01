@@ -74,6 +74,16 @@ and `check` and `audit` refuse a config that lowers one.
   `aria-disabled="true"`), with no hover or active change. An aria-disabled
   control stays focusable, so it keeps its focus look.
   {parts.states · check: interaction-states}
+- **A text link is never underlined**, at rest or on hover, and nothing
+  else is underlined to look like one: its hover is its chip. No
+  `text-decoration: underline`, no bottom border drawn as one.
+  {parts.link-underline · check: link-underline}
+- **A text link is words in a line, never a full-width bar.** It sits
+  inline in its text, as wide as its words (`display: block` or `width:
+  100%` on a link is the bar). A row to tap that spans its box is a part
+  (`.btn`, `.menu-item`, a `.card`), not a styled link. `links()`
+  (foundation.js) finds the cases on the live page.
+  {parts.link-inline · check: link-inline}
 
 ## Layout
 

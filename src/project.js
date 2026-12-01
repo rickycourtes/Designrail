@@ -40,7 +40,9 @@ export const DEFAULT_CONFIG = {
     // The five interaction states are a hard rule, not a judgment call.
     'interaction-states': 'error',
     // A cut-off scroll view, or a page that scrolls sideways, is a broken layout.
-    'scroll-inset': 'error', 'no-bleed': 'error' },
+    'scroll-inset': 'error', 'no-bleed': 'error',
+    // A link is words in a line: never underlined, never a full-width bar.
+    'link-underline': 'error', 'link-inline': 'error' },
   maxFileBytes: 1_500_000,
   // Rule blocks count as duplicates only when they share this many declarations.
   duplicates: { minDeclarations: 3 },
