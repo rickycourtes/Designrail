@@ -103,6 +103,8 @@
         "link-underline": {},
         "link-inline": {},
         "link-cover": {},
+        "animate-out": {},
+        "animate-cutoff": {},
         "interaction-states": {}
       }
     },

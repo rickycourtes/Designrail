@@ -23,7 +23,7 @@ export function foundationClasses(foundation) {
   return out;
 }
 
-export const TECHNIQUE = ['sibling-margin', 'cancel-margin', 'margin-math', 'abs-center', 'important-override', 'specificity-hack', 'viewport-vh', 'padding-ratio', 'float-layout', 'sr-only-copy', 'interaction-states', 'scroll-inset', 'no-bleed', 'link-underline', 'link-inline', 'link-cover'];
+export const TECHNIQUE = ['sibling-margin', 'cancel-margin', 'margin-math', 'abs-center', 'important-override', 'specificity-hack', 'viewport-vh', 'padding-ratio', 'float-layout', 'sr-only-copy', 'interaction-states', 'scroll-inset', 'no-bleed', 'link-underline', 'link-inline', 'link-cover', 'animate-out', 'animate-cutoff'];
 
 const MARGIN = /^margin(-(top|right|bottom|left|inline|block|inline-start|inline-end|block-start|block-end))?$/;
 const NEUTRAL = new Set(['0', '0px', '0rem', 'auto', 'inherit', 'initial', 'unset', 'revert', 'revert-layer']);
@@ -285,6 +285,38 @@ function stateHits(f) {
   };
 }
 
+
+// animate-out: what animates in animates out. An entrance (a finite
+// `animation` on a rule that isn't a scroll timeline or reduced motion) needs
+// an exit for the same element in the file: a rule on a leaving state
+// (.leaving, .closing, [data-state=closed], :not([open])…) that has a
+// transition or animation of its own.
+const EXIT_STATE = /\[hidden\]|\.(is-)?(leaving|closing|closed|exit|exiting|out|hiding|hidden)\b|\[(data-)?(state|closing|leaving)(=['"]?(closed|closing|leaving|hidden)['"]?)?\]|:not\(\s*(\[open\]|\.(is-)?(open|show|shown|visible|active)\b|:popover-open|:modal)\s*\)/;
+const MOTION = /^(transition(-[\w-]+)?|animation(-name)?)$/;
+function entrance(r) {
+  if (/prefers-reduced-motion/.test(r.media ?? '')) return null;
+  const decls = r.decls.filter((d) => !d.ignored);
+  if (decls.some((d) => d.prop === 'animation-timeline' || /\bscroll\(|\bview\(/.test(d.value))) return null;
+  return decls.find((d) => /^animation(-name)?$/.test(d.prop) && !/^(none|inherit|initial|unset)\b/.test(d.value.trim()) && !/\binfinite\b/.test(d.value)
+    && !(d.prop === 'animation' && /^0(ms|s)?\b/.test(d.value.trim()))) ?? null;
+}
+function classesOf(sel) { return [...sel.replace(/::?[\w-]+(\([^)]*\))?/g, '').matchAll(/\.([\w-]+)/g)].map((m) => m[1]); }
+function exitIndex(f) {
+  const exits = [], trans = new Set();
+  const moves = (r) => r.decls.some((d) => !d.ignored && MOTION.test(d.prop) && !/^(none|0(ms|s)?)$/.test(d.value.trim()));
+  for (const r of f.rules) {
+    if (!r.sel || /prefers-reduced-motion/.test(r.media ?? '')) continue;
+    const own = moves(r);
+    for (const sel of splitTop(r.sel)) {
+      const cls = classesOf(sel.replace(EXIT_STATE, ''));
+      if (EXIT_STATE.test(sel)) exits.push({ cls: new Set(cls), own });
+      else if (own && r.decls.some((d) => /^transition/.test(d.prop))) cls.forEach((c) => trans.add(c));
+    }
+  }
+  // A closed state animates out by a transition of its own, or one on the base rule it shares a class with.
+  return (sel) => { const cls = classesOf(sel); return exits.some((e) => !e.cls.size || cls.some((c) => e.cls.has(c) && (e.own || trans.has(c)))); };
+}
+
 // → [{ rule, file, line, msg, key, fix? }]; fix = [{ start, end, text, from }].
 // `read(path)` gives a file's source; without it (check, audit) hits carry no fix.
 export function techniqueHits(model, { parts = new Set(), read = null } = {}) {
@@ -293,6 +325,8 @@ export function techniqueHits(model, { parts = new Set(), read = null } = {}) {
     if (model.tokenFiles?.has(f.path)) continue;
     const src = read ? read(f.path) : null;
     const states = stateHits(f);
+    const hasExit = exitIndex(f);
+    const animated = new Set(f.rules.filter((x) => x.sel && entrance(x)).flatMap((x) => splitTop(x.sel).flatMap(classesOf)));
     for (const r of f.rules) {
       if (!['css', 'style', 'css-in-js'].includes(r.origin) || !r.sel || r.sel === '@font-face') continue;
       if (r.ignore?.reason) continue;
@@ -456,6 +490,29 @@ export function techniqueHits(model, { parts = new Set(), read = null } = {}) {
         if (inset || ['top', 'right', 'bottom', 'left'].every(at)) {
           hit('link-cover', (inset ?? decls.find((d) => d.prop === 'position')).line, `${r.sel} stretches a link over its box with no z-index, so a later sibling that is a stacking context (a .card-body or .scroll fade mask, a transform, an opacity) paints over it and takes the press; instead: z-index: 1, and z-index: 2 on what must stay pressable above the cover`, 'cover|z');
         }
+      }
+
+      // animate-out: an entrance with no exit for the same element.
+      const enter = entrance(r);
+      if (enter && !sels.some((x) => EXIT_STATE.test(x)) && !sels.every((x) => hasExit(x))) {
+        hit('animate-out', enter.line, `${r.sel} { ${enter.prop}: ${enter.value} } animates in but nothing in this file animates ${classesOf(r.sel)[0] ? '.' + classesOf(r.sel)[0] : 'it'} out; instead: a leaving state (.leaving, [data-state='closed'] or :not([open])) with the reverse movement on the same duration and easing tokens, removed once it has finished`, 'enter');
+      }
+
+      // animate-cutoff: the closed state of something that animates is
+      // display: none, which removes the box on the same frame and cuts the
+      // exit off. Instead: visibility: hidden and opacity: 0, with the
+      // visibility transition delayed to the end of the exit.
+      const closers = /prefers-reduced-motion/.test(r.media ?? '') ? [] : sels.filter((x) => EXIT_STATE.test(x) && classesOf(x).some((c) => animated.has(c)));
+      if (closers.length) {
+        const closed = closers[0].trim();
+        const gone = decls.find((d) => d.prop === 'display' && d.value.trim() === 'none');
+        const seen = decls.find((d) => d.prop === 'visibility' && /^(hidden|collapse)$/.test(d.value.trim()));
+        const cls = new Set(classesOf(closed));
+        const moves = f.rules.filter((x) => x.sel && !/prefers-reduced-motion/.test(x.media ?? '') && splitTop(x.sel).some((y) => classesOf(y).some((c) => cls.has(c))))
+          .flatMap((x) => x.decls.filter((d) => !d.ignored && /^transition(-property|-behavior)?$/.test(d.prop) && !/^(none|0(ms|s)?)$/.test(d.value.trim())));
+        const exitAnim = f.rules.some((x) => x.sel && splitTop(x.sel).some((y) => EXIT_STATE.test(y) && classesOf(y).some((c) => cls.has(c))) && x.decls.some((d) => /^animation(-name)?$/.test(d.prop) && !/^none\b/.test(d.value.trim())));
+        if (gone) hit('animate-cutoff', gone.line, `${closed} { display: none } removes the box the moment it closes, so its exit animation never plays; instead: opacity: 0 and visibility: hidden, with transition: opacity var(--duration-base) var(--ease-out), visibility 0s linear var(--duration-base)`, 'cutoff');
+        else if (seen && moves.length && !moves.some((d) => /\b(visibility|all)\b|allow-discrete/.test(d.value))) hit('animate-cutoff', seen.line, `${closed} { visibility: hidden } flips on the first frame because no transition covers visibility, so the opacity exit is cut off; instead: add visibility 0s linear var(--duration-base) to the transition`, 'cutoff-visibility');
       }
 
       // interaction-states: no bare :focus, no outline for focus, hover

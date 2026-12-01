@@ -3,6 +3,26 @@
 Every foundation release also has an entry in `kit/changes.json`, which
 `designrail upgrade` reads to move a project forward.
 
+## 0.11.0
+
+- New rule `animate-out` (`{motion.exit}`, a **warn**, scored by `audit`): what
+  animates in animates out. A finite `animation` on an element (a modal, menu,
+  toast) needs a closed state in the same file (`[hidden]`, `.closing`,
+  `.leaving`, `[data-state='closed']`, `:not([open])`) with a `transition` or
+  `animation`, or a `transition` on the element's base rule. `infinite`
+  spinners, scroll timelines and reduced-motion rules are ignored.
+- New rule `animate-cutoff` (`{motion.no-cutoff}`, a **warn**): an exit is never
+  cut off. The closed state of something that animates set to `display: none`,
+  or to `visibility: hidden` that no transition covers, ends the exit on the
+  first frame. Instead: `opacity: 0` and `visibility: hidden`, with
+  `visibility 0s linear <duration>` in the transition.
+- `.menu` and `dialog.sheet` now follow both. The menu closes with the
+  reverse of its entrance (a transition, `visibility` held for the duration)
+  instead of `display: none`; the sheet and its backdrop transition in and out
+  on the native `<dialog>` (`@starting-style`, `allow-discrete`), on a phone
+  sliding down as well as up. The `dr-menu-in`, `dr-sheet-in`, `dr-sheet-up`
+  and `dr-scrim-in` keyframes are gone.
+
 ## 0.10.1
 
 - New rule `link-cover` (`{parts.link-cover}`, an **error**): a link stretched

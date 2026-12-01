@@ -546,5 +546,19 @@
       "tokens": [],
       "parts": []
     }
+  },
+  {
+    "version": "0.11.0",
+    "notes": "New check rules animate-out (motion.exit) and animate-cutoff (motion.no-cutoff), both warn: what animates in must animate out, and the exit is never cut off by display: none or a visibility no transition covers. .menu and dialog.sheet now transition out as well as in (a hidden .menu is no longer display: none; the sheet and its backdrop use @starting-style and allow-discrete); the dr-menu-in, dr-sheet-in, dr-sheet-up and dr-scrim-in keyframes are removed. No tokens or classes renamed, added or removed.",
+    "renamed": {},
+    "added": {
+      "tokens": [],
+      "parts": [],
+      "classes": []
+    },
+    "removed": {
+      "tokens": [],
+      "parts": []
+    }
   }
 ]

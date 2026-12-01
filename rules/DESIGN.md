@@ -169,3 +169,12 @@ on its own in the block; without a reason it doesn't count.
 - **Sentence case labels, no tracked-out capitals.** {type.case · check: tracked-caps}
 - **Motion uses the duration and easing tokens**, and stops under
   `prefers-reduced-motion`. {motion.tokens · eye}
+- **What animates in animates out.** A menu, sheet, toast or tooltip that
+  fades or slides in leaves the same way (the same duration and easing
+  tokens, the reverse movement), and is removed once the exit has finished,
+  not cut away on the same frame. Under `prefers-reduced-motion` both are
+  instant. {motion.exit · check: animate-out}
+- **An exit is never cut off.** What animates is hidden with `opacity: 0` and
+  `visibility: hidden` (the `visibility` transition delayed by the exit's
+  duration), not `display: none` or a removed node, which end it on the same
+  frame, and so does a `visibility` change no transition covers (list `visibility` with the exit's duration as its delay). {motion.no-cutoff · check: animate-cutoff}

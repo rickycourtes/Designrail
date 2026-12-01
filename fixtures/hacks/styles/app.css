@@ -73,3 +73,17 @@ a.more { border-bottom: 1px solid var(--text); }
 .next-link a { display: block; width: 100%; }
 /* link-cover: a link stretched over its card with no z-index. */
 .tile a::after { content: ''; position: absolute; inset: 0; }
+/* animate-out: a modal that animates in and is cut away. */
+.modal[open] { animation: fade-in 200ms; }
+/* in and out: no hit. */
+.dialog[open] { animation: fade-in 200ms; }
+.dialog.closing { transition: opacity 200ms; opacity: 0; }
+/* animate-cutoff: closed with display none, so the exit never plays. */
+.dialog[hidden] { display: none; }
+/* animate-out: its closed state has no transition. */
+.drawer[open] { animation: fade-in 200ms; }
+.drawer[hidden] { opacity: 0; visibility: hidden; }
+/* animate-cutoff: a visibility no transition covers. */
+.pane[open] { animation: fade-in 200ms; }
+.pane { transition: opacity 200ms; }
+.pane[hidden] { opacity: 0; visibility: hidden; }

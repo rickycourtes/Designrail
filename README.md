@@ -385,6 +385,8 @@ The drift gate. It exits 1 if any rule set to `error` has a hit.
 | `link-underline` | An underline: `text-decoration` or `text-decoration-line` with `underline` on any selector (`abbr`, `ins`, `u` and the spelling and grammar error marks pass), and a `border-bottom` on a link. A link is never underlined, and anything else underlined reads as one. `fix` drops the declaration. | error |
 | `link-inline` | A text link (a selector whose subject is `a`, `:link` or `:any-link`, and no part like `.btn`, `.menu-item` or `.card`) made a full-width bar: `display: block`, `flex`, `grid`, `table`, `list-item` or `flow-root`, or a `width`/`min-width` of `100%` or `stretch`. Instead: leave it inline, as wide as its words; a row to tap is a part. | error |
 | `link-cover` | A link stretched over its box: an `a` `::before` or `::after` that is `position: absolute` with `inset: 0` (or all four sides `0`) and no `z-index`. Painted in tree order, it sits under a later sibling that is a stacking context (a `.card-body` or `.scroll` fade mask, a `transform`, an `opacity`), which takes the press and leaves the text selectable. Instead: `z-index: 1` on the cover, and `z-index: 2` on what must stay pressable above it. | error |
+| `animate-out` | An entrance with no exit: a finite `animation` (not an `infinite` spinner, a scroll timeline or reduced motion) on a modal, menu, toast or any element, where nothing in the file animates that element out (a rule on `.leaving`, `.closing`, `[data-state='closed']` or `[hidden]` or `:not([open])` with a `transition` or `animation`; a closed state that only sets `opacity: 0` doesn't count). A modal that fades in and is cut away on the same frame breaks the rule. Instead: the reverse movement on the same duration and easing tokens, removed once it has finished. | warn |
+| `animate-cutoff` | The closed state of something that animates (`[hidden]`, `.closing`, `:not([open])`… on an element that has an entrance in the file) hidden on the same frame so the exit never plays: `display: none`, or `visibility: hidden` that no transition covers (the opacity fades, but visibility flips first). A closed state with no transition or animation at all is `animate-out`. Instead: `opacity: 0` and `visibility: hidden`, with `visibility` transitioned after the exit's duration. | warn |
 | `interaction-states` | A state missing or drawn wrong: a bare `:focus` selector (instead: `:focus-visible`; `:focus:not(:focus-visible)` resets pass), `outline` as the focus look on a `:focus-visible` rule (instead: the active fill; `none` and `var(--focus-ring)` pass), a `:hover` whose element has no `:focus-visible` (or `:focus-within`, or `:has(:focus-visible)`) rule in the same file, a `:hover` whose element has no pressed state (`:active`, `:has(:active)`, or one that stays on: `[aria-current]`, `[aria-pressed='true']`, `[aria-expanded='true']`, `[aria-selected='true']`, `[aria-checked='true']`, `:checked`), and a `:hover` or `:active` that still lights a disabled control (the file styles it `:disabled`, or it is a native `button`, `input`, `select` or `textarea`; instead: `:not(:disabled, [aria-disabled='true'])`). | error |
 
 `check` and `audit` refuse a config that loosens a foundation rule: they
@@ -1031,6 +1033,10 @@ block. Without a reason it doesn't count.
 **Type and motion**
 - Sentence case, no tracked-out capitals. `{type.case · check: tracked-caps}`
 - Motion uses the duration and easing tokens and stops under reduced motion. `{motion.tokens · eye}`
+- What animates in animates out: the same tokens, the reverse movement, and
+  removed only when the exit has finished. `{motion.exit · check: animate-out}`
+- An exit is never cut off: hide with `opacity` and `visibility`, not
+  `display: none`. `{motion.no-cutoff · check: animate-cutoff}`
 
 A project can turn a rule up, never down: `rules` can raise a `warn` to
 `error`, and `check` and `audit` refuse a config that lowers one.

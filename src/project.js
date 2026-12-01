@@ -44,7 +44,9 @@ export const DEFAULT_CONFIG = {
     // A link is words in a line: never underlined, never a full-width bar.
     'link-underline': 'error', 'link-inline': 'error',
     // A link stretched over a card needs a z-index, or a masked sibling takes the press.
-    'link-cover': 'error' },
+    'link-cover': 'error',
+    // What animates in animates out, and the exit is never cut off by display: none.
+    'animate-out': 'warn', 'animate-cutoff': 'warn' },
   maxFileBytes: 1_500_000,
   // Rule blocks count as duplicates only when they share this many declarations.
   duplicates: { minDeclarations: 3 },

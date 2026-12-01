@@ -40,10 +40,13 @@ and its hits include, in `styles/app.css`:
   line 71 (`a.more`, a `border-bottom` drawn as an underline)
 - `link-inline` at line 73 (`.next-link a`, `display: block`), once
 - `link-cover` at line 75 (`.tile a::after`, a stretched link with no `z-index`)
+- `animate-out` at line 77 (`.modal[open]`, an `animation` with no leaving state), once; `.dialog[open]` with `.dialog.closing` passes
+- `animate-cutoff` at line 82 (`.dialog[hidden]`, `display: none` on something that animates), once
+- `animate-out` at line 84 (`.drawer[open]`; its `[hidden]` state has no transition) and `animate-cutoff` at line 89 (`.pane[hidden]`, a `visibility` no transition covers)
 
 Every one of those messages contains `instead:`. The `.stage` hit, whose
 block holds `/* designrail-ignore */` with no reason, says the ignore needs
-a reason. There are 31 technique hits in all.
+a reason. There are 35 technique hits in all.
 
 ## the false hits stay quiet
 
