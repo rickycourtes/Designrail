@@ -100,7 +100,7 @@ line out of `10` below 10, a `tokens` line out of `30`, a `Hacks` section
 listing the planted hacks, and a `Not checked:` line that names
 `layout.proximity` and does not name `layout.gap` (now checked by
 `sibling-margin`). `audit(model)` from `src/audit.js` returns `unchecked` as
-exactly the ids tagged `{… · eye}` in `rules/DESIGN.md`, nine of them
+exactly the ids tagged `{… · eye}` in `rules/DESIGN.md`, ten of them
 (`motion.focus` is gone: `parts.states` is checked by `interaction-states`).
 `--html <file>` writes a page containing `Not checked`, `States` and `Hacks`.
 

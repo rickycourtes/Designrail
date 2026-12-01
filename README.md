@@ -616,7 +616,8 @@ The page (`body` background, text, font), heading resets, and layout helpers:
   relative` for it; a link stretched over a card sets `--link-chip: none`
   and `position: static`. `aria-current` keeps the chip (the current page
   in a nav); `aria-disabled='true'` dims the link and drops its hover
-- no underline on a text link (`text-decoration: none`) and `width:
+- no underline on any link, a `.pill`, `.card` or `.menu-item` link
+  included (`text-decoration: none`), and, on a text link, `width:
   fit-content`, so a `.stack` or grid never stretches one into a full-width
   bar: a link is words in a line
 - one target: inside anything pressable (a `button`, an `a[href]`, a

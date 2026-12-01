@@ -3,6 +3,15 @@
 Every foundation release also has an entry in `kit/changes.json`, which
 `designrail upgrade` reads to move a project forward.
 
+## 0.9.1
+
+- No link is underlined, a part drawn as a link included. The base reset
+  skipped `.pill`, `.card` and `.menu-item`, and none of them dropped the
+  underline itself, so an `<a class="pill">` kept the browser's. Base now
+  sets `:where(a[href]) { text-decoration: none; }` on every link.
+- `links()` (foundation.js) checks parts for an underline too; only the
+  full-width check still skips them.
+
 ## 0.9.0
 
 Check before upgrading: children of anything pressable no longer take

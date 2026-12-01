@@ -502,5 +502,19 @@
       "tokens": [],
       "parts": []
     }
+  },
+  {
+    "version": "0.9.1",
+    "notes": "No link is underlined, a part drawn as a link (.pill, .card, .menu-item) included: base sets text-decoration: none on every a[href], where before it skipped parts and .pill, .card and .menu-item kept the browser's underline. links() checks parts for an underline too. No tokens or classes renamed, added or removed.",
+    "renamed": {},
+    "added": {
+      "tokens": [],
+      "parts": [],
+      "classes": []
+    },
+    "removed": {
+      "tokens": [],
+      "parts": []
+    }
   }
 ]

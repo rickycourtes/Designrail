@@ -169,13 +169,18 @@ In `kit/`:
 - No file under `parts/` (`tooltip.css` aside) has a selector with `:focus`
   that is not `:focus-visible` or `:focus-within`; `parts/base.css` has no
   `:focus:not(:focus-visible)` rule.
+- In `parts/base.css`, `:where(a[href]) { text-decoration: none; }`
+  (no specificity) drops the browser's underline from every link, a part
+  drawn as a link (`.pill`, `.card`, `.menu-item`, `.btn`) included. On a
+  page (playwright-core) with `foundation.css` loaded,
+  `<a href="#" class="pill">Tag</a>` and `<a href="#" class="card">Card</a>`
+  compute `text-decoration-line: none`.
 - In `parts/base.css`, text links are selected with
   `:where(a[href]:not(.btn, .icon-btn, .menu-item, .pill, .card))` (no
   specificity). They declare `--link-pad-y: var(--space-2)`,
   `--link-pad-x: var(--space-6)`, `--link-radius: var(--radius-control)`,
   `--link-bg-hover: var(--fill)`, `--link-bg-press: var(--fill-hover)` and
-  `--link-chip: ''`, and set `position: relative`, `text-decoration: none`
-  and `width: fit-content` (so a flex or grid container never stretches one
+  `--link-chip: ''`, and set `position: relative` and `width: fit-content` (so a flex or grid container never stretches one
   into a full-width bar). Their `::before` has
   `content: var(--link-chip)`, `position: absolute`, a negative `inset` of
   `--link-pad-y` by `--link-pad-x`, `border-radius: var(--link-radius)`, a
@@ -191,7 +196,11 @@ In `kit/`:
   `<a href="#" class="btn">Go</a>`, `links(document, { warn: false })`
   returns `[]`. Adding `<a href="#" style="text-decoration: underline">u</a>`
   and `<div><a href="#" style="display: block; width: 100%">Next: Snaplet</a></div>`
-  makes it return those two, `why` `underline` and `full-width`. A link
+  makes it return those two, `why` `underline` and `full-width`. A part
+  is checked for an underline too: `<a href="#" class="pill"
+  style="text-decoration: underline">t</a>` is returned with `why`
+  `underline`, while a part as wide as its container (`<a href="#"
+  class="btn" style="display: flex; width: 100%">Go</a>`) is not. A link
   with `display: block` and no width of its own is not one: the base
   `width: fit-content` keeps it as wide as its words.
 - In `parts/base.css`, one rule sets `pointer-events: none` on every

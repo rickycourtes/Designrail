@@ -96,18 +96,19 @@ export function bleeds(root = document, { warn = true } = {}) {
 }
 
 // links: a text link is words in a line ({parts.link-underline},
-// {parts.link-inline}). Returns every a[href] that is no part and is drawn
-// underlined, or laid out as a box as wide as its container.
+// {parts.link-inline}). Returns every a[href] drawn underlined (a part
+// drawn as a link too), and every one that is no part and is laid out as a
+// box as wide as its container.
 //   links();                    // warns once per link in the console
 //   links(el, { warn: false }); // → [{ el, why: 'underline' | 'full-width' }]
 const LINK_PARTS = '.btn, .icon-btn, .menu-item, .pill, .card';
 export function links(root = document, { warn = true } = {}) {
   const out = [];
-  for (const el of (root.documentElement ?? root).querySelectorAll(`a[href]:not(${LINK_PARTS})`)) {
+  for (const el of (root.documentElement ?? root).querySelectorAll('a[href]')) {
     const s = getComputedStyle(el);
     if (s.display === 'none' || s.display === 'contents') continue;
     if (/underline/.test(s.textDecorationLine)) out.push({ el, why: 'underline' });
-    if (!s.display.startsWith('inline') && el.parentElement) {
+    if (!el.matches(LINK_PARTS) && !s.display.startsWith('inline') && el.parentElement) {
       const ps = getComputedStyle(el.parentElement);
       const inner = el.parentElement.clientWidth - parseFloat(ps.paddingLeft) - parseFloat(ps.paddingRight);
       const range = document.createRange();
