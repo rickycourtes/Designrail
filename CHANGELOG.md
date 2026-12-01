@@ -3,6 +3,16 @@
 Every foundation release also has an entry in `kit/changes.json`, which
 `designrail upgrade` reads to move a project forward.
 
+## 0.7.2
+
+- `.scroll` and `.card-body` no longer hold vertical swipes. They had
+  `overscroll-behavior: contain` on both axes, so a card body (or any
+  `.scroll`) with nothing to scroll still bounced on a trackpad and
+  swallowed the page's scroll. They now set `overscroll-behavior-block: auto`
+  (a vertical swipe chains to the page) and `overscroll-behavior-inline: none`
+  (no sideways bounce or back-swipe). `.row.scroll` inherits this and only
+  keeps its `overflow-y: hidden`.
+
 ## 0.7.1
 
 - `.row.scroll` scrolls sideways only. It inherited `.scroll`'s

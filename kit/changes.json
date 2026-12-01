@@ -460,5 +460,19 @@
       "tokens": [],
       "parts": []
     }
+  },
+  {
+    "version": "0.7.2",
+    "notes": ".scroll and .card-body set overscroll-behavior-block: auto and overscroll-behavior-inline: none instead of overscroll-behavior: contain, so a card body or scroll box with nothing to scroll no longer bounces vertically or swallows the page's scroll. No tokens or classes renamed, added or removed.",
+    "renamed": {},
+    "added": {
+      "tokens": [],
+      "parts": [],
+      "classes": []
+    },
+    "removed": {
+      "tokens": [],
+      "parts": []
+    }
   }
 ]

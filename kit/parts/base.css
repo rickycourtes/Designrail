@@ -75,15 +75,14 @@
   .stack.loose, .row.loose { --gap: var(--space-24); }
   .scroll {
     overflow: auto;
-    overscroll-behavior: contain;
+    overscroll-behavior-block: auto;
+    overscroll-behavior-inline: none;
     padding-inline: var(--inset, 0px);
     scroll-padding-inline: var(--inset, 0px);
   }
   .row.scroll {
     flex-wrap: nowrap;
     overflow-y: hidden;
-    overscroll-behavior-block: auto;
-    overscroll-behavior-inline: none;
   }
   .scroll { --scroll-fade: var(--inset, 0px); }
   @supports (animation-timeline: scroll()) {

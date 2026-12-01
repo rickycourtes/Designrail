@@ -68,7 +68,8 @@
     flex: 1 1 auto;
     min-height: 0;
     overflow: auto;
-    overscroll-behavior: contain;
+    overscroll-behavior-block: auto;
+    overscroll-behavior-inline: none;
     --scroll-fade: calc(var(--card-gap) / 2);
   }
   .card-foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8); }

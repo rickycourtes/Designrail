@@ -137,9 +137,10 @@ In `kit/`:
   child's bottom, and the same as `scroll-padding`. `.card-body` sets
   `overflow: auto`.
 - `base.css` defines `.scroll` with `overflow: auto` and
-  `padding-inline` and `scroll-padding-inline` of `var(--inset, 0px)`, and
-  `.row.scroll` sets `flex-wrap: nowrap`, `overflow-y: hidden`,
-  `overscroll-behavior-block: auto` and `overscroll-behavior-inline: none`.
+  `padding-inline` and `scroll-padding-inline` of `var(--inset, 0px)`,
+  `overscroll-behavior-block: auto` and `overscroll-behavior-inline: none`
+  (never `contain`; the same two on `.card-body` in `card.css`), and
+  `.row.scroll` sets `flex-wrap: nowrap` and `overflow-y: hidden`.
 - `.is-hover`, `.is-active` and `.is-focus` appear beside `:hover`,
   `:active` and `:focus-visible` in button, field and dropdown.
 - In `parts/sheet.css` the `width`, `max-height` and the under-520px block
