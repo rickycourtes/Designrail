@@ -1,0 +1,7 @@
+/* icon: an app icon, drawn as a squircle (--radius-icon) with a hairline rim.
+   .app-icon.lift adds a soft shadow, for a hero. Knobs: --icon-rim, --icon-lift. */
+
+@layer designrail.parts {
+  .app-icon { --icon-rim: 0 0 0 1px var(--fill); display: block; flex: none; border-radius: var(--radius-icon); box-shadow: var(--icon-rim); }
+  .app-icon.lift { --icon-lift: 0 4px 16px color-mix(in srgb, var(--surface-scrim) 27%, transparent); box-shadow: var(--icon-lift); }
+}

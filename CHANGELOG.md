@@ -3,6 +3,21 @@
 Every foundation release also has an entry in `kit/changes.json`, which
 `designrail upgrade` reads to move a project forward.
 
+## 0.14.0
+
+- A project barely styles. Six new parts hold what every site rewrote: `nav`
+  (the header), `icon` (`.app-icon`), `code` (`code`, `pre`, `.codeblock` and
+  `copyCode()`), `foot` (the last row and the theme toggle), `text` (`.display`,
+  `.lede`, `.meta`, `.prose`, `.article`, `.plain`, `.details`, `.timeline`,
+  `.notice`, `.form`) and `grid` (`.grid`, `.card.link`, `.media`, `.pill-row`
+  and `cardLinks()`).
+- `.page` carries the safe-area insets and `--page-pad-top`/`--page-pad-bottom`
+  (0px), glides to anchors and leaves room above their target. `:root` sets
+  `color-scheme`, with `data-theme` choosing one.
+- New contract roles `--radius-icon` (22.5%) and `--font-size-prose` (16px).
+- `token-scope` is an **error**: a custom token is never a foundation token. Its
+  name is the project's own, and a foundation name is only ever set, never copied.
+
 ## 0.13.0
 
 - Code colours are contract roles: `--code-bg` (the sunken well), `--code-cmd`

@@ -50,7 +50,7 @@ verdicts as follows:
 
 With the same project and a stylesheet `src/app.css` that reads `--nav-gap`,
 `hits(model)` has a `token-scope` hit for each of `--space-20`, `--space-16`,
-`--space-17`, `--space-9` and `--radius-8`, every one at level `warn`, and none
+`--space-17`, `--space-9` and `--radius-8`, every one at level `error`, and none
 for `--ink-950`, `--nav-gap` or the theme tokens. The `--space-9` hit's `msg`
 mentions `gap` and `--nav-gap` (the role-token way out); the `--space-20` hit's
 `msg` says to delete it.

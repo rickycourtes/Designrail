@@ -620,5 +620,51 @@
       "tokens": [],
       "parts": []
     }
+  },
+  {
+    "version": "0.14.0",
+    "notes": "A project barely styles. New parts: nav (.nav, .brand, .nav-icon\u2026), icon (.app-icon), code (code, pre, .codeblock; copyCode()), foot (.foot, .theme-toggle), text (.display, .lede, .meta, .prose, .article, .plain, .details, .timeline, .notice, .form) and grid (.grid, .card.link, .media, .pill-row; cardLinks()). .page now carries the safe-area insets, --page-pad-top and --page-pad-bottom, smooth anchor scrolling and a scroll margin; :root sets color-scheme. New contract roles --radius-icon and --font-size-prose. token-scope is now an error. No tokens or classes renamed or removed.",
+    "renamed": {},
+    "added": {
+      "tokens": [
+        "--radius-icon",
+        "--font-size-prose"
+      ],
+      "parts": [
+        "nav",
+        "icon",
+        "code",
+        "foot",
+        "text",
+        "grid"
+      ],
+      "classes": [
+        ".nav",
+        ".brand",
+        ".nav-icon",
+        ".app-icon",
+        ".codeblock",
+        ".foot",
+        ".theme-toggle",
+        ".display",
+        ".lede",
+        ".meta",
+        ".prose",
+        ".article",
+        ".plain",
+        ".details",
+        ".timeline",
+        ".notice",
+        ".form",
+        ".grid",
+        ".card.link",
+        ".media",
+        ".pill-row"
+      ]
+    },
+    "removed": {
+      "tokens": [],
+      "parts": []
+    }
   }
 ]

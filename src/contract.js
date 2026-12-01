@@ -39,11 +39,13 @@ export const CONTRACT = [
   { name: '--font-size-title', group: 'type', about: 'A card or sheet title.', derive: '20px' },
   { name: '--font-size-heading', group: 'type', about: 'A page or section heading.', derive: '32px' },
   { name: '--font-size-display', group: 'type', about: 'A hero line, bigger than a heading.', derive: '48px' },
+  { name: '--font-size-prose', group: 'type', about: 'Reading text: an article or a story.', derive: '16px' },
   { name: '--weight-strong', group: 'type', about: 'Labels on buttons, titles.', derive: '600' },
   // shape
   { name: '--radius-control', group: 'shape', about: 'Buttons and fields.', derive: '8px' },
   { name: '--radius-card', group: 'shape', about: 'Cards, menus, sheets. Inner radius = this − padding.', derive: '12px' },
   { name: '--radius-full', group: 'shape', about: 'Pills and round buttons.', derive: '999px' },
+  { name: '--radius-icon', group: 'shape', about: 'An app icon\'s squircle.', derive: '22.5%' },
   { name: '--control-h', group: 'shape', about: 'Every control’s height; 44px is a whole fingertip.', derive: '44px' },
   { name: '--shadow-raised', group: 'shape', about: 'A card off the page.', derive: '0 1px 2px rgb(0 0 0 / 0.08), 0 2px 8px rgb(0 0 0 / 0.06)' },
   { name: '--shadow-overlay', group: 'shape', about: 'A menu, toast or dialog over everything.', derive: '0 8px 32px rgb(0 0 0 / 0.18)' },

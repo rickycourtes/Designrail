@@ -99,11 +99,13 @@
     --font-size-title: var(--font-size-20);
     --font-size-heading: var(--font-size-32);
     --font-size-display: var(--font-size-48);
+    --font-size-prose: var(--font-size-16);
     --weight-strong: 600;
 
     /* --- semantic: shape and motion --------------------------------------- */
     --radius-control: var(--radius-8);
     --radius-card: var(--radius-14);
+    --radius-icon: 22.5%; /* an app icon's squircle */
     --control-h: 44px;
     --shadow-raised: 0 1px 2px rgb(0 0 0 / 0.06), 0 2px 8px rgb(0 0 0 / 0.05);
     --shadow-overlay: 0 12px 40px rgb(0 0 0 / 0.18), 0 2px 6px rgb(0 0 0 / 0.08);
@@ -112,9 +114,14 @@
     --ease-out: cubic-bezier(0.2, 0, 0, 1);
   }
 
+  /* Dark follows the system unless data-theme on <html> picks one. */
+  :root { color-scheme: light dark; }
+  :root[data-theme='light'] { color-scheme: light; }
+
   /* Dark: re-point the core; everything derived follows, parts never change.
      A project that sets its own core on :root keeps its own look here too. */
   :root[data-theme='dark'] {
+    color-scheme: dark;
     --surface: var(--gray-950);
     --text: var(--gray-50);
     --accent: var(--blue-400);

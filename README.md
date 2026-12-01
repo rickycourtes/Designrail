@@ -369,7 +369,7 @@ The drift gate. It exits 1 if any rule set to `error` has a hit.
 | `contract` | With the foundation installed: a core token (`--surface`, `--text`, `--accent`, `--text-on-accent`, `--font-ui`) the project never sets, so it shows the foundation's default. | warn |
 | `part-restyle` | With the foundation installed: a rule that restyles a foundation part where it is used (`.card { background: … }`) instead of setting its knobs on a variant. Layout properties (margin, grid placement, width, position, display…) and interaction properties (`cursor`, `user-select`, `touch-action`, `-webkit-tap-highlight-color`, `-webkit-touch-callout`, `will-change`, `overflow`, `overscroll-behavior`, `scroll-*`) are allowed. Ejected parts are exempt. | warn |
 | `redundant` | With the foundation installed: a declaration that sets what the foundation already gives the same selector, in the same `@media`, once `var()`s resolve (the part's own knobs first, then the project's `:root`) and `rem` folds to px (`* { box-sizing: border-box }`, `.actions { gap: 0.5rem }`). A whole rule that repeats it is named once. A selector list counts only where every selector matches; a different selector (`.x .card`) is never compared. | warn |
-| `token-scope` | With the foundation installed: a project token that belongs to the foundation or is named like it. **redundant**: the foundation defines the name with the same value (delete yours). **shadows**: the same step name with another value, so every part that reads the step changes (use a role token instead). **misnamed**: a `--space-N`, `--radius-N` or `--font-size-N` whose value is not N px. **gap**: a scale step the foundation lacks (add it to the foundation, or name the value as a role: `--nav-gap: 20px`). `designrail scope` lists every token with its verdict. | warn |
+| `token-scope` | With the foundation installed: a project token that belongs to the foundation or is named like it. **redundant**: the foundation defines the name with the same value (delete yours). **shadows**: the same step name with another value, so every part that reads the step changes (use a role token instead). **misnamed**: a `--space-N`, `--radius-N` or `--font-size-N` whose value is not N px. **gap**: a scale step the foundation lacks (add it to the foundation, or name the value as a role: `--nav-gap: 20px`). `designrail scope` lists every token with its verdict. | error |
 | `rules-override` | A bullet in the project's `DESIGN.md` tagged with an `{id}` from the base rules (`@rickycourtes/designrail/rules/DESIGN.md`). A project rule adds to the base under its own id; it never restates or overrides one. | error |
 | `sibling-margin` | A margin that spaces siblings: set through `+`, `~`, `:not(:first-child)`, `:not(:last-child)` or `:nth-child(n+2)`. `0` and `auto` are left alone. Instead: a gap on the parent, and a wrapper per group where the spacing differs. | warn |
 | `cancel-margin` | Padding cancelled by the same negative margin on a side, to grow a hit area. Instead: a `::before` with a negative inset, or a 44px target. | warn |
@@ -554,10 +554,12 @@ the project has no value of its own.
 | `--font-size-title` | type | A card or sheet title. | `20px` |
 | `--font-size-heading` | type | A page or section heading. | `32px` |
 | `--font-size-display` | type | A hero line, bigger than a heading. | `48px` |
+| `--font-size-prose` | type | Reading text: an article or a story. | `16px` |
 | `--weight-strong` | type | Labels on buttons, titles. | `600` |
 | `--radius-control` | shape | Buttons and fields. | `8px` |
 | `--radius-card` | shape | Cards, menus, sheets. Inner radius = this − padding. | `12px` |
 | `--radius-full` | shape | Pills and round buttons. | `999px` |
+| `--radius-icon` | shape | An app icon's squircle. | `22.5%` |
 | `--control-h` | shape | Every control's height; 44px is a whole fingertip. | `44px` |
 | `--shadow-raised` | shape | A card off the page. | `0 1px 2px rgb(0 0 0 / 0.08), 0 2px 8px rgb(0 0 0 / 0.06)` |
 | `--shadow-overlay` | shape | A menu, toast or dialog over everything. | `0 8px 32px rgb(0 0 0 / 0.18)` |
@@ -987,6 +989,51 @@ On the control: `--tip-bg` (the tip's colour), `--tip-outset` (how far its drawn
 `0`); an icon with a hover chip 6px outside it sets
 `--tip-outset: var(--space-6)`.
 
+### nav
+
+The site header: a brand on the left, page links and icon actions on the
+right; on a phone the brand and icons share a row and the links go under
+them. `.nav` (wraps, `--space-40` minimum height), `.brand` with `.brand-name`,
+`.nav-back`, `.nav-end` holding `.nav-group` (links) and `.nav-actions`
+(icons), `.nav-icon` (a 44px hit area around a 20px icon). Every link keeps the text
+colour and wears the text-link chip on hover, press and focus. Knob: `--nav-gap`
+(the space below, `--space-64`).
+
+### icon
+
+`.app-icon`: an app icon as a squircle (`--radius-icon`) with a hairline rim.
+`.app-icon.lift` adds a soft shadow. Knobs: `--icon-rim`, `--icon-lift`.
+
+### code
+
+Inside a `.page`, `code` sits on `--border` in the mono face and `pre` is a raised
+box. `.codeblock` is a well (`--code-bg`) whose code is `--code-arg` and whose
+`.cmd` span is `--code-cmd`; its `.copy` button (a `data-copy` text, `.idle`
+and `.done` spans) shows on hover or focus. `copyCode()` from `foundation.js`
+wires it.
+
+### foot
+
+The page's last row: a line above, muted small text, and a theme toggle
+(`.icon-btn.theme-toggle` holding `.theme-moon` and `.theme-sun`; the glyph for the
+theme a press switches to shows). Knob: `--foot-gap` (`--space-64`).
+
+### text
+
+`.display` (the page's first heading, `--font-size-heading` up to
+`--font-size-display`; `--display-max` raises the top), `.lede`, `.meta`, `.prose`
+(Markdown's flat blocks as a column), `.article` (a reading page: blocks stop at
+44rem, `.back`, `.title-row`), `.plain`, `.details`, `.timeline`, `.notice` and
+`.form`. `--font-size-prose` (16px) sets reading text.
+
+### grid
+
+`.grid` (auto-fill columns of 16rem; `.grid.wide` 17rem), `.card.link` (a card whose
+`h3 a` covers it: lifts on hover, rim lights, a press settles it; with `.media`, a
+16:10 cover image, a `.card-foot` and a `.more`), and `.pill-row` (one line of pills
+that scrolls sideways with no scrollbar; add `.row .scroll`). `cardLinks()` from
+`foundation.js` hands a click on a card's pill row to its link.
+
 ## Design rules
 
 These are the base rules. They ship in the package as
@@ -1099,7 +1146,7 @@ optional, and `schema.json` validates it.
     "contract": "warn",
     "part-restyle": "warn",
     "redundant": "warn",
-    "token-scope": "warn",
+    "token-scope": "error",
     "rules-override": "error"
   },
   "duplicates": { "minDeclarations": 3 },

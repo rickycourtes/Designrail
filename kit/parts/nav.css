@@ -1,0 +1,44 @@
+/* nav: the site header, a brand with page links and icon actions.
+   The brand sits left, the rest right, and on a phone the brand and icons on one row with the page
+   links under them.
+   .nav             the bar (wraps; keeps a --space-40 minimum height so a back
+                    link and a brand never change its height)
+   .nav .brand      an .app-icon and .brand-name; hide .brand-name on a phone
+   .nav .nav-back   a text link back; its box hugs the text, its margin makes
+                    up the bar's height
+   .nav-end         the right side: .nav-group (links) and .nav-actions (icons)
+   .nav .nav-icon   an icon link with a 44px hit area around a 20px icon
+   Every link keeps the text colour and wears the text-link chip in --border
+   on hover, press and focus. Knob: --nav-gap (the space below, --space-64). */
+
+@layer designrail.parts {
+  :where(.page) a:not(.btn) { color: inherit; }
+
+  .nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-8) var(--space-20);
+    align-items: center;
+    min-height: var(--space-40);
+    margin-bottom: var(--nav-gap, var(--space-64));
+    font-size: var(--font-size-body);
+  }
+  .nav a { text-decoration: none; --link-bg-hover: var(--border); --link-bg-press: color-mix(in oklab, var(--border), var(--text) 12%); }
+  .nav a:hover, .nav a:focus-visible, .nav a[aria-current] { color: var(--text); }
+  a.nav-back { margin-block: calc((var(--space-40) - 1lh) / 2); margin-right: auto; --link-pad-y: var(--space-4); --link-pad-x: var(--space-8); }
+  a.nav-icon { display: inline-flex; --link-pad-y: var(--space-6); --link-pad-x: var(--space-6); --tip-outset: var(--space-6); }
+  a.nav-icon::after { content: ""; position: absolute; inset: calc(var(--space-12) * -1); }
+  .nav-end { display: flex; align-items: center; gap: var(--space-40); }
+  .nav-group { display: flex; align-items: center; gap: var(--space-20); }
+  a.brand { display: inline-flex; align-items: center; gap: var(--space-12); color: var(--text); font-size: var(--font-size-18); font-weight: 700; margin-right: auto; --link-pad-y: var(--space-4); --link-pad-x: var(--space-8); --link-radius: calc(var(--radius-control) + var(--space-4)); }
+
+  @media (max-width: 30rem) {
+    .nav { gap: var(--space-16); margin-bottom: var(--space-40); }
+    .nav-end { display: contents; }
+    .nav-group { gap: var(--space-16); }
+    .nav-group:not(.nav-actions) { order: 1; width: 100%; }
+    .brand-name { display: none; }
+    a.brand { --link-pad-x: var(--space-4); }
+  }
+  .nav-actions { gap: var(--space-24); }
+}

@@ -5,3 +5,5 @@ export function scrollInsets(root?: Document | Element, options?: { warn?: boole
 export function bleeds(root?: Document | Element, options?: { warn?: boolean }): { el: Element; left: number; right: number; by: number }[];
 export function links(root?: Document | Element, options?: { warn?: boolean }): { el: Element; why: 'underline' | 'full-width' }[];
 export function tips(root?: Document | Element, options?: { titles?: boolean }): void;
+export function copyCode(root?: Document | Element): void;
+export function cardLinks(root?: Document | Element): void;

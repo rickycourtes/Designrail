@@ -23,6 +23,12 @@ export const PARTS = {
   toast: ['toast.css', 'toast.js'],
   sheet: ['sheet.css'],
   tooltip: ['tooltip.css', 'tooltip.js'],
+  nav: ['nav.css'],
+  icon: ['icon.css'],
+  code: ['code.css', 'code.js'],
+  foot: ['foot.css'],
+  text: ['text.css'],
+  grid: ['grid.css', 'grid.js'],
 };
 
 export function partAbout(name) {

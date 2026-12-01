@@ -1,0 +1,52 @@
+/* text: the words on a page.
+   .display        a page's first heading: --font-size-heading to --font-size-display
+                   as the screen grows (--display-max raises the top)
+   .lede           the line under it: title size, muted (--lede-size, --lede-gap)
+   .meta           a date or byline: muted, small
+   .prose          Markdown's flat blocks as a column: a heading opens a group
+   .article        a reading page: its blocks stop at 44rem; .back a link up a level;
+                   .title-row an icon beside a title; a direct h2 opens a group
+   .plain          a list drawn as a part (a stack of cards, a timeline): no bullets
+   .details        a dl as two columns, term and value
+   .timeline       a stack of rows: .row holds a title and a .when on one line
+   .notice         a quiet status box
+   .form           a column of fields, --space-16 apart
+   --font-size-prose (a contract role, 16px) sets reading text. */
+
+@layer designrail.parts {
+  .display { font-size: clamp(var(--font-size-heading), 6vw, var(--display-max, var(--font-size-display))); margin: 0; min-width: 0; overflow-wrap: anywhere; }
+  .lede { font-size: var(--lede-size, var(--font-size-title)); color: var(--text-muted); margin: 0 0 var(--lede-gap, var(--space-16)); }
+  .meta { color: var(--text-muted); font-size: var(--font-size-14); font-weight: 400; }
+  .plain { list-style: none; padding: 0; margin: 0; }
+  .title-row { display: flex; align-items: center; gap: var(--space-12); margin-bottom: var(--space-12); }
+
+  .prose { display: flex; flex-direction: column; gap: var(--space-20); font-size: var(--font-size-prose); }
+  .prose h2 { font-size: var(--font-size-title); padding-top: var(--space-16); }
+  .prose h3 { font-size: var(--font-size-prose); margin: 0; padding-top: var(--space-8); }
+  .prose ul, .prose ol { margin: 0; padding-left: var(--space-24); display: flex; flex-direction: column; gap: var(--space-8); }
+  .prose blockquote { margin: 0; padding-left: var(--space-16); border-left: 3px solid var(--border); color: var(--text-muted); }
+  .prose hr { width: 100%; border: 0; border-top: 1px solid var(--border); margin: 0; }
+  .prose pre code { font-size: var(--font-size-14); }
+
+  .article > :not(.bleed), .article .bleed > :not(.scroll) { max-width: 44rem; }
+  .article .back { display: inline-block; justify-self: start; color: var(--text-muted); text-decoration: none; font-size: var(--font-size-14); margin-bottom: var(--space-24); }
+  .article .back:hover, .article .back:focus-visible { color: var(--text); }
+  .article .back:active { color: var(--text); --link-bg-press: color-mix(in oklab, var(--border), var(--text) 12%); }
+  .article .title-row { gap: var(--space-12) var(--space-20); flex-wrap: wrap; }
+  .article header { margin-bottom: var(--space-40); }
+  .article h2 { font-size: var(--font-size-title); }
+  .article > h2 { margin: var(--space-48) 0 var(--space-16); }
+  .article > p { font-size: var(--font-size-prose); }
+
+  .details { display: grid; grid-template-columns: max-content 1fr; gap: var(--space-8) var(--space-20); margin: 0 0 var(--space-24); }
+  .details dt { color: var(--text-muted); }
+  .details dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .timeline { --gap: var(--space-24); }
+  .timeline .row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-4) var(--space-16); }
+  .timeline h3 { margin: 0; font-size: var(--font-size-16); }
+  .timeline .when { color: var(--text-muted); font-size: var(--font-size-small); }
+  .timeline ul, .timeline p { margin: var(--space-6) 0 0; color: var(--text-muted); }
+  .notice { padding: var(--space-12) var(--space-16); border: 1px solid var(--border); border-radius: var(--radius-control); background: var(--surface-raised); }
+  .form { display: grid; gap: var(--space-16); }
+  .form > .btn { align-self: start; justify-self: start; }
+}

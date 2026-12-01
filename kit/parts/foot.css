@@ -1,0 +1,29 @@
+/* foot: the page's last row, with a theme toggle.
+   A line above, muted small text, and a toggle (.icon-btn.theme-toggle holding .theme-moon and .theme-sun svgs; the
+   one for the theme a press switches to shows).
+   .foot            wraps, space between, --space-24 above its text
+   Knobs: --foot-gap (the space above the line, --space-64). The toggle is a
+   16px icon in a 28px chip with a 44px hit area; its negative margin keeps
+   the row's height and lines the icon up with the column's edge. */
+
+@layer designrail.parts {
+  .foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-8); margin-top: var(--foot-gap, var(--space-64)); padding-top: var(--space-24); border-top: 1px solid var(--border); color: var(--text-muted); font-size: var(--font-size-14); }
+  .foot .theme-toggle {
+    --icon-btn-size: calc(16px + var(--space-6) * 2);
+    --icon-size: 16px;
+    --icon-btn-fg: var(--text-muted);
+    --icon-btn-bg-hover: var(--border);
+    --icon-btn-bg-press: color-mix(in oklab, var(--border), var(--text) 12%);
+    position: relative;
+    margin: calc(var(--space-6) * -1);
+    border-radius: var(--radius-control);
+  }
+  .foot .theme-toggle::after { content: ""; position: absolute; inset: calc(var(--space-8) * -1); }
+  .theme-toggle .theme-sun { display: none; }
+  :root[data-theme='dark'] .theme-toggle .theme-moon { display: none; }
+  :root[data-theme='dark'] .theme-toggle .theme-sun { display: block; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme='light']) .theme-toggle .theme-moon { display: none; }
+    :root:not([data-theme='light']) .theme-toggle .theme-sun { display: block; }
+  }
+}

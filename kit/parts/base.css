@@ -52,8 +52,10 @@
    child that holds a scroll view deeper down is .bleed: it spans the width
    and passes the columns on (a subgrid), so the scroll view inside can
    still reach the page's edges. Knobs on .page: --page-width, --inset
-   (--space-24). It pads no side, top and bottom included: its first and
-   last children carry that space as their own padding.
+   (--space-24, and never under a safe-area inset), --page-pad-top and
+   --page-pad-bottom (0px). It pads no side: its first and last children
+   carry the top and bottom space as their own padding, after the safe-area
+   insets.
    Fades: a scroll view fades its content out at each end it can still
    scroll toward, over that end's own inset (--scroll-fade, --inset). At
    rest the start has no fade, so content starts aligned; scrolled, it
@@ -111,7 +113,7 @@
   }
   .page {
     --page-width: 56rem;
-    --inset: var(--space-24);
+    --inset: max(var(--space-24), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
     display: grid;
     grid-template-columns: [full-start] minmax(var(--inset), 1fr) [content-start] minmax(0, var(--page-width)) [content-end] minmax(var(--inset), 1fr) [full-end];
     align-content: start;
@@ -123,6 +125,15 @@
     padding-inline: max(var(--inset), (100% - var(--page-width)) / 2);
     scroll-padding-inline: max(var(--inset), (100% - var(--page-width)) / 2);
   }
+  /* The first and last children carry the page's top and bottom space, after the
+     safe-area insets (status bar, notch, home indicator): --page-pad-top and
+     --page-pad-bottom (0px). A page with .page never stacks its own gap on iOS's. */
+  .page > :first-child { padding-top: calc(env(safe-area-inset-top, 0px) + var(--page-pad-top, 0px)); }
+  .page > :last-child { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + var(--page-pad-bottom, 0px)); }
+  /* Anchor jumps glide, and leave room above the target so a heading never
+     sits flush against the top edge. */
+  @media (prefers-reduced-motion: no-preference) { html:has(.page) { scroll-behavior: smooth; } }
+  .page [id] { scroll-margin-top: var(--space-32); }
   .row.scroll > * { flex: none; }
   .muted { color: var(--text-muted); }
   .small { font-size: var(--font-size-small); }

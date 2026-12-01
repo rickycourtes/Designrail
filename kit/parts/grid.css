@@ -1,0 +1,39 @@
+/* grid: cards (or anything) in columns that fill the row.
+   .grid         auto-fill columns of 16rem; .grid.wide 17rem; --space-16 apart
+   .card.link    a card whose h3 link covers it: it lifts on hover, its rim lights,
+                 a pressed one settles back. Give it .media (an image) and a
+                 .card-foot with a .more first. cardLinks() (foundation.js) hands
+                 a click on its .pill-row to the link.
+   .media        a 16:10 cover image
+   .pill-row     one line of pills that scrolls sideways with no scrollbar; add
+                 .row .scroll (without .scroll it wraps)
+   Knobs on .card.link: the card's own (--card-pad --card-gap ...). */
+
+@layer designrail.parts {
+  .grid { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(16rem, 100%), 1fr)); gap: var(--space-16); }
+  .grid.wide { grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr)); }
+
+  .media { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; background: var(--border); }
+
+  .card.link { position: relative; height: 100%; overflow: hidden; transition: border-color 0.15s, transform 0.15s; --card-pad: var(--space-20); --card-gap: var(--space-16); --card-shadow: none; --card-rim: var(--border); }
+  .card.link:hover, .card.link:has(h3 a:focus-visible), .card.link:has(h3 a:active) { --card-rim: var(--text); }
+  .card.link:hover, .card.link:has(h3 a:focus-visible) { transform: translateY(-2px); }
+  .card.link:has(h3 a:active) { transform: none; }
+  .card.link > .title-row { margin: 0; }
+  .card.link .media { border-bottom: 1px solid var(--border); transition: transform 0.3s; }
+  .card.link:hover .media, .card.link:has(h3 a:focus-visible) .media { transform: scale(1.02); }
+  .card.link:has(h3 a:active) .media { transform: scale(1.01); }
+  .card.link h3 a { text-decoration: none; position: static; isolation: auto; --link-chip: none; }
+  .card.link h3 a::after { content: ''; position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
+  .card.link p { margin: 0; color: var(--text-muted); }
+  .card.link .card-foot { min-height: 2.125rem; }
+  .card.link .card-foot > :first-child { margin-inline-end: auto; }
+  .card.link .more { font-size: var(--font-size-14); font-weight: 600; }
+  .card.link .pill-row { position: relative; z-index: 1; cursor: pointer; }
+  .card.link .dl { position: relative; z-index: 1; }
+
+  .pill-row { list-style: none; margin: 0; gap: var(--space-6); scrollbar-width: none; }
+  .pill-row:not(.scroll) { padding: 0; }
+  .pill-row::-webkit-scrollbar { display: none; }
+  .pill-row > .pill { flex: none; --pill-font: 400 0.75rem / 16px var(--font-ui); }
+}
