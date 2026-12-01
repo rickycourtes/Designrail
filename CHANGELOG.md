@@ -3,6 +3,16 @@
 Every foundation release also has an entry in `kit/changes.json`, which
 `designrail upgrade` reads to move a project forward.
 
+## 0.7.1
+
+- `.row.scroll` scrolls sideways only. It inherited `.scroll`'s
+  `overflow: auto` and `overscroll-behavior: contain` on both axes, so a
+  vertical swipe over a row of pills stopped there and the row bounced on
+  its own, clipping its pills, even when nothing in it overflowed. It now
+  sets `overflow-y: hidden` and `overscroll-behavior-block: auto` (a vertical
+  swipe scrolls the page) and `overscroll-behavior-inline: none` (no
+  sideways bounce or back-swipe, so a row that fits stays still).
+
 ## 0.7.0
 
 Check before upgrading: `.card-body`, `.card-foot` and `.scroll` are now

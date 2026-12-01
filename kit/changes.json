@@ -446,5 +446,19 @@
       "tokens": [],
       "parts": []
     }
+  },
+  {
+    "version": "0.7.1",
+    "notes": ".row.scroll scrolls sideways only: overflow-y: hidden, overscroll-behavior-block: auto and overscroll-behavior-inline: none. Before, it held vertical swipes and bounced on its own, clipping its content, even when nothing overflowed. No tokens or classes renamed, added or removed.",
+    "renamed": {},
+    "added": {
+      "tokens": [],
+      "parts": [],
+      "classes": []
+    },
+    "removed": {
+      "tokens": [],
+      "parts": []
+    }
   }
 ]

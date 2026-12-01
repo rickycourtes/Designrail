@@ -29,7 +29,10 @@
    insets its content itself. .scroll is one: it pads its sides with
    --inset (inherited from the box it sits in: a card sets it to its
    --card-pad; 0 elsewhere) and scroll-pads the same, so keyboard and snap
-   scrolling stop at the inset. .row.scroll is a horizontal one (no wrap).
+   scrolling stop at the inset. .row.scroll is a horizontal one (no wrap):
+   it never scrolls or bounces vertically, so a vertical swipe over it
+   scrolls the page, and it never bounces sideways, so a row that fits stays
+   still (and a sideways swipe never goes back a page).
    The page is the outermost scroll view: body never pads, its sections do.
    .page is that outermost section: a grid whose side columns are the inset,
    never a padding. Its children sit in the content column (--page-width,
@@ -76,7 +79,12 @@
     padding-inline: var(--inset, 0px);
     scroll-padding-inline: var(--inset, 0px);
   }
-  .row.scroll { flex-wrap: nowrap; }
+  .row.scroll {
+    flex-wrap: nowrap;
+    overflow-y: hidden;
+    overscroll-behavior-block: auto;
+    overscroll-behavior-inline: none;
+  }
   .scroll { --scroll-fade: var(--inset, 0px); }
   @supports (animation-timeline: scroll()) {
     .scroll, .card-body {
