@@ -23,7 +23,7 @@ export function foundationClasses(foundation) {
   return out;
 }
 
-export const TECHNIQUE = ['sibling-margin', 'cancel-margin', 'margin-math', 'abs-center', 'important-override', 'specificity-hack', 'viewport-vh', 'padding-ratio', 'float-layout', 'sr-only-copy', 'interaction-states'];
+export const TECHNIQUE = ['sibling-margin', 'cancel-margin', 'margin-math', 'abs-center', 'important-override', 'specificity-hack', 'viewport-vh', 'padding-ratio', 'float-layout', 'sr-only-copy', 'interaction-states', 'scroll-inset', 'no-bleed'];
 
 const MARGIN = /^margin(-(top|right|bottom|left|inline|block|inline-start|inline-end|block-start|block-end))?$/;
 const NEUTRAL = new Set(['0', '0px', '0rem', 'auto', 'inherit', 'initial', 'unset', 'revert', 'revert-layer']);
@@ -94,6 +94,22 @@ function ratioOf(pct) {
   if (r) return r[0] === r[1] ? '1' : `${r[0]} / ${r[1]}`;
   return `100 / ${+pct.toFixed(4)}`;
 }
+
+// scroll-inset: the axes a rule makes scroll (overflow auto or scroll).
+const SCROLLS = /^(auto|scroll|overlay)$/;
+function scrollAxes(decls) {
+  const ax = { x: false, y: false };
+  for (const d of decls) {
+    const w = words(d.value).map((v) => v.toLowerCase());
+    if (d.prop === 'overflow') { const [x, y = x] = w; ax.x = SCROLLS.test(x ?? ''); ax.y = SCROLLS.test(y ?? ''); }
+    else if (d.prop === 'overflow-x' || d.prop === 'overflow-inline') ax.x = SCROLLS.test(w[0] ?? '');
+    else if (d.prop === 'overflow-y' || d.prop === 'overflow-block') ax.y = SCROLLS.test(w[0] ?? '');
+  }
+  return ax;
+}
+const AXIS_SIDES = { x: ['left', 'right'], y: ['top', 'bottom'] };
+const spaced = (b, sides) => sides.filter((s) => b[s] && spaces(b[s]));
+const DOCUMENT = /^(html|body|:root)$/;
 
 const PROSE = /^(img|svg|picture|figure|video|canvas|iframe|object)\b/;
 
@@ -353,6 +369,54 @@ export function techniqueHits(model, { parts = new Set(), read = null } = {}) {
       const isHidden = pos === 'absolute' && squash(get('width')?.value ?? '') === '1px' && squash(get('height')?.value ?? '') === '1px' && get('overflow')?.value.trim() === 'hidden' && (get('clip') || get('clip-path'));
       if (isHidden && !sels.every((s) => /\.sr-only\b/.test(s))) {
         hit('sr-only-copy', r.line, `${r.sel} writes out the visually-hidden recipe; instead: the foundation's .sr-only class on the element`, 'sr-only');
+      }
+
+      // scroll-inset: no space outside a scroll view. Its content scrolls to
+      // its own edges, so a margin on it, a padding on the box around it, or
+      // a padded page cuts that content short of where it is seen.
+      const ax = scrollAxes(decls);
+      const axes = Object.keys(ax).filter((k) => ax[k]);
+      if (axes.length) {
+        const sides = axes.flatMap((a) => AXIS_SIDES[a]);
+        const out = spaced(mar, sides);
+        if (out.length) hit('scroll-inset', decls.find((x) => x.prop.startsWith('margin')).line, `${r.sel} scrolls but has a margin outside it (${out.join(', ')}), so its content stops short of the edge it is seen against; instead: let it reach its container's edges and inset its content with its own padding (--inset, as .scroll does)`, 'margin');
+        for (const raw of sels) {
+          // Every box the selector names around it: the whole prefix
+          // (`.a .b` in `.a .b .s`), each shorter one, and each compound alone.
+          const names = [];
+          for (let rest = lastStep(raw.trim()).before; rest; rest = lastStep(rest).before) { names.push(rest.trim()); names.push(lastStep(rest).subject.trim()); }
+          let before = null, around = null;
+          for (const name of new Set(names)) {
+            const parent = f.rules.find((x) => x !== r && !x.ignore?.reason && (x.media ?? null) === (r.media ?? null) && splitTop(x.sel ?? '').some((s) => s.trim() === name));
+            const pads = parent && spaced(box(parent.decls.filter((d) => !d.ignored), 'padding'), sides);
+            if (pads?.length) { before = name; around = pads; break; }
+          }
+          if (around?.length) hit('scroll-inset', r.line, `${raw.trim()} scrolls inside ${before}'s padding (${around.join(', ')}), so its content is cut at that padding edge; instead: make it a section that reaches ${before}'s edges, pad ${before}'s other sections rather than ${before}, and inset the scroll view's content with its own padding (half the gap where it meets another section)`, `${raw.trim()}|parent`);
+        }
+      }
+      // no-bleed: nothing pushes the page (or any box) wider than the screen,
+      // so the page itself never scrolls sideways. A responsive grid's track
+      // minimum is capped by its container; a width is never 100vw in flow.
+      for (const d of decls) {
+        if (!/^grid-template-columns$|^grid(-template)?$/.test(d.prop)) continue;
+        for (const m of d.value.matchAll(/repeat\(\s*auto-(?:fill|fit)\s*,\s*minmax\(\s*/g)) {
+          const rest = d.value.slice(m.index + m[0].length);
+          const first = (() => { let depth = 0; for (let i = 0; i < rest.length; i++) { if (rest[i] === '(') depth++; else if (rest[i] === ')') depth--; else if (rest[i] === ',' && !depth) return rest.slice(0, i).trim(); } return ''; })();
+          if (!first || /^0(px|rem|%)?$/.test(first) || /^min\(.*100%\s*\)$/.test(squash(first)) || /^(min-content|auto)$/.test(first) || /%$/.test(first)) continue;
+          const at = src && src.slice(d.vstart, d.vend) === d.value ? d.vstart + m.index + m[0].length : null;
+          hit('no-bleed', d.line, `${r.sel} { ${d.prop}: … minmax(${first}, …) } keeps every column at least ${first} wide, so on a narrower screen the grid pushes past its box and the page scrolls sideways; instead: minmax(min(${first}, 100%), …)`, `${d.prop}|track`,
+            at != null ? [{ start: at, end: at + first.length, text: `min(${first}, 100%)`, from: first }] : null);
+        }
+      }
+      if (!/^(fixed|absolute)$/.test(pos ?? '') && !sels.every((s) => /^dialog\b/.test(lastStep(s.trim()).subject))) {
+        for (const d of decls) if (/^(width|min-width|inline-size|min-inline-size)$/.test(d.prop) && /\b100vw\b/.test(d.value) && !/^min\(/.test(d.value.trim())) {
+          hit('no-bleed', d.line, `${r.sel} { ${d.prop}: ${d.value} } is the screen plus its scrollbar, so the page scrolls sideways where a scrollbar takes room; instead: 100%, or span a .page's full columns (.bleed)`, `${d.prop}|vw`);
+        }
+      }
+
+      if (sels.some((s) => DOCUMENT.test(s.trim()))) {
+        const pads = spaced(pad, SIDES), body = sels.some((s) => s.trim() === 'body') ? spaced(mar, SIDES) : [];
+        if (pads.length || body.length) hit('scroll-inset', decls.find((x) => /^(padding|margin)/.test(x.prop)).line, `${r.sel} ${pads.length ? `pads the page (${pads.join(', ')})` : `gives the page a margin (${body.join(', ')})`}, the outermost scroll view, so anything that scrolls sideways in it is cut short of the screen's edge; instead: no space around the page, and each section pads itself with the inset`, 'document');
       }
 
       // interaction-states: no bare :focus, no outline for focus, hover

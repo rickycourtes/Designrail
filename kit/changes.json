@@ -425,5 +425,26 @@
       "tokens": [],
       "parts": []
     }
+  },
+  {
+    "version": "0.7.0",
+    "notes": "Two new layout rules, both errors: scroll-inset (nothing pads around a scroll view, the page included) and no-bleed (nothing pushes the page wider than the screen; fix caps grid track minimums with min(X, 100%)). New in the kit: .scroll (a scroll view that insets its content with --inset, fading each end over its own inset), .row.scroll (sideways), .page and .bleed (a page grid whose side columns are the inset, so a scroll view can reach the screen's edges), sectioned cards (a .card holding a .card-body or .scroll stops padding itself; .card-head, .card-body, .scroll and .card-foot pad --inset, half of --card-gap where two meet), and scrollInsets() and bleeds() in foundation.js to check the live page. Check before upgrading: a project that already used .card-body, .card-foot or .scroll as its own class names now gets the kit's (a .card holding a .card-body switches to sections) and may see part-restyle and redundant hits on them.",
+    "renamed": {},
+    "added": {
+      "tokens": [],
+      "parts": [],
+      "classes": [
+        ".scroll",
+        ".row.scroll",
+        ".page",
+        ".bleed",
+        ".card-body",
+        ".card-foot"
+      ]
+    },
+    "removed": {
+      "tokens": [],
+      "parts": []
+    }
   }
 ]

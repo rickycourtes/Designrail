@@ -23,7 +23,34 @@
    active but keeps focus, since an aria-disabled control stays focusable.
    .is-hover, .is-active, .is-focus and .is-disabled pin a state for a
    specimen. A text link is current with aria-current, and disabled with
-   aria-disabled='true' (--link-disabled, an opacity, 0.45). */
+   aria-disabled='true' (--link-disabled, an opacity, 0.45).
+   Scroll views: nothing pads around a scroll view, or its content is cut
+   at that padding edge. A scroll view reaches its container's edges and
+   insets its content itself. .scroll is one: it pads its sides with
+   --inset (inherited from the box it sits in: a card sets it to its
+   --card-pad; 0 elsewhere) and scroll-pads the same, so keyboard and snap
+   scrolling stop at the inset. .row.scroll is a horizontal one (no wrap).
+   The page is the outermost scroll view: body never pads, its sections do.
+   .page is that outermost section: a grid whose side columns are the inset,
+   never a padding. Its children sit in the content column (--page-width,
+   56rem, centred, at least --inset from each edge). A .scroll child spans
+   the whole width and pads its content back into line with the column. A
+   child that holds a scroll view deeper down is .bleed: it spans the width
+   and passes the columns on (a subgrid), so the scroll view inside can
+   still reach the page's edges. Knobs on .page: --page-width, --inset
+   (--space-24). It pads no side, top and bottom included: its first and
+   last children carry that space as their own padding.
+   Fades: a scroll view fades its content out at each end it can still
+   scroll toward, over that end's own inset (--scroll-fade, --inset). At
+   rest the start has no fade, so content starts aligned; scrolled, it
+   fades into the start inset, and the end fade holds over the end inset
+   until the last item arrives there. A view that fits shows no fade.
+   .row.scroll fades sideways, any other .scroll (and .card-body) downward.
+   --scroll-fade-start and --scroll-fade-end size one end each (both
+   --scroll-fade by default); --scroll-fade: 0px turns them off. */
+
+@property --dr-fade-start { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@property --dr-fade-end { syntax: '<length>'; inherits: false; initial-value: 0px; }
 
 @layer designrail.base {
   *, *::before, *::after { box-sizing: border-box; }
@@ -43,6 +70,42 @@
   .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap, var(--space-8)); }
   .stack.tight, .row.tight { --gap: var(--space-4); }
   .stack.loose, .row.loose { --gap: var(--space-24); }
+  .scroll {
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding-inline: var(--inset, 0px);
+    scroll-padding-inline: var(--inset, 0px);
+  }
+  .row.scroll { flex-wrap: nowrap; }
+  .scroll { --scroll-fade: var(--inset, 0px); }
+  @supports (animation-timeline: scroll()) {
+    .scroll, .card-body {
+      mask-image: linear-gradient(to bottom, transparent, #000 var(--dr-fade-start), #000 calc(100% - var(--dr-fade-end)), transparent);
+      animation: dr-fade-start linear both, dr-fade-end linear both;
+      animation-duration: auto;
+      animation-timeline: scroll(self block);
+      animation-range: 0 var(--scroll-fade-start, var(--scroll-fade)), calc(100% - var(--scroll-fade-end, var(--scroll-fade))) 100%;
+    }
+    .row.scroll {
+      mask-image: linear-gradient(to right, transparent, #000 var(--dr-fade-start), #000 calc(100% - var(--dr-fade-end)), transparent);
+      animation-timeline: scroll(self inline);
+    }
+  }
+  .page {
+    --page-width: 56rem;
+    --inset: var(--space-24);
+    display: grid;
+    grid-template-columns: [full-start] minmax(var(--inset), 1fr) [content-start] minmax(0, var(--page-width)) [content-end] minmax(var(--inset), 1fr) [full-end];
+    align-content: start;
+  }
+  .page > *, .page .bleed > * { grid-column: content; min-width: 0; }
+  .page > :is(.bleed, .scroll), .page .bleed > :is(.bleed, .scroll) { grid-column: full; }
+  .page .bleed { display: grid; grid-template-columns: subgrid; }
+  .page > .scroll, .page .bleed > .scroll {
+    padding-inline: max(var(--inset), (100% - var(--page-width)) / 2);
+    scroll-padding-inline: max(var(--inset), (100% - var(--page-width)) / 2);
+  }
+  .row.scroll > * { flex: none; }
   .muted { color: var(--text-muted); }
   .small { font-size: var(--font-size-small); }
   .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
@@ -79,7 +142,12 @@
   :where(a[href]:not(.btn, .icon-btn, .menu-item, .pill, .card)):is(:focus-visible, .is-focus)::before { background: var(--link-bg-press); }
   :where(a[href]:not(.btn, .icon-btn, .menu-item, .pill, .card)):is([aria-disabled='true'], .is-disabled) { opacity: var(--link-disabled); cursor: default; }
 
+  @keyframes dr-fade-start { from { --dr-fade-start: 0px; } to { --dr-fade-start: var(--scroll-fade-start, var(--scroll-fade)); } }
+  @keyframes dr-fade-end { from { --dr-fade-end: var(--scroll-fade-end, var(--scroll-fade)); } to { --dr-fade-end: 0px; } }
+
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { transition-duration: 0ms !important; animation-duration: 0ms !important; }
+    /* A scroll fade follows the scroll, not the clock: it is no motion. */
+    .scroll, .card-body { animation-duration: auto !important; }
   }
 }

@@ -3,6 +3,16 @@
    .card > .inset  a box inside: its corner is concentric (outer radius − padding)
    .card-head      a title and its line, tighter than the gap to the body
    A box is only as big as what it holds: it never stretches to a column.
+   Sections (a card that holds a .card-body or a .scroll): the card stops
+   padding itself, so nothing scrolls under a padded rim. Each section
+   reaches the card's edges and pads its own inset (--inset, the card's
+   --card-pad, which children inherit):
+     .card-head   a section (the title row); it stays put while the body scrolls
+     .card-body   a section that is a scroll view (vertical)
+     .scroll      any scroll view as a section (a row of pills: .row.scroll)
+     .card-foot   a section (actions, a link)
+   Where two sections meet each pads half of --card-gap, so the space you
+   see between them is one gap; the card's outer edges get the full inset.
    Knobs: --card-pad --card-gap --card-radius --card-bg --card-shadow --card-rim
    --card-blur (a backdrop-filter, none) --card-fg (inherit)
    --card-align (align-items, normal) --card-align-content (normal: a card
@@ -38,7 +48,30 @@
     backdrop-filter: var(--card-blur);
     align-self: start;
   }
+  .card { --inset: var(--card-pad); }
   .card.flat { --card-shadow: none; --card-rim: var(--border); }
+
+  /* A sectioned card: the sections pad, never the card. */
+  .card:has(> .card-body, > .scroll) { padding: 0; gap: 0; overflow: clip; }
+  .card:has(> .card-body, > .scroll) > :is(.card-head, .card-body, .card-foot, .scroll) {
+    padding: calc(var(--card-gap) / 2) var(--inset);
+    scroll-padding: calc(var(--card-gap) / 2) var(--inset);
+  }
+  .card:has(> .card-body, > .scroll) > :is(.card-head, .card-body, .card-foot, .scroll):first-child { padding-top: var(--inset); scroll-padding-top: var(--inset); --scroll-fade-start: var(--inset); }
+  .card:has(> .card-body, > .scroll) > :is(.card-head, .card-body, .card-foot, .scroll):last-child { padding-bottom: var(--inset); scroll-padding-bottom: var(--inset); --scroll-fade-end: var(--inset); }
+  /* A picture flush with the card's top is its own section: the one after it starts a full inset below. */
+  .card:has(> .card-body, > .scroll) > :is(img, picture, video, figure):first-child + :is(.card-head, .card-body, .card-foot, .scroll) { padding-top: var(--inset); scroll-padding-top: var(--inset); --scroll-fade-start: var(--inset); }
+  .card-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--card-gap);
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    --scroll-fade: calc(var(--card-gap) / 2);
+  }
+  .card-foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8); }
   .card > .inset {
     padding: var(--space-12);
     border-radius: max(var(--space-4), calc(var(--card-radius) - var(--card-pad)));

@@ -55,3 +55,14 @@
 /* interaction-states: a press that repeats the hover look. */
 .pill:hover, .pill:focus-visible, .pill:active { color: var(--text); }
 .link { --link-bg-hover: var(--border); --link-bg-press: var(--border); }
+/* scroll-inset: a margin outside a scroller, a scroller in a padded box, a padded page. */
+.tags { overflow-x: auto; margin-inline: var(--gutter); }
+.panel { padding: var(--gutter); }
+.panel > .feed { overflow-y: auto; }
+body { padding: var(--gutter); }
+/* scroll-inset: a scroller two boxes inside a padded shell. */
+.shell { padding-inline: var(--gutter); }
+.shell .main .strip { overflow-x: auto; }
+/* no-bleed: a grid track minimum wider than a phone, and a 100vw width in flow. */
+.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr)); }
+.hero-band { width: 100vw; }

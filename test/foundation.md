@@ -128,7 +128,17 @@ In `kit/`:
 - `.sheet` has no `border: 0`: its border reads `--sheet-border-w` (default
   `0`), `--sheet-border-style` (default `none`) and `--sheet-rim`. Its
   `gap` (`var(--sheet-gap)`) sits on `.sheet` itself, not only `.sheet[open]`.
-- `.card` sets `font: var(--card-type)` (default `initial`).
+- `.card` sets `font: var(--card-type)` (default `initial`) and
+  `--inset: var(--card-pad)`. A card without a `.card-body` or `.scroll`
+  child keeps its own padding and gap. `.card:has(> .card-body, > .scroll)`
+  sets `padding: 0` and `gap: 0`; its `.card-head`, `.card-body`,
+  `.card-foot` and `.scroll` children pad `calc(var(--card-gap) / 2)
+  var(--inset)`, with `var(--inset)` on the first child's top and the last
+  child's bottom, and the same as `scroll-padding`. `.card-body` sets
+  `overflow: auto`.
+- `base.css` defines `.scroll` with `overflow: auto` and
+  `padding-inline` and `scroll-padding-inline` of `var(--inset, 0px)`, and
+  `.row.scroll` sets `flex-wrap: nowrap`.
 - `.is-hover`, `.is-active` and `.is-focus` appear beside `:hover`,
   `:active` and `:focus-visible` in button, field and dropdown.
 - In `parts/sheet.css` the `width`, `max-height` and the under-520px block

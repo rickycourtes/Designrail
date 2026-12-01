@@ -38,7 +38,9 @@ export const DEFAULT_CONFIG = {
     // Technique: hacks with a known better way (src/technique.js).
     'sibling-margin': 'warn', 'cancel-margin': 'warn', 'margin-math': 'warn', 'abs-center': 'warn', 'important-override': 'warn', 'specificity-hack': 'warn', 'viewport-vh': 'warn', 'padding-ratio': 'warn', 'float-layout': 'warn', 'sr-only-copy': 'warn',
     // The five interaction states are a hard rule, not a judgment call.
-    'interaction-states': 'error' },
+    'interaction-states': 'error',
+    // A cut-off scroll view, or a page that scrolls sideways, is a broken layout.
+    'scroll-inset': 'error', 'no-bleed': 'error' },
   maxFileBytes: 1_500_000,
   // Rule blocks count as duplicates only when they share this many declarations.
   duplicates: { minDeclarations: 3 },

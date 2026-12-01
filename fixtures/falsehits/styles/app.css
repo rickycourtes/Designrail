@@ -46,3 +46,14 @@
 .reset:focus:not(:focus-visible) { outline: none; }
 .reset:focus-visible { outline: none; background: var(--surface); }
 .row-hover:hover { /* designrail-ignore: a table row, not a control: it takes no focus */ background: var(--surface); }
+/* Scroll views with nothing around them on their scroll axis. */
+.strip { overflow-x: auto; margin-block: var(--space-12); padding-inline: var(--space-16); }
+.box { padding-block: var(--space-16); }
+.box > .strip { overflow-x: auto; }
+.cell { overflow: hidden; margin: var(--space-8); }
+body { margin: 0; }
+/* No bleed: capped track minimums, a 0 minimum, and 100vw out of flow or capped. */
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(16rem, 100%), 1fr)); }
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); }
+.drawer { position: fixed; width: 100vw; }
+.wide { width: min(100vw, 40rem); }

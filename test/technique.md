@@ -6,7 +6,8 @@ one of each in `styles/app.css`, each under a comment naming it.
 ## check names every planted hack
 
 `node bin/designrail.js check fixtures/hacks --no-cache --json` exits 1
-(`interaction-states` is an `error`; the other technique rules are `warn`)
+(`interaction-states`, `scroll-inset` and `no-bleed` are `error`s; the other
+technique rules are `warn`)
 and its hits include, in `styles/app.css`:
 
 - `sibling-margin` at line 9 (`.list > * + *`) and line 13
@@ -28,10 +29,16 @@ and its hits include, in `styles/app.css`:
   whose press repeats its hover look, saying `presses to the same look`)
   and line 57 (`.link`, whose `--link-bg-press` matches its
   `--link-bg-hover`, saying `presses to the same look`)
+- `scroll-inset` at line 59 (`.tags`, a margin outside a sideways
+  scroller), line 61 (`.panel > .feed`, a scroller inside `.panel`'s
+  padding), line 62 (`body`, a padded page) and line 65
+  (`.shell .main .strip`, a scroller two boxes inside `.shell`'s padding)
+- `no-bleed` at line 67 (`.gallery`, naming `minmax(min(20rem, 100%), …)`)
+  and line 68 (`.hero-band`, a `100vw` width)
 
 Every one of those messages contains `instead:`. The `.stage` hit, whose
 block holds `/* designrail-ignore */` with no reason, says the ignore needs
-a reason. There are 21 technique hits in all.
+a reason. There are 27 technique hits in all.
 
 ## the false hits stay quiet
 
@@ -49,19 +56,27 @@ container's hover matched by its child's focus-visible, a hover matched by
 `:focus:not(:focus-visible)` reset, `outline: none` on a focus-visible rule,
 a hover exempted with a reason, and presses that each differ from their
 hover look: a `:active` rule that adds a background, a `:has(a:active)`
-that adds one, and `--link-bg-press` set apart from `--link-bg-hover`.
+that adds one, and `--link-bg-press` set apart from `--link-bg-hover`. Its
+scroll views have nothing around them on their scroll axis: a sideways
+scroller with a block margin and inline padding of its own, the same
+scroller inside a box that pads only top and bottom, an `overflow: hidden`
+box with a margin (it clips, it doesn't scroll), and `body { margin: 0 }`. Its grids cap their track minimums
+(`minmax(min(16rem, 100%), 1fr)`, `minmax(0, 1fr)`), and its `100vw`
+widths are on a `position: fixed` box or inside `min()`.
 
 ## fix rewrites what the CSS settles, and only that
 
 On a copy of `fixtures/hacks` in a fresh `mktemp -d` directory,
 `node bin/designrail.js fix <copy> --no-cache` previews edits tagged
-`sibling-margin`, `viewport-vh` and `padding-ratio` and says `4 hack fixes`.
+`sibling-margin`, `viewport-vh`, `padding-ratio` and `no-bleed` and says
+`5 hack fixes`.
 After `fix <copy> --no-cache --write`, `styles/app.css`:
 
 - has `gap: var(--gutter);` inside `.list`, and no `.list > * + *` rule;
 - has `min-height: 100dvh` for `.screen` and `.stage`, and no `100vh`;
 - has `aspect-ratio: 16 / 9;` in `.video`, with no `height: 0` and no
   `padding-top`;
+- has `minmax(min(20rem, 100%), 1fr)` in `.gallery`;
 - still has the `.nav a:not(.icon) + .icon` margin, the `.icon` padding and
   margin, the `.badge`, `.sidebar`, `.row::after` and `.label-hidden` blocks
   exactly as before (those need markup or judgment).
@@ -99,4 +114,5 @@ says how many interactive elements have every state.
 Every rule in `TECHNIQUE` appears as `check: <rule>` in exactly one tag in
 `rules/DESIGN.md`, is a key of `rules` in `schema.json`, has a row in the
 README's `check` rule table, and defaults to `warn` in `src/project.js`,
-except `interaction-states`, which defaults to `error`.
+except `interaction-states`, `scroll-inset` and `no-bleed`, which default to
+`error`.

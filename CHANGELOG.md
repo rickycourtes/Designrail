@@ -3,6 +3,45 @@
 Every foundation release also has an entry in `kit/changes.json`, which
 `designrail upgrade` reads to move a project forward.
 
+## 0.7.0
+
+Check before upgrading: `.card-body`, `.card-foot` and `.scroll` are now
+kit classes. A project that already used those names for its own boxes gets
+the kit's styles on them (a `.card` holding a `.card-body` switches to
+sections) and may see `part-restyle` and `redundant` hits. Both new rules
+are errors, so `check` can fail code that passed on 0.6.x.
+
+- New rule `scroll-inset` (`{layout.scroll-inset}`, an **error**): nothing pads
+  around a scroll view. `check` reports a scroller with a margin along its
+  scroll axis, a scroller selected inside a box the same file pads on that
+  axis, and padding on `html`, `body` or `:root` (or a margin on `body`).
+- `.scroll` (base): a scroll view that insets its content with the
+  inherited `--inset`, as padding and `scroll-padding`; `.row.scroll`
+  scrolls sideways.
+- `.page` (base): the outermost section, a grid whose side columns are the
+  inset instead of a padding; it pads no side, so its first and last
+  children carry the space. `.bleed` passes the columns down (subgrid) so a
+  `.scroll` deeper in can reach the screen's edges.
+- Scroll fades on `.scroll` and `.card-body`: each end fades over its own
+  inset while there is more to scroll that way (scroll-driven animations;
+  `--scroll-fade`, `--scroll-fade-start`, `--scroll-fade-end`).
+- `scrollInsets()` (foundation.js): checks the live page for any scroll
+  view with padding on a box between it and its scroll parent, or a margin
+  of its own, along its scroll axis.
+- New rule `no-bleed` (`{layout.no-bleed}`, an **error**): nothing pushes the
+  page wider than the screen. `check` reports a responsive grid track
+  whose minimum isn't capped by its box (`repeat(auto-fill, minmax(16rem,
+  1fr))`; `fix` writes `minmax(min(16rem, 100%), 1fr)`) and a `100vw`
+  width in flow. `bleeds()` (foundation.js) reports the outermost boxes
+  past the screen's edge on the live page, outside any scroll view.
+- `scroll-inset` also matches any box a selector names around the scroller
+  (`.shell .main .strip`), not only its whole prefix.
+- Sectioned cards: a `.card` holding a `.card-body` or a `.scroll` stops
+  padding itself; `.card-head`, `.card-body` (a vertical scroll view),
+  `.scroll` and `.card-foot` each pad `--inset`, half of `--card-gap` where
+  two meet. Cards without those children are unchanged. `.card` sets
+  `--inset: var(--card-pad)`.
+
 ## 0.6.2
 
 - `--surface-raised` is derived in oklab (`oklab(from var(--surface) … a b)`)

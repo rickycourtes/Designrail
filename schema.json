@@ -98,6 +98,8 @@
         "padding-ratio": {},
         "float-layout": {},
         "sr-only-copy": {},
+        "scroll-inset": {},
+        "no-bleed": {},
         "interaction-states": {}
       }
     },

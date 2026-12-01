@@ -87,6 +87,25 @@ and `check` and `audit` refuse a config that lowers one.
 - **A filled box pads every side, ends equal.** Text never sits closer to a
   side than to the top. A label control's side pad is twice its top pad.
   {layout.padding · eye}
+- **Nothing pads around a scroll view.** A scroll view (any `overflow:
+  auto` or `scroll`, sideways or down, the page included) reaches its
+  container's edges and insets its content itself, with padding of its own
+  or inherited (`--inset`, `.scroll`), so content scrolls to the edge it is
+  seen against and is never cut at a padding line. The page never pads:
+  its sections do. A box that holds a scroll view is split into sections
+  (a card's `.card-head`, `.card-body`, `.card-foot`) that each pad their
+  own inset; where two meet, each pads half the gap, so a scroll view's
+  block padding is half the space seen between it and its neighbour. Each
+  end fades over its own inset while there is more to scroll that way.
+  `scrollInsets()` (foundation.js) finds the cases on the live page.
+  {layout.scroll-inset · check: scroll-inset}
+- **Nothing bleeds past the screen.** The page never scrolls sideways:
+  no box is pushed wider than its container. A responsive grid caps its
+  track minimum by its box (`minmax(min(16rem, 100%), 1fr)`), a width is
+  `100%`, never `100vw` (that adds the scrollbar), and anything meant to
+  be wider than its box sits in a scroll view (`.scroll`), which holds it.
+  `bleeds()` (foundation.js) finds the cases on the live page.
+  {layout.no-bleed · check: no-bleed}
 - **Concentric corners.** A box inside a box: inner radius = outer radius −
   padding. {layout.concentric · eye}
 - **Touch targets are 44px** (`--control-h`), small buttons included (their

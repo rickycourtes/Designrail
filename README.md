@@ -80,9 +80,11 @@ Load the foundation first, then your theme, then your own parts:
 ```
 
 ```js
-import { dropdowns, toast, tips } from '@rickycourtes/designrail/foundation.js';
+import { dropdowns, toast, tips, scrollInsets, bleeds } from '@rickycourtes/designrail/foundation.js';
 dropdowns();
 tips();
+// Dev only: warn about a scroll view with padding around it, and anything wider than the screen.
+if (import.meta.env?.DEV) addEventListener('load', () => { scrollInsets(); bleeds(); });
 ```
 
 How the layers work:
@@ -378,6 +380,8 @@ The drift gate. It exits 1 if any rule set to `error` has a hit.
 | `padding-ratio` | `height: 0` with a percentage `padding-top`/`-bottom`. `fix` writes `aspect-ratio`. | warn |
 | `float-layout` | `float` on anything but an image or other media, and the clearfix (`clear: both` with `content`). Instead: flex or grid. | warn |
 | `sr-only-copy` | The visually-hidden recipe (absolute, 1px, `overflow: hidden`, `clip`) written out again. Instead: the foundation's `.sr-only`. | warn |
+| `scroll-inset` | Space outside a scroll view (`overflow: auto` or `scroll` on an axis), which cuts its content short of where it is seen: a margin on the scroller along its scroll axis, a scroller selected inside a box the same file pads on that axis, any box its selector names (`.card .tags`, `.panel > .list`, `.shell .main .strip`), and padding on `html`, `body` or `:root` (or a margin on `body`): the page is the outermost scroll view. Instead: the scroll view reaches its container's edges and pads its content itself (`.scroll`, `--inset`); the box around it splits into sections that each pad, half the gap where two meet. | error |
+| `no-bleed` | Something that pushes a box, and so the page, wider than the screen: a responsive grid track whose minimum isn't capped by its container (`repeat(auto-fill, minmax(16rem, 1fr))`; `fix` writes `minmax(min(16rem, 100%), 1fr)`), and a `width` or `min-width` of `100vw` in flow (it adds the scrollbar; `position: fixed`/`absolute`, a `dialog` and `min(100vw, …)` pass). Instead: cap the size, or hold the wide content in a scroll view. | error |
 | `interaction-states` | A state missing or drawn wrong: a bare `:focus` selector (instead: `:focus-visible`; `:focus:not(:focus-visible)` resets pass), `outline` as the focus look on a `:focus-visible` rule (instead: the active fill; `none` and `var(--focus-ring)` pass), a `:hover` whose element has no `:focus-visible` (or `:focus-within`, or `:has(:focus-visible)`) rule in the same file, a `:hover` whose element has no pressed state (`:active`, `:has(:active)`, or one that stays on: `[aria-current]`, `[aria-pressed='true']`, `[aria-expanded='true']`, `[aria-selected='true']`, `[aria-checked='true']`, `:checked`), and a `:hover` or `:active` that still lights a disabled control (the file styles it `:disabled`, or it is a native `button`, `input`, `select` or `textarea`; instead: `:not(:disabled, [aria-disabled='true'])`). | error |
 
 `check` and `audit` refuse a config that loosens a foundation rule: they
@@ -564,6 +568,26 @@ The page (`body` background, text, font), heading resets, and layout helpers:
 - `.row`: a wrapping line (default `--space-8`)
 - `.tight` / `.loose` change the gap; `.muted` and `.small` adjust text
 - `.sr-only` hides text from sight and keeps it for screen readers
+- `.page` is the outermost section, for the element that holds a whole
+  page: a grid whose side columns are the inset (`--inset`, `--space-24`),
+  never a padding, around a content column (`--page-width`, `56rem`). It
+  pads no side, so its first and last children carry the space above and
+  below. A `.scroll` child spans the full width and pads its content back
+  into line with the column; a child that holds a scroll view deeper down
+  is `.bleed` (a subgrid spanning the width), so that scroll view can still
+  reach the screen's edges
+- Scroll fades: `.scroll` and `.card-body` fade each end they can still
+  scroll toward, over that end's own inset (`--scroll-fade-start`,
+  `--scroll-fade-end`, both `--scroll-fade`, which is `--inset`). At rest
+  the start has no fade, so content starts aligned; the end fade holds over
+  the end inset until the last item arrives. `.row.scroll` fades sideways,
+  the others downward; a view that fits shows none. `--scroll-fade: 0px`
+  turns them off. Needs scroll-driven animations; elsewhere there's no fade
+- `.scroll` is a scroll view that reaches its container's edges and insets
+  its content with `--inset` (inherited: a card sets it to `--card-pad`,
+  `0` elsewhere), as padding and as `scroll-padding`. `.row.scroll` scrolls
+  sideways instead of wrapping. Nothing pads around a scroll view
+  (`{layout.scroll-inset}`): `body` never pads, its sections do
 - five states on every interactive part (`{parts.states}`, checked by
   `interaction-states`):
   - **default**, the resting look;
@@ -712,6 +736,24 @@ when its box is disabled) on `.check`; `--tick` on a `.check` input.
   its padding.
 - The card is only as big as what it holds; it never stretches to fill a
   column.
+- A card that scrolls is split into sections. Once it holds a `.card-body`
+  (a vertical scroll view) or a `.scroll` as a direct child, the card stops
+  padding itself and each section (`.card-head`, `.card-body`, `.scroll`,
+  `.card-foot`) reaches its edges and pads its own inset (`--inset`, the
+  card's `--card-pad`). The card's outer edges get the full inset; where
+  two sections meet each pads half of `--card-gap`, so the space you see
+  between them is one gap and scrolled content runs right up to the
+  neighbouring section instead of stopping at a padding line. The head sits
+  outside the scroll view, so it stays put while the body scrolls.
+
+```html
+<article class="card">
+  <header class="card-head"><h3>designrail</h3></header>
+  <div class="card-body"><p>The design foundation every web project builds on.</p></div>
+  <div class="row scroll"><span class="pill">JavaScript</span><span class="pill">design system</span><span class="pill">css</span></div>
+  <footer class="card-foot"><a href="#">Read more</a></footer>
+</article>
+```
 
 Knobs: `--card-pad`, `--card-gap`, `--card-radius`, `--card-bg`,
 `--card-shadow`, `--card-rim`, `--card-blur` (a backdrop-filter, `none`),
@@ -943,6 +985,14 @@ the base doesn't say; one that reuses a base `{id}` fails `check`
   icon buttons in one header are two groups. `{layout.proximity · eye}`
 - A filled box pads every side, ends equal; a labelled control's side pad is
   twice its top pad. `{layout.padding · eye}`
+- Nothing pads around a scroll view, the page included: it reaches its
+  container's edges and insets its content itself. A box holding one splits
+  into sections that each pad, half the gap where two meet. `check` sees
+  what CSS alone settles; `scrollInsets()` checks the live page.
+  `{layout.scroll-inset · check: scroll-inset}`
+- Nothing bleeds past the screen; the page never scrolls sideways. Grid
+  track minimums are capped (`minmax(min(X, 100%), 1fr)`), widths are
+  `100%`, not `100vw`. `bleeds()` checks the live page. `{layout.no-bleed · check: no-bleed}`
 - Concentric corners: inner radius = outer radius − padding. `{layout.concentric · eye}`
 - 44px touch targets. `{layout.targets · eye}`
 
