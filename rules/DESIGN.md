@@ -53,7 +53,9 @@ and `check` and `audit` refuse a config that lowers one.
   foundation's next value reaches you. {parts.no-repeats · check: redundant}
 - **A button is a choice, not a word on a surface.** It has a shape (fill,
   rim or tint) and a label that names its result. `.btn.quiet` is the third
-  choice, beside a default or primary, never alone. {parts.buttons · eye}
+  choice, beside a default or primary, never alone. `.btn.util` is the
+  exception that proves it: a control for the surface it sits on (a
+  disclosure, a tool), not a choice. {parts.buttons · eye}
 - **An icon button is a 1:1 circle**, clear at rest, with an `aria-label`.
   Its icon scales with the circle, not with the text around it: an 18px
   icon in a 44px circle (0.4), a text glyph like `×` at the same ink.

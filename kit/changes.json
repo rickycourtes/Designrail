@@ -516,5 +516,21 @@
       "tokens": [],
       "parts": []
     }
+  },
+  {
+    "version": "0.10.0",
+    "notes": "New .btn.util: a control for the surface it sits on (a disclosure, a tool), not a choice. Transparent at rest, muted small text, --space-8 side pad, the 44px hit area .btn.small has. No tokens renamed or removed.",
+    "renamed": {},
+    "added": {
+      "tokens": [],
+      "parts": [],
+      "classes": [
+        ".btn.util"
+      ]
+    },
+    "removed": {
+      "tokens": [],
+      "parts": []
+    }
   }
 ]

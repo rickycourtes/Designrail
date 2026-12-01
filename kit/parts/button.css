@@ -6,6 +6,10 @@
    .btn.outline         a rim instead of a fill
    .btn.quiet           the third choice, beside a default or primary, never alone
    .btn.small           a denser row (still a full touch target via its hit area)
+   .btn.util            a control for the surface it sits on, not a choice: a
+                        disclosure ("Add details"), a tool. Clear at rest, a
+                        small icon and label with tight side pad (--space-8),
+                        quiet colours, the same 44px hit area as .small
    .icon-btn            a 1:1 circle, clear at rest; needs aria-label. Its
                         icon (svg or a glyph like ×) scales with the circle
    .actions             a row of buttons, --space-8 apart
@@ -117,8 +121,9 @@
   .btn.outline { --btn-bg: transparent; --btn-rim: var(--border-strong); }
   .btn.quiet { --btn-bg: transparent; --btn-bg-hover: var(--fill); --btn-bg-press: var(--fill-hover); --btn-fg: var(--text-muted); --btn-fg-hover: var(--text); }
   .btn.small { --btn-h: 32px; --btn-line: 16px; --btn-font-size: var(--font-size-small); --btn-hit: var(--control-h); --btn-hit-area: ''; }
-  /* A small button keeps a 44px hit area. */
-  .btn.small::after { content: var(--btn-hit-area); position: absolute; inset: calc((var(--btn-h) - var(--btn-hit)) / 2) 0; }
+  /* A small or util button keeps a 44px hit area. */
+  .btn.util { --btn-bg: transparent; --btn-bg-hover: var(--fill); --btn-bg-press: var(--fill-hover); --btn-fg: var(--text-muted); --btn-fg-hover: var(--text); --btn-h: 32px; --btn-line: 16px; --btn-font-size: var(--font-size-small); --btn-pad-x: var(--space-8); --btn-hit: var(--control-h); --btn-hit-area: ''; }
+  .btn:is(.small, .util)::after { content: var(--btn-hit-area); position: absolute; inset: calc((var(--btn-h) - var(--btn-hit)) / 2) 0; }
 
   .btn > svg { width: var(--icon-size, 18px); height: var(--icon-size, 18px); flex: none; }
   .icon-btn > svg { width: var(--icon-btn-icon); height: var(--icon-btn-icon); flex: none; }

@@ -3,6 +3,16 @@
 Every foundation release also has an entry in `kit/changes.json`, which
 `designrail upgrade` reads to move a project forward.
 
+## 0.10.0
+
+- New `.btn.util`: a control for the surface it sits on, not a choice. A
+  disclosure ("Add name or company") or a tool. Transparent at rest, muted
+  text, small type, `--space-8` side pad, so the hover and open fill hugs the
+  icon and label instead of drawing a wide button. It keeps the 44px hit area
+  `.btn.small` has, and every state. Knobs are the button's own.
+- `{parts.buttons}` names it: `.btn.quiet` is still the third choice, never
+  alone; `.btn.util` is not a choice.
+
 ## 0.9.1
 
 - No link is underlined, a part drawn as a link included. The base reset

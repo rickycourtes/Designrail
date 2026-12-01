@@ -656,6 +656,7 @@ Knobs: `--gap` on `.stack` and `.row`; on a text link: `--link-pad-y`
 | `.btn.danger` | Loses something. |
 | `.btn.quiet` | The third choice, beside a default or primary, never alone. |
 | `.btn.small` | A denser row; it keeps a 44px hit area. |
+| `.btn.util` | A control for the surface it sits on, not a choice: a disclosure ("Add details") or a tool. Clear at rest, tight side pad, icon and label; it keeps a 44px hit area. |
 | `.icon-btn` | A 1:1 circle, clear at rest. Needs `aria-label`, which `tips()` shows as its [tooltip](#tooltip). |
 | `.actions` | A row of buttons, `--space-8` apart, end-aligned. |
 

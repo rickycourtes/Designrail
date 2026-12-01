@@ -1,6 +1,6 @@
 {
   "name": "@rickycourtes/designrail",
-  "version": "0.9.1",
+  "version": "0.10.0",
   "description": "The design foundation for any web project: a token contract, layered parts every project builds on, and tooling to audit duplication, extract tokens, fix hardcoded values, gate drift and upgrade.",
   "type": "module",
   "bin": {
