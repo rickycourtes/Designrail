@@ -3,6 +3,10 @@
 Every foundation release also has an entry in `kit/changes.json`, which
 `designrail upgrade` reads to move a project forward.
 
+## 0.14.2
+
+- The README and package.json link the live demo.
+
 ## 0.14.1
 
 - `designrail specimens`: the field example's Plan is a custom dropdown

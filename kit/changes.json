@@ -680,5 +680,19 @@
       "tokens": [],
       "parts": []
     }
+  },
+  {
+    "version": "0.14.2",
+    "notes": "The README and package.json link the live demo. No tokens or classes renamed or removed.",
+    "renamed": {},
+    "added": {
+      "tokens": [],
+      "parts": [],
+      "classes": []
+    },
+    "removed": {
+      "tokens": [],
+      "parts": []
+    }
   }
 ]
