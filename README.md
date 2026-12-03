@@ -7,6 +7,8 @@ builds on top of it, and one update to designrail reaches all of them.
 
 <sub>The same markup, left in the default theme, right with five tokens changed on `:root`. Built from [`demo/`](demo/) by `npm run screenshot`.</sub>
 
+**[Live demo](https://rickycourtes.com/projects/designrail/demo)**: the foundation's parts and themes in a browser.
+
 designrail has two halves:
 
 - **The foundation**: a set of token names (the contract), a default theme,

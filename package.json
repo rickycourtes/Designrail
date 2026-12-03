@@ -45,6 +45,7 @@
     "components",
     "refactor"
   ],
+  "homepage": "https://rickycourtes.com/projects/designrail/demo",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/rickycourtes/designrail.git"
