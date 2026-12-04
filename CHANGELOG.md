@@ -3,7 +3,7 @@
 Every foundation release also has an entry in `kit/changes.json`, which
 `designrail upgrade` reads to move a project forward.
 
-## Unreleased
+## 0.15.0
 
 - `designrail init --starter`: plug-and-play for a new app. It adds the
   foundation's CSS, a theme file and one `start()` call to the entry the app

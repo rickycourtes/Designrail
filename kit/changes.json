@@ -694,5 +694,19 @@
       "tokens": [],
       "parts": []
     }
+  },
+  {
+    "version": "0.15.0",
+    "notes": "designrail init --starter wires the foundation into the app's own entry (src/main.*, src/index.* or a Next.js app/layout.*). foundation.js exports start(): every part's behaviour in one call, safe to call twice. No tokens or classes renamed or removed.",
+    "renamed": {},
+    "added": {
+      "tokens": [],
+      "parts": [],
+      "classes": []
+    },
+    "removed": {
+      "tokens": [],
+      "parts": []
+    }
   }
 ]
