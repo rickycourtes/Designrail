@@ -7,6 +7,7 @@ import { listFiles, DEFAULT_CONFIG, findFoundation } from './project.js';
 import { isTokenFile } from './model.js';
 import { analyze } from './sources.js';
 import { isSpecimenPage } from './specimens.js';
+import { starter as wireStarter } from './starter.js';
 
 export const BASE_RULES = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'rules', 'DESIGN.md');
 
@@ -36,14 +37,18 @@ hand. Run \`npx designrail check\` before committing; \`npx designrail trace <se
 shows where a value comes from. A part the foundation lacks: write it in \`{parts}/\` from tokens; \`npx designrail eject <part>\` only to own a copy.
 `;
 
-export function init(root, { agents = false, force = false } = {}) {
+export function init(root, { agents = false, force = false, starter = false } = {}) {
   const done = [];
+  let wired = null;
   const cfgPath = path.join(root, 'designrail.config.json');
   const cfg = { ...DEFAULT_CONFIG };
   // Point `tokens` at files that already hold the project's tokens, if any.
   const found = listFiles(root, cfg).filter((f) => /\.(css|scss|less)$/.test(f))
     .filter((f) => { try { return isTokenFile({ path: f, ...analyze(f, fs.readFileSync(path.join(root, f), 'utf8')) }, { ...cfg, tokens: [] }); } catch { return false; } });
-  const tokens = found.length ? found : cfg.tokens;
+  // --starter: a theme file (when the project has no tokens yet) and the
+  // foundation wired into the app's entry.
+  if (starter) { wired = wireStarter(root, { theme: !found.length, force }); done.push(...wired.done); }
+  const tokens = found.length ? found : wired?.themeFile ? [wired.themeFile] : cfg.tokens;
   // Pages `designrail specimens` wrote (wherever --out put them).
   const pages = listFiles(root, cfg).filter((f) => /\.html?$/.test(f))
     .filter((f) => { try { return isSpecimenPage(fs.readFileSync(path.join(root, f), 'utf8')); } catch { return false; } });
@@ -51,7 +56,18 @@ export function init(root, { agents = false, force = false } = {}) {
     const foundation = findFoundation(root, cfg);
     const out = { ...(foundation ? { foundation: foundation.version } : {}), $schema: 'https://raw.githubusercontent.com/rickycourtes/designrail/main/schema.json', include: cfg.include, exclude: cfg.exclude.filter((e) => !['.git', '.designrail', 'node_modules'].includes(e)), tokens, parts: fs.existsSync(path.join(root, 'src')) ? 'src/ui' : 'ui', ...(pages.length ? { specimens: pages } : {}), grid: cfg.grid, semanticOnly: cfg.semanticOnly, allowPrimitives: cfg.allowPrimitives, runtimeTokens: [], rules: cfg.rules };
     fs.writeFileSync(cfgPath, JSON.stringify(out, null, 2) + '\n');
-    done.push(`designrail.config.json${found.length ? ` (tokens found in ${found.join(', ')})` : ''}${pages.length ? ` (specimens: ${pages.join(', ')})` : ''}`);
+    done.unshift(`designrail.config.json${found.length ? ` (tokens found in ${found.join(', ')})` : ''}${pages.length ? ` (specimens: ${pages.join(', ')})` : ''}`);
+  }
+  else if (wired?.themeFile) {
+    // An existing config learns the new theme file; token paths that were
+    // never created (the defaults) make way for it.
+    const cur = JSON.parse(fs.readFileSync(cfgPath, 'utf8'));
+    const list = cur.tokens ?? [];
+    if (!list.includes(wired.themeFile)) {
+      cur.tokens = [...list.filter((t) => fs.existsSync(path.join(root, t))), wired.themeFile];
+      fs.writeFileSync(cfgPath, JSON.stringify(cur, null, 2) + '\n');
+      done.unshift('designrail.config.json (tokens)');
+    }
   }
   const rulesPath = path.join(root, 'DESIGN.md');
   if (!fs.existsSync(rulesPath) || force) { fs.writeFileSync(rulesPath, PROJECT_RULES); done.push('DESIGN.md'); }
@@ -64,5 +80,5 @@ export function init(root, { agents = false, force = false } = {}) {
       done.push(path.basename(target));
     }
   }
-  return done;
+  return Object.assign(done, { starter: wired });
 }

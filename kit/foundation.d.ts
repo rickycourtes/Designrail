@@ -7,3 +7,4 @@ export function links(root?: Document | Element, options?: { warn?: boolean }): 
 export function tips(root?: Document | Element, options?: { titles?: boolean }): void;
 export function copyCode(root?: Document | Element): void;
 export function cardLinks(root?: Document | Element): void;
+export function start(options?: { root?: Document | Element; checks?: boolean }): void;

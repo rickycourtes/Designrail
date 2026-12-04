@@ -46,6 +46,17 @@ It needs only Node 20 and has no dependencies. It scans a 300-file app in about
 
 ## Quick start
 
+A new app (Vite, Create React App or Next.js) is on the foundation in two
+commands. `--starter` adds it to the entry the app already has, so the next
+`npm run dev` shows the foundation's look:
+
+```bash
+npm i -D @rickycourtes/designrail
+npx designrail init --starter
+```
+
+An app that already has a look of its own:
+
 ```bash
 npm i -D @rickycourtes/designrail   # the foundation and the tools
 npx designrail init               # config (records the foundation version) + DESIGN.md
@@ -82,12 +93,18 @@ Load the foundation first, then your theme, then your own parts:
 ```
 
 ```js
-import { dropdowns, toast, tips, scrollInsets, bleeds, links } from '@rickycourtes/designrail/foundation.js';
-dropdowns();
-tips();
-// Dev only: warn about a scroll view with padding around it, anything wider than the screen, and a link drawn underlined or full-width.
-if (import.meta.env?.DEV) addEventListener('load', () => { scrollInsets(); bleeds(); links(); });
+import { start, toast } from '@rickycourtes/designrail/foundation.js';
+// Dropdowns, tooltips, copy buttons and card links, once. It delegates, so
+// parts rendered later (React, Vue, …) work too, and a second call does
+// nothing (React StrictMode, hot reload). checks (dev only) warns about a
+// scroll view with padding around it, anything wider than the screen, and a
+// link drawn underlined or full-width.
+start({ checks: import.meta.env.DEV });
 ```
+
+`init --starter` writes this for you. Each piece is also exported on its own
+(`dropdowns`, `tips`, `copyCode`, `cardLinks`, `scrollInsets`, `bleeds`,
+`links`) for a page that wants only some of them.
 
 How the layers work:
 
@@ -170,7 +187,7 @@ Every command takes these flags:
 
 An unknown flag exits with code 2 and an error, rather than being guessed at.
 
-### `init [dir] [--agents] [--force]`
+### `init [dir] [--starter] [--agents] [--force]`
 
 Writes `designrail.config.json` and `DESIGN.md`, the project's design rules.
 That `DESIGN.md` starts `Extends @rickycourtes/designrail/rules/DESIGN.md`
@@ -186,6 +203,25 @@ prints the import lines.
 - `--agents` adds a short "Design system (designrail)" section to `CLAUDE.md`
   or `AGENTS.md` (whichever exists, else a new `CLAUDE.md`). See
   [Coding agents](#coding-agents).
+- `--starter` adds the foundation to the app's existing entry, so it runs
+  with no other step. It looks for a Next.js `app/layout.*` (or
+  `src/app/layout.*`), then `src/main.*`, then `src/index.*`, and adds to it:
+  - the foundation's CSS and the project's theme, imported before the file's
+    first import;
+  - one `start()` call, with `checks` on in dev (`import.meta.env.DEV` under
+    Vite, `process.env.NODE_ENV` otherwise). In a Next.js layout, which runs
+    on the server, `start()` runs from `app/designrail-start.tsx` (a
+    `'use client'` component) rendered first inside `<body>`.
+
+  With no token files yet, it also writes `src/styles/theme.css` (or
+  `styles/theme.css`) and points `tokens` at it. The file sets nothing, so
+  the app shows the foundation's default look; it holds the five core tokens,
+  commented, to uncomment and change. An entry that already imports the
+  foundation is left alone, so running it twice is safe. With no entry found,
+  it prints the lines to add instead of guessing. It names any stylesheet the
+  entry imports that sets the colours or font on `:root` or `body`, since
+  those beat the foundation until you delete them (a template's `index.css`
+  usually does). It needs the package installed first.
 - `--force` rewrites files that already exist.
 
 ### `audit [dir] [--html file] [--limit n]`

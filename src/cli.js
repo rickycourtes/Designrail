@@ -18,7 +18,8 @@ import { auditText, auditHtml, hitsText, bold, dim, green, red, yellow, cyan } f
 
 const HELP = `${bold('designrail')} ${VERSION}: a design system for any web project, from what it already has.
 
-  ${bold('designrail init')} [dir] [--agents]        config + DESIGN.md (+ a pointer in CLAUDE.md/AGENTS.md)
+  ${bold('designrail init')} [dir] [--starter] [--agents]
+                                           config + DESIGN.md; --starter wires the foundation into the app's entry (+ --agents: a pointer in CLAUDE.md/AGENTS.md)
   ${bold('designrail audit')} [dir] [--html f]       health score, value sprawl, duplicate CSS and markup, parts drawn twice
   ${bold('designrail scan')} [dir]                   what was read and how fast
   ${bold('designrail extract')} [dir] [--dry]        token files from the values the project already uses
@@ -36,7 +37,7 @@ const HELP = `${bold('designrail')} ${VERSION}: a design system for any web proj
 `;
 
 const FLAGS = {
-  init: { '--agents': 0, '--force': 0 },
+  init: { '--agents': 0, '--force': 0, '--starter': 0 },
   audit: { '--html': 1, '--limit': 1 },
   scan: {},
   extract: { '--dry': 0, '--force': 0, '--out': 1 },
@@ -95,12 +96,25 @@ export async function main(argv) {
   }
 
   if (cmd === 'init') {
-    const done = init(root, { agents: flags['--agents'], force: flags['--force'] });
-    say(done.length ? `${green('wrote')} ${done.join(', ')}` : dim('nothing to do (already set up; --force rewrites)'));
     const { findFoundation, loadConfig } = await import('./project.js');
+    const before = findFoundation(root, loadConfig(root));
+    if (flags['--starter'] && !before) fail('the foundation is not installed here: npm i -D @rickycourtes/designrail, then designrail init --starter');
+    const done = init(root, { agents: flags['--agents'], force: flags['--force'], starter: flags['--starter'] });
+    say(done.length ? `${green('wrote')} ${done.join(', ')}` : dim('nothing to do (already set up; --force rewrites)'));
     const f = findFoundation(root, loadConfig(root));
-    if (f) say(`${bold('Foundation')} ${f.version}${f.installed ? '' : dim(' (declared, not installed: npm install)')}. Load it before your own styles:\n  ${cyan("@import '@rickycourtes/designrail/foundation.css';")}  ${dim('then your token files, then your parts')}\n  ${cyan("import { dropdowns, toast } from '@rickycourtes/designrail/foundation.js';")}`);
+    const s = done.starter;
+    if (s) {
+      for (const n of s.notes) say(`${yellow('note')} ${n}`);
+      if (s.manual) for (const l of s.manual) say(`  ${cyan(l)}`);
+      if (s.entry && !s.manual && s.done.includes(s.entry.file)) say(`${bold('Foundation')} ${f.version} wired into ${s.entry.file}${f.installed ? '' : dim(' (declared, not installed: npm install)')}. ${dim(s.themeFile ? `Your look goes in ${s.themeFile}.` : '')}`);
+      say(dim('next: npm run dev, then designrail audit'));
+      return;
+    }
+    if (f) say(`${bold('Foundation')} ${f.version}${f.installed ? '' : dim(' (declared, not installed: npm install)')}. Load it before your own styles:\n  ${cyan("@import '@rickycourtes/designrail/foundation.css';")}  ${dim('then your token files, then your parts')}\n  ${cyan("import { start, toast } from '@rickycourtes/designrail/foundation.js';")}`);
     else say(dim('To build on the foundation: npm i -D @rickycourtes/designrail, then designrail init again.'));
+    const { findEntry } = await import('./starter.js');
+    const e = f && findEntry(root);
+    if (e && !fs.readFileSync(path.join(root, e.file), 'utf8').includes('@rickycourtes/designrail/foundation')) say(dim(`designrail init --starter wires it into ${e.file} for you`));
     say(dim('next: designrail audit'));
     return;
   }

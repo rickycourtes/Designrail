@@ -3,6 +3,18 @@
 Every foundation release also has an entry in `kit/changes.json`, which
 `designrail upgrade` reads to move a project forward.
 
+## Unreleased
+
+- `designrail init --starter`: plug-and-play for a new app. It adds the
+  foundation's CSS, a theme file and one `start()` call to the entry the app
+  already has (`src/main.*`, `src/index.*`, or a Next.js `app/layout.*`,
+  through a `'use client'` component), so the next `npm run dev` is on
+  designrail. Running it twice changes nothing.
+- `start()` in `foundation.js` turns on every part's behaviour (dropdowns,
+  tooltips, copy buttons, card links) in one call, and `{ checks: true }` adds
+  the dev-only layout warnings. A second call does nothing, so React StrictMode
+  and hot reloads never double a listener.
+
 ## 0.14.2
 
 - The README and package.json link the live demo.
